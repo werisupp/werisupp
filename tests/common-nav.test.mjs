@@ -215,3 +215,11 @@ test('各STEPのやることは2〜4個で、HTMLの「この記事でやるこ�
     assert.equal([...summary.matchAll(/<li>/g)].length, 3, `${s.slug} の結論は3行`);
   }
 });
+
+test('トップの道筋は6段階・全STEPへのリンクを持つ', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const st of WERISUPP_STAGES) assert.match(html, new RegExp(`data-stage="${st.key}"`));
+  for (const s of WERISUPP_STEPS) assert.ok(html.includes(`href="./steps/${s.slug}.html"`), s.slug);
+  assert.ok(html.includes('href="./guides/rest.html#soudan"'));
+  assert.equal((html.match(/［PR］/g) || []).length, 2);
+});

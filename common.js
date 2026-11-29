@@ -444,18 +444,67 @@ if (typeof document !== 'undefined') {
       if (place) place.appendChild(nav);
     }
 
-    // 全体マップの上部: 以前に STEP を開いた人にだけ「前回の続き」。
-    // 初めての人には何も出さない（悩みへの共感と全体像を読んでから STEP① に進んでほしいため。設計書 §10）
-    function setupMapResume(progress, root) {
+    // トップの進み具合。チェックを1つも付けていない人（初めての人・ページを開いただけの人）には何も足さない。
+    // チェックがある人には、内容の前に「前回の続き」、道筋の各段階に「済み／いまここ／まだ」を足す
+    function setupTopProgress(progress, root) {
+      var status = stageStatus(progress);
+      var current = null;
+      var started = false;
+      status.forEach(function (st) {
+        if (st.state === 'current' && !current) current = st;
+        if (st.state !== 'todo') started = true;
+      });
+      if (!started) return;
+
+      function countText(st) {
+        return 'やること ' + st.total + 'つ中' + st.done + 'つ済み';
+      }
+      function bar(st) {
+        var fill = el('div', { class: 'top-bar-fill' });
+        fill.style.width = Math.round(st.done / st.total * 100) + '%';
+        return el('div', {
+          class: 'top-bar', role: 'progressbar', 'aria-label': st.label + 'のやること',
+          'aria-valuemin': '0', 'aria-valuemax': String(st.total), 'aria-valuenow': String(st.done)
+        }, [fill]);
+      }
+
+      // (a) 前回の続き
       var wrapper = document.querySelector('main .content-wrapper');
       var last = findStep(progress.last);
-      if (!wrapper || !last || !last.ready) return;
-      wrapper.insertBefore(el('div', { class: 'map-resume' }, [
-        el('a', { class: 'map-resume-link', href: stepHref(root, last), 'data-track': 'map_resume', 'data-track-to': String(last.n) }, [
-          el('small', {}, ['前回の続き']),
-          el('span', {}, [stepLabel(last.n) + ' ' + last.title])
-        ])
-      ]), wrapper.firstChild);
+      var box = [el('p', { class: 'top-resume-title' }, ['前回の続き'])];
+      if (current) {
+        box.push(el('p', { class: 'top-resume-stage' }, [current.label]));
+        box.push(bar(current));
+        box.push(el('p', { class: 'top-resume-count' }, [countText(current)]));
+      }
+      if (last && last.ready) {
+        box.push(el('a', { class: 'top-resume-link', href: stepHref(root, last), 'data-track': 'top_resume', 'data-track-to': String(last.n) }, [
+          el('span', {}, ['続きから']),
+          el('small', {}, ['STEP' + circled(last.n) + ' ' + last.title])
+        ]));
+      }
+      if (wrapper && box.length > 1) {
+        wrapper.insertBefore(el('section', { class: 'top-resume', 'aria-label': '前回の続き' }, box), wrapper.firstChild);
+      }
+
+      // (b) 道筋の各段階
+      status.forEach(function (st) {
+        var block = document.querySelector('[data-stage="' + st.key + '"]');
+        if (!block) return;
+        var head = block.querySelector('.top-stage-head') || block;
+        block.classList.add('is-' + st.state);
+        if (st.state === 'done') {
+          head.appendChild(el('span', { class: 'top-badge is-done' }, ['済み']));
+        } else if (st.state === 'current') {
+          block.setAttribute('aria-current', 'step');
+          head.appendChild(el('span', { class: 'top-badge is-current' }, ['いまここ']));
+          var after = head.nextSibling;
+          block.insertBefore(bar(st), after);
+          block.insertBefore(el('p', { class: 'top-stage-count' }, [countText(st)]), after);
+        } else {
+          head.appendChild(el('span', { class: 'top-badge is-todo' }, ['まだ']));
+        }
+      });
     }
 
     // 目次の折りたたみ（スマホでは最初は閉じておく）
@@ -583,7 +632,7 @@ if (typeof document !== 'undefined') {
         if (step.ready) setupStepNext(step, info.root);
         if (step.ready) setupTodos(step, progress);
       }
-      if (info.kind === 'map') setupMapResume(progress, info.root);
+      if (info.kind === 'map') setupTopProgress(progress, info.root);
 
       // ===== 3. 目次自動生成 =====
       buildToc();
