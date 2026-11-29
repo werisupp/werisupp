@@ -37,5 +37,6 @@
 | 2026-11-28 | Claude（窓口） | 全体レビュー（Claude と Codex が別々に実施） | （werisupp-tools） | 完了 | 報告書は werisupp-tools #15 |
 | 2026-11-28 | Claude（子） | 全体レビューの今すぐ直す箇所（特定リスク・ルール違反・STEP間の食い違い） | claude/urgent-fixes | 完了 | #37（2026-11-28 公開） |
 | 2026-11-29 | Claude（窓口） | 入口と地図の作り直しの実行計画（トップ・6段階への並べ替え・転送・やることのチェック） | claude/plan-entry-and-map | レビュー待ち | 計画: docs/superpowers/plans/2026-11-29-entry-and-map.md |
+| 2026-11-29 | Claude（子） | 入口と地図の作り直し（計画 Task 1〜7: トップ・6段階14本＋付録3本・転送・やることのチェック） | claude/entry-and-map | レビュー待ち | PR: （作成後に記入） |
 
 状態は「進行中」「引き継ぎ待ち」「レビュー待ち」「完了」のどれか。
