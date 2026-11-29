@@ -400,6 +400,26 @@ if (typeof document !== 'undefined') {
       band.parentNode.insertBefore(el('p', { class: 'step-under' }, [text]), band.nextSibling);
     }
 
+    // 「この記事でやること」をチェック欄にする。文は HTML の li のものをそのまま使う。
+    // 保存できない環境でも、チェックは画面の上だけで切り替わる（setTodo が失敗を飲み込む）
+    function setupTodos(step, progress) {
+      var list = document.querySelector('ol.step-todos');
+      if (!list) return;
+      var checkedList = progress.done[step.slug] || [];
+      Array.prototype.forEach.call(list.children, function (li, index) {
+        if (li.tagName !== 'LI') return;
+        var input = el('input', { type: 'checkbox' });
+        input.checked = checkedList.indexOf(index) !== -1;
+        input.addEventListener('change', function () {
+          setTodo(getStorage(), step.slug, index, input.checked);
+        });
+        var text = li.textContent.replace(/^\s+|\s+$/g, '');
+        while (li.firstChild) li.removeChild(li.firstChild);
+        li.appendChild(el('label', {}, [input, el('span', {}, [text])]));
+      });
+      list.classList.add('is-interactive');
+    }
+
     // 記事の下部: 次のSTEP のボタン1つ。白文字の大きさを保つため、ラベルを分けずに「STEP ④ 題名」の1行にする
     function setupStepNext(step, root) {
       var next = neighbors(step.n).next;
@@ -561,6 +581,7 @@ if (typeof document !== 'undefined') {
       if (step) {
         setupStepHeader(step);
         if (step.ready) setupStepNext(step, info.root);
+        if (step.ready) setupTodos(step, progress);
       }
       if (info.kind === 'map') setupMapResume(progress, info.root);
 

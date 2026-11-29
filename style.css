@@ -423,6 +423,49 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .section li { margin-bottom: 0.4em; }
 .section li::marker { color: var(--c-accent); }
 
+/* 各記事の最初の「この記事の結論」「この記事でやること」（やることは common.js がチェック欄にする） */
+.step-summary {
+  margin: 24px 0 32px;
+  padding: 20px 24px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+}
+.step-summary h2 {
+  margin: 0 0 8px;
+  color: var(--c-accent);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+.step-summary h2.step-todos-title { margin-top: 20px; }
+.step-summary ul, .step-summary ol { margin: 0; padding-left: 1.5em; }
+.step-summary li { margin-bottom: 0.4em; font-size: 1rem; line-height: 1.7; }
+.step-summary li::marker { color: var(--c-accent); }
+.step-summary > :last-child { margin-bottom: 0; }
+/* チェック欄にしたあとは番号を隠し、行全体を押せる高さにする（JS が動かないときは番号つきのまま） */
+.step-todos.is-interactive { padding-left: 0; list-style: none; }
+.step-todos.is-interactive li { margin-bottom: 0; }
+.step-todos.is-interactive label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.step-todos.is-interactive input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--c-accent);
+  cursor: pointer;
+}
+.step-todos.is-interactive input[type="checkbox"]:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+@media (max-width: 1000px) {
+  .step-summary { padding: 1.2rem; }
+}
+
 /* ボックス: 前のデザインのはっきりした枠（2px・角丸15px）。種類は枠の色と見出しのアイコンで区別する */
 .reader-feelings-box, .highlight-box, .tips-box, .warning-box, .danger-box, .steps-box, .experience-box {
   --box-icon: none;
