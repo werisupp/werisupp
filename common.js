@@ -277,7 +277,7 @@ if (typeof document !== 'undefined') {
 
       var drawer = el('nav', { id: 'site-drawer', class: 'site-drawer', 'aria-label': 'メニュー' });
       drawer.appendChild(el('ul', { class: 'site-drawer-links' }, [
-        navLink('index.html', '全体マップ', info.kind === 'map'),
+        navLink('index.html', 'トップ', info.kind === 'map'),
         navLink('tool/index.html', '無料ツール', info.kind === 'tool')
       ]));
 
@@ -429,16 +429,16 @@ if (typeof document !== 'undefined') {
       var card;
       if (!next) {
         card = el('a', { class: 'step-next-card', href: root + 'index.html', 'data-track': 'step_next', 'data-track-from': String(step.n) },
-          ['全体マップに戻る']);
+          ['トップに戻る']);
       } else if (next.ready) {
         card = el('a', {
           class: 'step-next-card', href: stepHref(root, next),
           'data-track': 'step_next', 'data-track-from': String(step.n), 'data-track-to': String(next.n)
         }, [stepLabel(next.n) + ' ' + next.title]);
       } else {
-        // 次が準備中なら、その旨と全体マップへの案内を1つのボタンにする
+        // 次が準備中なら、その旨とトップへの案内を1つのボタンにする
         card = el('a', { class: 'step-next-card is-pending', href: root + 'index.html', 'data-track': 'step_next', 'data-track-from': String(step.n) },
-          [stepLabel(next.n) + ' は準備中です（全体マップへ）']);
+          [stepLabel(next.n) + ' は準備中です（トップへ）']);
       }
 
       var nav = el('nav', { class: 'step-next', 'aria-label': '次に読むSTEP' }, [card]);

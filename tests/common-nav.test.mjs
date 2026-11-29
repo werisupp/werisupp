@@ -244,3 +244,10 @@ test('トップの道筋は6段階・全STEPへのリンクを持つ', () => {
   assert.ok(html.includes('href="./guides/rest.html#soudan"'));
   assert.equal((html.match(/［PR］/g) || []).length, 2);
 });
+
+test('メニューと最後のSTEPのボタンは、トップを「トップ」と呼ぶ', () => {
+  const src = readFileSync(new URL('../common.js', import.meta.url), 'utf8');
+  assert.ok(src.includes("navLink('index.html', 'トップ'"));
+  assert.ok(src.includes("['トップに戻る']"));
+  assert.ok(!src.includes('全体マップ'));
+});
