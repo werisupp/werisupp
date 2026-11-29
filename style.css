@@ -234,15 +234,6 @@ a.site-drawer-link:hover, a.site-drawer-step:hover { background: var(--c-surface
   text-align: center;
 }
 .site-drawer-step .t { flex: 1; }
-.site-drawer-step.is-visited::after {
-  content: '';
-  flex-shrink: 0;
-  width: 14px;
-  height: 14px;
-  background: var(--c-good);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E") center / contain no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E") center / contain no-repeat;
-}
 .site-drawer-step.is-pending { color: var(--c-sub); }
 .site-drawer-step.is-pending .n { color: var(--c-sub); }
 .site-drawer-pending {

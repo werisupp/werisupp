@@ -56,8 +56,9 @@ var WERISUPP_REDIRECTS = {
   16: '/steps/resignation'
 };
 
-// 続きから読むための記録（このブラウザの localStorage だけに保存し、どこにも送らない）
-var WERISUPP_PROGRESS_KEY = 'werisupp.progress.v1';
+// 進み具合の記録（このブラウザの localStorage だけに保存し、どこにも送らない）。
+// 形は { last: 最後に開いた STEP の番号, done: { slug: [チェックしたやることの添字] } }。古い v1 は読まない
+var WERISUPP_PROGRESS_KEY = 'werisupp.progress.v2';
 
 function circled(n) {
   return String.fromCharCode(0x2460 + n - 1);
@@ -118,28 +119,79 @@ function neighbors(n) {
 }
 
 function readProgress(storage) {
-  var empty = { visited: [], last: null };
+  var progress = { last: null, done: {} };
   try {
     var data = JSON.parse(storage.getItem(WERISUPP_PROGRESS_KEY));
-    if (!data || typeof data !== 'object') return empty;
-    var visited = [];
-    (Array.isArray(data.visited) ? data.visited : []).forEach(function (n) {
-      if (findStep(n) && visited.indexOf(n) === -1) visited.push(n);
-    });
-    return { visited: visited, last: findStep(data.last) ? data.last : null };
+    if (!data || typeof data !== 'object') return progress;
+    if (typeof data.last === 'number' && findStep(data.last)) progress.last = data.last;
+    if (data.done && typeof data.done === 'object' && !Array.isArray(data.done)) {
+      Object.keys(data.done).forEach(function (slug) {
+        var step = findStepBySlug(slug);
+        var list = data.done[slug];
+        if (!step || !Array.isArray(list)) return;
+        var kept = [];
+        list.forEach(function (i) {
+          if (typeof i === 'number' && i % 1 === 0 && i >= 0 && i < step.todos.length && kept.indexOf(i) === -1) kept.push(i);
+        });
+        kept.sort(function (a, b) { return a - b; });
+        if (kept.length) progress.done[slug] = kept;
+      });
+    }
+    return progress;
   } catch (e) {
-    return empty;
+    return { last: null, done: {} };
   }
 }
 
-function recordVisit(storage, n) {
-  var progress = readProgress(storage);
-  if (progress.visited.indexOf(n) === -1) progress.visited.push(n);
-  progress.last = n;
+function saveProgress(storage, progress) {
   try {
     storage.setItem(WERISUPP_PROGRESS_KEY, JSON.stringify(progress));
   } catch (e) { /* 保存できない環境でも表示は続ける */ }
+}
+
+// 最後に開いた STEP だけ更新する（チェックはそのまま）
+function recordVisit(storage, n) {
+  var progress = readProgress(storage);
+  if (!findStep(n)) return progress;
+  progress.last = n;
+  saveProgress(storage, progress);
   return progress;
+}
+
+// 「やること」の index 番目にチェックを付ける／外す。知らない slug や範囲外の番号は何もしない
+function setTodo(storage, slug, index, checked) {
+  var progress = readProgress(storage);
+  var step = findStepBySlug(slug);
+  if (!step || typeof index !== 'number' || index % 1 !== 0 || index < 0 || index >= step.todos.length) return progress;
+  var list = (progress.done[slug] || []).filter(function (i) { return i !== index; });
+  if (checked) list.push(index);
+  list.sort(function (a, b) { return a - b; });
+  if (list.length) progress.done[slug] = list;
+  else delete progress.done[slug];
+  saveProgress(storage, progress);
+  return progress;
+}
+
+// 段階ごとの状態。チェックが1つもない人は全部 'todo'。
+// それ以外は、やることを全部済ませた段階が 'done'、済んでいない最初の段階が 'current'、残りが 'todo'
+function stageStatus(progress) {
+  var any = Object.keys(progress.done).some(function (slug) { return progress.done[slug].length > 0; });
+  var currentFound = false;
+  return WERISUPP_STAGES.map(function (stage) {
+    var total = 0;
+    var done = 0;
+    WERISUPP_STEPS.forEach(function (s) {
+      if (s.stage !== stage.key) return;
+      total += s.todos.length;
+      done += (progress.done[s.slug] || []).length;
+    });
+    var state = 'todo';
+    if (any) {
+      if (done === total) state = 'done';
+      else if (!currentFound) { state = 'current'; currentFound = true; }
+    }
+    return { key: stage.key, label: stage.label, done: done, total: total, state: state };
+  });
 }
 
 if (typeof document !== 'undefined') {
@@ -235,10 +287,6 @@ if (typeof document !== 'undefined') {
           if (s.ready) {
             item = el('a', { class: 'site-drawer-step', href: stepHref(root, s) }, body);
             if (info.step === s.n) item.setAttribute('aria-current', 'page');
-            if (progress.visited.indexOf(s.n) !== -1) {
-              item.classList.add('is-visited');
-              item.appendChild(el('span', { class: 'visually-hidden' }, ['（開いたことがあります）']));
-            }
           } else {
             body.push(el('small', { class: 'site-drawer-pending' }, ['準備中']));
             item = el('span', { class: 'site-drawer-step is-pending' }, body);
@@ -537,6 +585,8 @@ if (typeof module !== 'undefined') {
     pageInfo: pageInfo,
     neighbors: neighbors,
     readProgress: readProgress,
-    recordVisit: recordVisit
+    recordVisit: recordVisit,
+    setTodo: setTodo,
+    stageStatus: stageStatus
   };
 }

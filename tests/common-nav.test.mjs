@@ -17,6 +17,8 @@ const {
   neighbors,
   readProgress,
   recordVisit,
+  setTodo,
+  stageStatus,
 } = require('../common.js');
 
 // 本物の localStorage 代わりの最小実装
@@ -125,35 +127,82 @@ test('neighbors の端', () => {
   assert.equal(neighbors(3).next.n, 4);
 });
 
-test('recordVisit は訪問を重複なく記録し last を更新する', () => {
-  const storage = memoryStorage();
-  assert.deepEqual(readProgress(storage), { visited: [], last: null });
-  recordVisit(storage, 3);
-  recordVisit(storage, 5);
-  assert.deepEqual(recordVisit(storage, 3), { visited: [3, 5], last: 3 });
-  assert.deepEqual(readProgress(storage), { visited: [3, 5], last: 3 });
-});
-
-test('recordVisit は保存が例外を投げても落ちない', () => {
-  const broken = {
-    getItem() { throw new Error('denied'); },
-    setItem() { throw new Error('denied'); },
-  };
-  assert.doesNotThrow(() => recordVisit(broken, 4));
-  assert.deepEqual(recordVisit(broken, 4), { visited: [4], last: 4 });
-  assert.deepEqual(readProgress(broken), { visited: [], last: null });
-  assert.deepEqual(readProgress(null), { visited: [], last: null });
+test('readProgress tolerates broken storage', () => {
+  for (const raw of [null, 'x', '[]', '{"done":5}', '{"done":{"nope":[0],"agent":[0,0,99,-1]},"last":"a"}']) {
+    const s = memoryStorage(); if (raw !== null) s.setItem('werisupp.progress.v2', raw);
+    const p = readProgress(s);
+    assert.ok(p.last === null);
+    assert.ok(!('nope' in p.done));
+    if (p.done.agent) assert.deepEqual(p.done.agent, [0]);
+  }
+  const throwing = { getItem() { throw new Error(); }, setItem() { throw new Error(); } };
+  assert.deepEqual(readProgress(throwing), { last: null, done: {} });
+  assert.doesNotThrow(() => setTodo(throwing, 'agent', 0, true));
+  assert.deepEqual(readProgress(null), { last: null, done: {} });
   assert.doesNotThrow(() => recordVisit(null, 4));
+  assert.doesNotThrow(() => setTodo(null, 'agent', 0, true));
 });
 
-test('readProgress は壊れたデータを無視する', () => {
-  const storage = memoryStorage();
-  storage.setItem('werisupp.progress.v1', '{');
-  assert.deepEqual(readProgress(storage), { visited: [], last: null });
-  storage.setItem('werisupp.progress.v1', JSON.stringify({ visited: 'x', last: 'y' }));
-  assert.deepEqual(readProgress(storage), { visited: [], last: null });
-  storage.setItem('werisupp.progress.v1', JSON.stringify({ visited: [2, 99, 'a', 2], last: 99 }));
-  assert.deepEqual(readProgress(storage), { visited: [2], last: null });
+test('readProgress は v1 の保存を読まない', () => {
+  const s = memoryStorage();
+  s.setItem('werisupp.progress.v1', JSON.stringify({ visited: [2], last: 2 }));
+  assert.deepEqual(readProgress(s), { last: null, done: {} });
+  assert.equal(s.getItem('werisupp.progress.v1') !== null, true);
+});
+
+test('readProgress は番号を整えて、空の STEP を捨てる', () => {
+  const s = memoryStorage();
+  s.setItem('werisupp.progress.v2', JSON.stringify({ last: 6, done: { agent: [2, 0, 2, 1.5, '1'], strengths: [99], documents: 'x' } }));
+  assert.deepEqual(readProgress(s), { last: 6, done: { agent: [0, 2] } });
+});
+
+test('setTodo で付けて外せる', () => {
+  const s = memoryStorage();
+  setTodo(s, 'agent', 1, true);
+  assert.deepEqual(readProgress(s).done.agent, [1]);
+  setTodo(s, 'agent', 0, true);
+  setTodo(s, 'agent', 0, true);
+  assert.deepEqual(readProgress(s).done.agent, [0, 1]);
+  setTodo(s, 'agent', 1, false);
+  setTodo(s, 'agent', 0, false);
+  assert.deepEqual(readProgress(s).done.agent ?? [], []);
+  assert.ok(!('agent' in readProgress(s).done));
+});
+
+test('setTodo は知らない slug・範囲外の番号を無視する', () => {
+  const s = memoryStorage();
+  setTodo(s, 'agent', 0, true);
+  assert.deepEqual(setTodo(s, 'nope', 0, true), { last: null, done: { agent: [0] } });
+  assert.deepEqual(setTodo(s, 'agent', 99, true), { last: null, done: { agent: [0] } });
+  assert.deepEqual(setTodo(s, 'agent', -1, true), { last: null, done: { agent: [0] } });
+  assert.deepEqual(readProgress(s), { last: null, done: { agent: [0] } });
+});
+
+test('setTodo は保存できなくても結果を返す', () => {
+  const broken = { getItem() { throw new Error(); }, setItem() { throw new Error(); } };
+  assert.deepEqual(setTodo(broken, 'agent', 0, true), { last: null, done: { agent: [0] } });
+});
+
+test('recordVisit は done を残して last だけ更新する', () => {
+  const s = memoryStorage();
+  setTodo(s, 'agent', 1, true);
+  assert.deepEqual(recordVisit(s, 3), { last: 3, done: { agent: [1] } });
+  assert.deepEqual(readProgress(s), { last: 3, done: { agent: [1] } });
+  assert.deepEqual(recordVisit(s, 99), { last: 3, done: { agent: [1] } });
+});
+
+test('stageStatus for a first-time visitor', () => {
+  assert.ok(stageStatus({ last: null, done: {} }).every((x) => x.state === 'todo'));
+});
+
+test('stageStatus は済み・いまここ・まだを出す', () => {
+  const all = (slug) => WERISUPP_STEPS.find((s) => s.slug === slug).todos.map((_, i) => i);
+  const st = stageStatus({ last: 3, done: { 'not-your-fault': all('not-your-fault'), 'browse-jobs': all('browse-jobs'), strengths: [0] } });
+  assert.deepEqual(st.map((x) => x.state), ['done', 'done', 'current', 'todo', 'todo', 'todo']);
+  assert.equal(st[2].done, 1);
+  assert.equal(st[2].total, 3 + 2);
+  assert.equal(st[2].key, 'material');
+  assert.equal(st[2].label, '強みの材料を作る');
 });
 
 test('各STEPのやることは2〜4個で、HTMLの「この記事でやること」と一致する', () => {
