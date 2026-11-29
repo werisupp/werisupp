@@ -785,7 +785,7 @@ header.step-header.top-hero h1 { font-size: clamp(1.5rem, 5.4vw, 2.25rem); }
 
 /* 見出しの装飾（青い左線）を外す: 枠の中の見出しは枠の色で見せる */
 .section .top-card-title, .section .top-warn-title, .section .top-stage-label, .section .top-guides-title,
-.top-strength h2, .top-limit h2 {
+.top-strength h2, .top-limit h2, .step-rest-note .top-warn-title {
   margin: 0 0 10px;
   padding: 0;
   border: 0;
@@ -856,7 +856,11 @@ header.step-header.top-hero h1 { font-size: clamp(1.5rem, 5.4vw, 2.25rem); }
 @media (min-width: 768px) {
   .top-warn { padding: 22px 24px; }
 }
-.section .top-warn-title, .top-limit h2 { color: var(--c-warn); font-size: 1.125rem; line-height: 1.5; }
+.section .top-warn-title, .top-limit h2, .step-rest-note .top-warn-title { color: var(--c-warn); font-size: 1.125rem; line-height: 1.5; }
+/* STEP 1 の、付録「休み方と相談先」への案内（目次に入らないよう .section の外に置く） */
+.step-rest-note { margin: 0 0 32px; }
+.step-rest-note p { margin: 0 0 0.5em; line-height: 1.8; }
+.step-rest-note > :last-child { margin-bottom: 0; }
 .section .top-reasons { margin: 12px 0; padding: 0; list-style: none; }
 .section .top-reasons li { margin: 0 0 8px; padding: 12px 14px; border-radius: 8px; background: var(--c-bg); line-height: 1.75; }
 .section .top-reasons li:last-child { margin-bottom: 0; }
