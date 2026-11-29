@@ -1,31 +1,60 @@
 // ===== STEP の一覧（メニュー・位置表示・次のSTEP はすべてここから組み立てる） =====
-// 題名と所要時間は index.html の一覧（.step-title・.step-duration）と同じにする（tests/common-nav.test.mjs で確かめる）。
+// 記事は steps/<slug>.html、付録は guides/<slug>.html に置く。
 // ready は本文が公開済みかどうか。STEP を公開するときに窓口が true にする。
+// todos は「やること」のチェック項目（中身は別のタスクで入れる）。
 var WERISUPP_STEPS = [
-  { n: 1,  title: '転職するためのマインドセットをする', phase: 'mind', duration: '～10分', ready: true },
-  { n: 2,  title: '仕事より転職活動の優先度を上げる', phase: 'mind', duration: '～10分', ready: true },
-  { n: 3,  title: '転職サービスに登録する', phase: 'prep', duration: '～1時間', ready: true },
-  { n: 4,  title: 'キャリア情報を完成させる', phase: 'prep', duration: '～6時間', ready: true },
-  { n: 5,  title: '転職活動で必要なモノ・環境を揃える', phase: 'prep', duration: '～24時間', ready: true },
-  { n: 6,  title: '転職の軸を明確にする', phase: 'prep', duration: '～2時間', ready: true },
-  { n: 7,  title: 'キャリア情報をブラッシュアップする（繰り返し）', phase: 'prep', duration: '～24時間（繰り返し）', ready: true },
-  { n: 8,  title: '求人を探す or オファーを待つ（繰り返し）', phase: 'action', duration: '～10時間（繰り返し）', ready: true },
-  { n: 9,  title: '求人に応募する（繰り返し）', phase: 'action', duration: '～2時間（繰り返し）', ready: true },
-  { n: 10, title: '提出書類を作成する（繰り返し）', phase: 'action', duration: '～40時間（繰り返し）', ready: true },
-  { n: 11, title: '面接準備（共通）（繰り返し）', phase: 'action', duration: '～1時間（繰り返し）', ready: true },
-  { n: 12, title: '面接準備（各応募企業）（繰り返し）', phase: 'action', duration: '～20時間（繰り返し）', ready: true },
-  { n: 13, title: '面接をする（繰り返し）', phase: 'action', duration: '～40時間（繰り返し）', ready: true },
-  { n: 14, title: '内定承諾判断（繰り返し）', phase: 'action', duration: '～7日間（繰り返し）', ready: true },
-  { n: 15, title: '内定承諾', phase: 'action', duration: '-', ready: true },
-  { n: 16, title: '退職手続き', phase: 'exit', duration: '退職規定による', ready: true }
+  { n: 1,  slug: 'not-your-fault',         stage: 'notice',   title: '「自分の能力不足」と責めなくていい', duration: '～10分', ready: true, todos: [] },
+  { n: 2,  slug: 'browse-jobs',            stage: 'know',     title: '転職サイトに登録して、求人を眺める', duration: '～1時間', ready: true, todos: [] },
+  { n: 3,  slug: 'strengths',              stage: 'material', title: '強みの材料を作る（自己分析）', duration: '～24時間（繰り返し）', ready: true, todos: [] },
+  { n: 4,  slug: 'career-inventory',       stage: 'material', title: '業務を棚卸しして、職務経歴をまとめる', duration: '～6時間', ready: true, todos: [] },
+  { n: 5,  slug: 'job-axis',               stage: 'decide',   title: '転職の軸を決める', duration: '～2時間', ready: true, todos: [] },
+  { n: 6,  slug: 'agent',                  stage: 'decide',   title: 'エージェントに登録して、求人を探す・オファーを待つ', duration: '～1時間', ready: true, todos: [] },
+  { n: 7,  slug: 'choose-jobs',            stage: 'apply',    title: '応募する求人を選ぶ', duration: '～2時間（繰り返し）', ready: true, todos: [] },
+  { n: 8,  slug: 'documents',              stage: 'apply',    title: '応募書類を仕上げて出す', duration: '～40時間（繰り返し）', ready: true, todos: [] },
+  { n: 9,  slug: 'interview-prep',         stage: 'apply',    title: '面接の準備（共通）', duration: '～1時間（繰り返し）', ready: true, todos: [] },
+  { n: 10, slug: 'interview-prep-company', stage: 'apply',    title: '面接の準備（企業ごと）', duration: '～20時間（繰り返し）', ready: true, todos: [] },
+  { n: 11, slug: 'interview',              stage: 'apply',    title: '面接を受ける', duration: '～40時間（繰り返し）', ready: true, todos: [] },
+  { n: 12, slug: 'offer-decision',         stage: 'offer',    title: '内定を受けるか決める', duration: '～7日間（繰り返し）', ready: true, todos: [] },
+  { n: 13, slug: 'offer-accept',           stage: 'offer',    title: '内定を承諾し、入社日を決める', duration: '-', ready: true, todos: [] },
+  { n: 14, slug: 'resignation',            stage: 'offer',    title: '退職手続き', duration: '退職規定による', ready: true, todos: [] }
 ];
 
-var WERISUPP_PHASES = [
-  { key: 'mind', label: 'マインドセット', from: 1, to: 2 },
-  { key: 'prep', label: '準備', from: 3, to: 7 },
-  { key: 'action', label: '活動', from: 8, to: 15 },
-  { key: 'exit', label: '終了', from: 16, to: 16 }
+// 段階（メニューの区切り）。from〜to は含まれる STEP の番号
+var WERISUPP_STAGES = [
+  { key: 'notice',   label: '気づく', from: 1, to: 1 },
+  { key: 'know',     label: '求人を見て知る', from: 2, to: 2 },
+  { key: 'material', label: '強みの材料を作る', from: 3, to: 4 },
+  { key: 'decide',   label: '転職の軸を決めて、エージェントへ', from: 5, to: 6 },
+  { key: 'apply',    label: '応募・面接', from: 7, to: 11 },
+  { key: 'offer',    label: '内定・退職', from: 12, to: 14 }
 ];
+
+// 付録（STEP には数えない。いつでも開ける読みもの）
+var WERISUPP_GUIDES = [
+  { slug: 'time', title: '転職活動の時間の作り方' },
+  { slug: 'items', title: '転職活動の持ち物と環境' },
+  { slug: 'rest', title: '休み方と相談先' }
+];
+
+// 古い URL（step1〜step16）→ 新しい URL。値は先頭 / で .html なし（_redirects と同じ形）
+var WERISUPP_REDIRECTS = {
+  1: '/steps/not-your-fault',
+  2: '/guides/time',
+  3: '/steps/browse-jobs',
+  4: '/steps/career-inventory',
+  5: '/guides/items',
+  6: '/steps/job-axis',
+  7: '/steps/strengths',
+  8: '/steps/browse-jobs',
+  9: '/steps/choose-jobs',
+  10: '/steps/documents',
+  11: '/steps/interview-prep',
+  12: '/steps/interview-prep-company',
+  13: '/steps/interview',
+  14: '/steps/offer-decision',
+  15: '/steps/offer-accept',
+  16: '/steps/resignation'
+};
 
 // 続きから読むための記録（このブラウザの localStorage だけに保存し、どこにも送らない）
 var WERISUPP_PROGRESS_KEY = 'werisupp.progress.v1';
@@ -41,19 +70,47 @@ function findStep(n) {
   return null;
 }
 
+function findStepBySlug(slug) {
+  for (var i = 0; i < WERISUPP_STEPS.length; i++) {
+    if (WERISUPP_STEPS[i].slug === slug) return WERISUPP_STEPS[i];
+  }
+  return null;
+}
+
+function findGuide(slug) {
+  for (var i = 0; i < WERISUPP_GUIDES.length; i++) {
+    if (WERISUPP_GUIDES[i].slug === slug) return WERISUPP_GUIDES[i];
+  }
+  return null;
+}
+
+// root は pageInfo が返すサイトのルートへの相対パス（'./' か '../'）
+function stepHref(root, step) {
+  return root + 'steps/' + step.slug + '.html';
+}
+
+function guideHref(root, guide) {
+  return root + 'guides/' + guide.slug + '.html';
+}
+
 // ページの種類と、サイトのルート（common.js の置き場所）への相対パス。
-// Cloudflare Pages は「.html」を省いた URL（/step3、/tool/）で配信するので、どちらの形も受け付ける。
+// Cloudflare Pages は「.html」を省いた URL（/steps/agent、/tool/）で配信するので、どちらの形も受け付ける。
 function pageInfo(pathname, scriptSrcPath) {
   var rootDir = scriptSrcPath.slice(0, scriptSrcPath.lastIndexOf('/') + 1);
   var rel = pathname.indexOf(rootDir) === 0 ? pathname.slice(rootDir.length) : pathname.replace(/^\//, '');
   var depth = rel.split('/').length - 1;
   var root = depth > 0 ? new Array(depth + 1).join('../') : './';
-  var m = rel.match(/^step(\d+)(?:\.html)?$/);
-  if (m && findStep(Number(m[1]))) return { kind: 'step', step: Number(m[1]), root: root };
-  if (rel === '' || /^index(?:\.html)?$/.test(rel)) return { kind: 'map', step: null, root: root };
-  if (/^about(?:\.html)?$/.test(rel)) return { kind: 'about', step: null, root: root };
-  if (/^tool\//.test(rel)) return { kind: 'tool', step: null, root: root };
-  return { kind: 'other', step: null, root: root };
+  var m = rel.match(/^steps\/([a-z0-9-]+)(?:\.html)?$/);
+  if (m) {
+    var found = findStepBySlug(m[1]);
+    if (found) return { kind: 'step', step: found.n, guide: null, root: root };
+  }
+  var g = rel.match(/^guides\/([a-z0-9-]+)(?:\.html)?$/);
+  if (g && findGuide(g[1])) return { kind: 'guide', step: null, guide: g[1], root: root };
+  if (rel === '' || /^index(?:\.html)?$/.test(rel)) return { kind: 'map', step: null, guide: null, root: root };
+  if (/^about(?:\.html)?$/.test(rel)) return { kind: 'about', step: null, guide: null, root: root };
+  if (/^tool\//.test(rel)) return { kind: 'tool', step: null, guide: null, root: root };
+  return { kind: 'other', step: null, guide: null, root: root };
 }
 
 function neighbors(n) {
@@ -169,14 +226,14 @@ if (typeof document !== 'undefined') {
         navLink('tool/index.html', '無料ツール', info.kind === 'tool')
       ]));
 
-      WERISUPP_PHASES.forEach(function (phase) {
+      WERISUPP_STAGES.forEach(function (stage) {
         var ol = el('ol', { class: 'site-drawer-steps' });
         WERISUPP_STEPS.forEach(function (s) {
-          if (s.phase !== phase.key) return;
+          if (s.stage !== stage.key) return;
           var body = [el('span', { class: 'n' }, [circled(s.n)]), el('span', { class: 't' }, [s.title])];
           var item;
           if (s.ready) {
-            item = el('a', { class: 'site-drawer-step', href: root + 'step' + s.n + '.html' }, body);
+            item = el('a', { class: 'site-drawer-step', href: stepHref(root, s) }, body);
             if (info.step === s.n) item.setAttribute('aria-current', 'page');
             if (progress.visited.indexOf(s.n) !== -1) {
               item.classList.add('is-visited');
@@ -189,10 +246,22 @@ if (typeof document !== 'undefined') {
           ol.appendChild(el('li', {}, [item]));
         });
         drawer.appendChild(el('div', { class: 'site-drawer-phase' }, [
-          el('p', { class: 'site-drawer-phase-label' }, [phase.label]),
+          el('p', { class: 'site-drawer-phase-label' }, [stage.label]),
           ol
         ]));
       });
+
+      // 付録（STEP には数えない読みもの）
+      var guideList = el('ul', { class: 'site-drawer-links' });
+      WERISUPP_GUIDES.forEach(function (g) {
+        var a = el('a', { class: 'site-drawer-link', href: guideHref(root, g) }, [g.title]);
+        if (info.guide === g.slug) a.setAttribute('aria-current', 'page');
+        guideList.appendChild(el('li', {}, [a]));
+      });
+      drawer.appendChild(el('div', { class: 'site-drawer-phase' }, [
+        el('p', { class: 'site-drawer-phase-label' }, ['付録']),
+        guideList
+      ]));
 
       drawer.appendChild(el('ul', { class: 'site-drawer-links' }, [
         navLink('about.html', '運営者情報', info.kind === 'about')
@@ -274,7 +343,7 @@ if (typeof document !== 'undefined') {
 
     }
 
-    // 題名の帯のすぐ下に1行:「STEP 3 / 16 ・ 目安 ～1時間」
+    // 題名の帯のすぐ下に1行:「STEP 3 / 14 ・ 目安 ～1時間」
     function setupStepHeader(step) {
       var band = document.querySelector('header.step-header');
       if (!band) return;
@@ -292,7 +361,7 @@ if (typeof document !== 'undefined') {
           ['全体マップに戻る']);
       } else if (next.ready) {
         card = el('a', {
-          class: 'step-next-card', href: root + 'step' + next.n + '.html',
+          class: 'step-next-card', href: stepHref(root, next),
           'data-track': 'step_next', 'data-track-from': String(step.n), 'data-track-to': String(next.n)
         }, [stepLabel(next.n) + ' ' + next.title]);
       } else {
@@ -314,7 +383,7 @@ if (typeof document !== 'undefined') {
       var last = findStep(progress.last);
       if (!wrapper || !last || !last.ready) return;
       wrapper.insertBefore(el('div', { class: 'map-resume' }, [
-        el('a', { class: 'map-resume-link', href: root + 'step' + last.n + '.html', 'data-track': 'map_resume', 'data-track-to': String(last.n) }, [
+        el('a', { class: 'map-resume-link', href: stepHref(root, last), 'data-track': 'map_resume', 'data-track-to': String(last.n) }, [
           el('small', {}, ['前回の続き']),
           el('span', {}, [stepLabel(last.n) + ' ' + last.title])
         ])
@@ -457,9 +526,14 @@ if (typeof document !== 'undefined') {
 if (typeof module !== 'undefined') {
   module.exports = {
     WERISUPP_STEPS: WERISUPP_STEPS,
-    WERISUPP_PHASES: WERISUPP_PHASES,
+    WERISUPP_STAGES: WERISUPP_STAGES,
+    WERISUPP_GUIDES: WERISUPP_GUIDES,
+    WERISUPP_REDIRECTS: WERISUPP_REDIRECTS,
     WERISUPP_PROGRESS_KEY: WERISUPP_PROGRESS_KEY,
     circled: circled,
+    stepHref: stepHref,
+    guideHref: guideHref,
+    findStepBySlug: findStepBySlug,
     pageInfo: pageInfo,
     neighbors: neighbors,
     readProgress: readProgress,
