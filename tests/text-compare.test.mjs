@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractArticleText, compareHtml } from './text-compare.mjs';
+import { extractArticleText, compareHtml, normalizeRefs, splitSentences, missingSentences } from './text-compare.mjs';
 
 test('タグとコメントとscriptを消し空白をまとめる', () => {
   assert.equal(
@@ -80,4 +80,24 @@ test('final-cta の中の .html を省いた STEP リンクも導線として消
   assert.equal(compareHtml(before, after).ok, true);
   // 外部のリンクは今までどおり本文として比べる
   assert.equal(compareHtml('<main><section class="final-cta"><a href="https://example.com/step7">PR</a></section></main>', '<main><section class="final-cta"></section></main>').ok, false);
+});
+
+test('--moved: STEP と付録の参照は番号が変わっても同じ印になる', () => {
+  assert.equal(normalizeRefs('STEP⑦・⑩で集めた'), normalizeRefs('STEP③・⑧で集めた'));
+  assert.equal(normalizeRefs('（STEP⑤で用意）'), normalizeRefs('（付録『転職活動の持ち物と環境』で用意）'));
+  assert.equal(normalizeRefs('STEP①から⑯まで'), normalizeRefs('STEP①から⑭まで'));
+  assert.equal(normalizeRefs('STEP 3'), '§');
+});
+
+test('--moved: 文は 。！？ と空白（タグの境目）で分ける', () => {
+  assert.deepEqual(splitSentences('はじめに。次に！ 見出し 本文です？'), ['はじめに。', '次に！', '見出し', '本文です？']);
+});
+
+test('--moved: 別のページに移った文は見つかり、消えた文だけを返す', () => {
+  const oldText = extractArticleText('<main><h2>見出しA</h2><p>移した文です。STEP⑧で解説します。</p><p>消した文です。</p></main>');
+  const newTexts = [
+    extractArticleText('<main><p>別の文。</p></main>'),
+    extractArticleText('<main><h2>見出しA</h2><p>移した<strong>文</strong>です。STEP②で解説します。</p></main>'),
+  ];
+  assert.deepEqual(missingSentences(oldText, newTexts), ['消した文です。']);
 });
