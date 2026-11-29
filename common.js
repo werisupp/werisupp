@@ -1,22 +1,22 @@
 // ===== STEP の一覧（メニュー・位置表示・次のSTEP はすべてここから組み立てる） =====
 // 記事は steps/<slug>.html、付録は guides/<slug>.html に置く。
 // ready は本文が公開済みかどうか。STEP を公開するときに窓口が true にする。
-// todos は「やること」のチェック項目（中身は別のタスクで入れる）。
+// todos は「やること」のチェック項目（各記事の「この記事でやること」と同じ文言・同じ順）。
 var WERISUPP_STEPS = [
-  { n: 1,  slug: 'not-your-fault',         stage: 'notice',   title: '「自分の能力不足」と責めなくていい', duration: '～10分', ready: true, todos: [] },
-  { n: 2,  slug: 'browse-jobs',            stage: 'know',     title: '転職サイトに登録して、求人を眺める', duration: '～1時間', ready: true, todos: [] },
-  { n: 3,  slug: 'strengths',              stage: 'material', title: '強みの材料を作る（自己分析）', duration: '～24時間（繰り返し）', ready: true, todos: [] },
-  { n: 4,  slug: 'career-inventory',       stage: 'material', title: '業務を棚卸しして、職務経歴をまとめる', duration: '～6時間', ready: true, todos: [] },
-  { n: 5,  slug: 'job-axis',               stage: 'decide',   title: '転職の軸を決める', duration: '～2時間', ready: true, todos: [] },
-  { n: 6,  slug: 'agent',                  stage: 'decide',   title: 'エージェントに登録して、求人を探す・オファーを待つ', duration: '～1時間', ready: true, todos: [] },
-  { n: 7,  slug: 'choose-jobs',            stage: 'apply',    title: '応募する求人を選ぶ', duration: '～2時間（繰り返し）', ready: true, todos: [] },
-  { n: 8,  slug: 'documents',              stage: 'apply',    title: '応募書類を仕上げて出す', duration: '～40時間（繰り返し）', ready: true, todos: [] },
-  { n: 9,  slug: 'interview-prep',         stage: 'apply',    title: '面接の準備（共通）', duration: '～1時間（繰り返し）', ready: true, todos: [] },
-  { n: 10, slug: 'interview-prep-company', stage: 'apply',    title: '面接の準備（企業ごと）', duration: '～20時間（繰り返し）', ready: true, todos: [] },
-  { n: 11, slug: 'interview',              stage: 'apply',    title: '面接を受ける', duration: '～40時間（繰り返し）', ready: true, todos: [] },
-  { n: 12, slug: 'offer-decision',         stage: 'offer',    title: '内定を受けるか決める', duration: '～7日間（繰り返し）', ready: true, todos: [] },
-  { n: 13, slug: 'offer-accept',           stage: 'offer',    title: '内定を承諾し、入社日を決める', duration: '-', ready: true, todos: [] },
-  { n: 14, slug: 'resignation',            stage: 'offer',    title: '退職手続き', duration: '退職規定による', ready: true, todos: [] }
+  { n: 1,  slug: 'not-your-fault',         stage: 'notice',   title: '「自分の能力不足」と責めなくていい', duration: '～10分', ready: true, todos: ['上司の側の問題かもしれない理由を読む', '休んでいいことを知る', '転職という選択肢を知る'] },
+  { n: 2,  slug: 'browse-jobs',            stage: 'know',     title: '転職サイトに登録して、求人を眺める', duration: '～1時間', ready: true, todos: ['転職サイトに登録する（希望条件はざっくりでよい）', '求人を10件ほど眺める', '必須・歓迎の欄で、自分が持っている経験や知識に印をつける'] },
+  { n: 3,  slug: 'strengths',              stage: 'material', title: '強みの材料を作る（自己分析）', duration: '～24時間（繰り返し）', ready: true, todos: ['強みの見本を見る', '言えそうな強みを3つメモする', '強みをエピソードにして1つ書く'] },
+  { n: 4,  slug: 'career-inventory',       stage: 'material', title: '業務を棚卸しして、職務経歴をまとめる', duration: '～6時間', ready: true, todos: ['これまでの業務を書き出す', '業務ごとに、使った知識・経験を書き添える'] },
+  { n: 5,  slug: 'job-axis',               stage: 'decide',   title: '転職の軸を決める', duration: '～2時間', ready: true, todos: ['今の職場への不満を5〜10個書き出す', '書き出した不満を「希望条件＋理由」に変える', '譲れない条件を上位3つに絞る'] },
+  { n: 6,  slug: 'agent',                  stage: 'decide',   title: 'エージェントに登録して、求人を探す・オファーを待つ', duration: '～1時間', ready: true, todos: ['転職エージェントに1社登録する', '譲れない条件2〜3個で求人を検索する', '届いたスカウトの本気度を、チェックリストで見分ける'] },
+  { n: 7,  slug: 'choose-jobs',            stage: 'apply',    title: '応募する求人を選ぶ', duration: '～2時間（繰り返し）', ready: true, todos: ['オファーが届いた求人から、興味を持てるものを選ぶ', '練習も兼ねて、志望度が低めの企業にも応募する', '結果を待つ間も、別の求人への応募を進める'] },
+  { n: 8,  slug: 'documents',              stage: 'apply',    title: '応募書類を仕上げて出す', duration: '～40時間（繰り返し）', ready: true, todos: ['職務経歴書のサンプルを選び、土台にする', '求人票の「求める経験・スキル」に目印をつける', '重なる経歴を詳しく書いて、1社分を仕上げる', '提出前に、求人票と並べて読み直す'] },
+  { n: 9,  slug: 'interview-prep',         stage: 'apply',    title: '面接の準備（共通）', duration: '～1時間（繰り返し）', ready: true, todos: ['5つの質問への答えを、声に出して言ってみる', '自己紹介で話す順番を決める', '失敗談と、そのときの対応を1つ用意する', '調べて気になったことを、逆質問のメモにまとめる'] },
+  { n: 10, slug: 'interview-prep-company', stage: 'apply',    title: '面接の準備（企業ごと）', duration: '～20時間（繰り返し）', ready: true, todos: ['会社のサイト・求人票・口コミサイトを見る', '競合を2〜3社調べて、違いを並べる', '1社1シートに、企業研究と逆質問をまとめる'] },
+  { n: 11, slug: 'interview',              stage: 'apply',    title: '面接を受ける', duration: '～40時間（繰り返し）', ready: true, todos: ['企業研究と逆質問を見直し、メモを印刷する', 'オンラインなら、カメラの高さ・照明・音を確かめる', '普段から、結論を先に言う練習をする', '面接後に、振り返りメモを1社1シートに書き足す'] },
+  { n: 12, slug: 'offer-decision',         stage: 'offer',    title: '内定を受けるか決める', duration: '～7日間（繰り返し）', ready: true, todos: ['軸のMUSTを満たすか確かめ、残りをWANTで比べる', '条件の書面で、給与の内訳や休日を確かめる', '年収の目標ラインと最低ラインを決める', '各社の返事の期限を、1社1シートに書いておく'] },
+  { n: 13, slug: 'offer-accept',           stage: 'offer',    title: '内定を承諾し、入社日を決める', duration: '-', ready: true, todos: ['承諾の連絡を、それまでと同じ手段で送る', 'ほかの会社に、辞退の連絡をする', '引き継ぎと有給休暇の日数から、入社日を逆算する', '入社先の案内に沿って、書類を出す'] },
+  { n: 14, slug: 'resignation',            stage: 'offer',    title: '退職手続き', duration: '退職規定による', ready: true, todos: ['就業規則で、退職の申し出の期限を確かめる', '上司に時間をとってもらい、1対1で退職を伝える', '引き継ぐ仕事を洗い出し、資料にまとめる', '返すものと受け取るものを、最終日までに確かめる'] }
 ];
 
 // 段階（メニューの区切り）。from〜to は含まれる STEP の番号

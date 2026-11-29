@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const {
@@ -153,4 +154,15 @@ test('readProgress は壊れたデータを無視する', () => {
   assert.deepEqual(readProgress(storage), { visited: [], last: null });
   storage.setItem('werisupp.progress.v1', JSON.stringify({ visited: [2, 99, 'a', 2], last: 99 }));
   assert.deepEqual(readProgress(storage), { visited: [2], last: null });
+});
+
+test('各STEPのやることは2〜4個で、HTMLの「この記事でやること」と一致する', () => {
+  for (const s of WERISUPP_STEPS) {
+    assert.ok(s.todos.length >= 2 && s.todos.length <= 4, s.slug);
+    const html = readFileSync(new URL(`../steps/${s.slug}.html`, import.meta.url), 'utf8');
+    const items = [...html.match(/<ol class="step-todos">([\s\S]*?)<\/ol>/)[1].matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1]);
+    assert.deepEqual(items, s.todos);
+    const summary = html.match(/<section class="step-summary"[\s\S]*?<ul>([\s\S]*?)<\/ul>/)[1];
+    assert.equal([...summary.matchAll(/<li>/g)].length, 3, `${s.slug} の結論は3行`);
+  }
 });
