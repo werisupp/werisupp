@@ -205,6 +205,27 @@ test('stageStatus は済み・いまここ・まだを出す', () => {
   assert.equal(st[2].label, '強みの材料を作る');
 });
 
+test('stageStatus は、チェックがある最後の段階を「いまここ」にする', () => {
+  const all = (slug) => WERISUPP_STEPS.find((s) => s.slug === slug).todos.map((_, i) => i);
+  const states = (done) => stageStatus({ last: null, done }).map((x) => x.state);
+  // STEP③ に1つだけ → 1・2段階は「まだ」、3段階が「いまここ」
+  const only3 = stageStatus({ last: 3, done: { strengths: [0] } });
+  assert.deepEqual(only3.map((x) => x.state), ['todo', 'todo', 'current', 'todo', 'todo', 'todo']);
+  assert.deepEqual([only3[0].done, only3[0].total], [0, 3]);
+  // 前の段階が途中でも、あとの段階にチェックがあれば、そちらが「いまここ」
+  assert.deepEqual(states({ 'not-your-fault': [0], agent: [0] }), ['todo', 'todo', 'todo', 'current', 'todo', 'todo']);
+  // チェックがある最後の段階を全部済ませていたら、次の段階が「いまここ」
+  assert.deepEqual(states({ 'not-your-fault': all('not-your-fault') }), ['done', 'current', 'todo', 'todo', 'todo', 'todo']);
+  assert.deepEqual(states({ 'browse-jobs': all('browse-jobs') }), ['todo', 'done', 'current', 'todo', 'todo', 'todo']);
+  // 最後の段階まで全部済ませたら「いまここ」はない
+  const everything = {};
+  for (const s of WERISUPP_STEPS) everything[s.slug] = all(s.slug);
+  assert.ok(stageStatus({ last: 14, done: everything }).every((x) => x.state === 'done'));
+  const lastOnly = {};
+  for (const s of WERISUPP_STEPS.filter((s) => s.stage === 'offer')) lastOnly[s.slug] = all(s.slug);
+  assert.deepEqual(states(lastOnly), ['todo', 'todo', 'todo', 'todo', 'todo', 'done']);
+});
+
 test('各STEPのやることは2〜4個で、HTMLの「この記事でやること」と一致する', () => {
   for (const s of WERISUPP_STEPS) {
     assert.ok(s.todos.length >= 2 && s.todos.length <= 4, s.slug);

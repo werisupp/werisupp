@@ -173,11 +173,10 @@ function setTodo(storage, slug, index, checked) {
 }
 
 // 段階ごとの状態。チェックが1つもない人は全部 'todo'。
-// それ以外は、やることを全部済ませた段階が 'done'、済んでいない最初の段階が 'current'、残りが 'todo'
+// それ以外は、チェックがある最後の段階が 'current'（その段階を全部済ませていたら、次の段階が 'current'）。
+// やることを全部済ませた段階は 'done'、それ以外は 'todo'（'current' より前の 'todo' は、トップで数も出す）
 function stageStatus(progress) {
-  var any = Object.keys(progress.done).some(function (slug) { return progress.done[slug].length > 0; });
-  var currentFound = false;
-  return WERISUPP_STAGES.map(function (stage) {
+  var list = WERISUPP_STAGES.map(function (stage) {
     var total = 0;
     var done = 0;
     WERISUPP_STEPS.forEach(function (s) {
@@ -185,13 +184,17 @@ function stageStatus(progress) {
       total += s.todos.length;
       done += (progress.done[s.slug] || []).length;
     });
-    var state = 'todo';
-    if (any) {
-      if (done === total) state = 'done';
-      else if (!currentFound) { state = 'current'; currentFound = true; }
-    }
-    return { key: stage.key, label: stage.label, done: done, total: total, state: state };
+    return { key: stage.key, label: stage.label, done: done, total: total, state: 'todo' };
   });
+  var lastChecked = -1;
+  list.forEach(function (st, i) { if (st.done > 0) lastChecked = i; });
+  if (lastChecked === -1) return list;
+  var current = list[lastChecked].done === list[lastChecked].total ? lastChecked + 1 : lastChecked;
+  list.forEach(function (st, i) {
+    if (st.done === st.total) st.state = 'done';
+    else if (i === current) st.state = 'current';
+  });
+  return list;
 }
 
 if (typeof document !== 'undefined') {
@@ -488,7 +491,7 @@ if (typeof document !== 'undefined') {
       }
 
       // (b) 道筋の各段階
-      status.forEach(function (st) {
+      status.forEach(function (st, i) {
         var block = document.querySelector('[data-stage="' + st.key + '"]');
         if (!block) return;
         var head = block.querySelector('.top-stage-head') || block;
@@ -502,7 +505,9 @@ if (typeof document !== 'undefined') {
           block.insertBefore(bar(st), after);
           block.insertBefore(el('p', { class: 'top-stage-count' }, [countText(st)]), after);
         } else {
-          head.appendChild(el('span', { class: 'top-badge is-todo' }, ['まだ']));
+          // 「いまここ」より前で済んでいない段階には、数も出す（飛ばしたことに気づけるように）
+          var before = !current || i < status.indexOf(current);
+          head.appendChild(el('span', { class: 'top-badge is-todo' }, [before ? 'まだ（' + st.total + 'つ中' + st.done + 'つ済み）' : 'まだ']));
         }
       });
     }
