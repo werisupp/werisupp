@@ -1,7 +1,15 @@
 // 記事の本文が変わっていないことを確かめるスクリプト（設計書 §8-3）。
-// 使い方: node tests/text-compare.mjs [--base <git ref>] [file ...]
+// 使い方:
+//   node tests/text-compare.mjs [--base <git ref>] [file ...]
+//     同じ名前のファイルどうしで、本文が1文字も変わっていないかを比べる（既定は今の並べ方のページ全部）。
+//   node tests/text-compare.mjs --moved [--base <git ref>]
+//     base の古い step1.html〜step16.html の本文の文が、今の steps/*.html と guides/*.html の
+//     どこかに残っているかを確かめる（記事の移動・分割で文が消えていないか）。
+//     「STEP◯」「付録『…』」の参照は番号が変わるので、同じ印に置き換えてから比べる。
+//     見つからない文を古いファイルごとに出し、1つでもあれば exit 1。
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 
@@ -189,23 +197,91 @@ export function compareHtml(beforeHtml, afterHtml) {
 }
 
 function defaultFiles(root) {
-  const list = readdirSync(root).filter((f) => f === 'index.html' || f === 'about.html' || /^step\d+\.html$/.test(f));
-  list.sort((a, b) => {
-    const n = (f) => (/^step(\d+)/.exec(f) ? Number(RegExp.$1) : -1);
+  const list = ['index.html', 'about.html'].filter((f) => existsSync(join(root, f)));
+  const { WERISUPP_STEPS } = createRequire(import.meta.url)(join(root, 'common.js'));
+  const order = WERISUPP_STEPS.map((s) => `${s.slug}.html`);
+  const htmlIn = (dir) => (existsSync(join(root, dir)) ? readdirSync(join(root, dir)).filter((f) => f.endsWith('.html')).sort() : []);
+  const steps = htmlIn('steps').sort((a, b) => {
+    const n = (f) => (order.indexOf(f) < 0 ? order.length : order.indexOf(f));
     return n(a) - n(b) || a.localeCompare(b);
   });
-  const tools = readdirSync(join(root, 'tool')).filter((f) => f.endsWith('.html')).sort();
-  return [...list, ...tools.map((f) => `tool/${f}`)];
+  return [
+    ...list,
+    ...steps.map((f) => `steps/${f}`),
+    ...htmlIn('guides').map((f) => `guides/${f}`),
+    ...htmlIn('tool').map((f) => `tool/${f}`),
+  ];
+}
+
+// ===== --moved: 移動・分割で文が消えていないか =====
+
+// STEP 間の参照（番号が変わる）を同じ印にする。「STEP⑦・⑩」「STEP①から⑯」「STEP 3」「付録『…』」も1つの印にまとめる
+export function normalizeRefs(text) {
+  return text
+    .replace(/STEP\s*(?:[①-⑳](?:\s*(?:[・、〜～]|から)\s*[①-⑳])*|\d+)/g, '§')
+    .replace(/付録(?:『[^』]*』|「[^」]*」)/g, '§');
+}
+
+// 本文を文に分ける。。！？ と、タグの境目・空白（extractArticleText では空白になっている）で切る
+export function splitSentences(text) {
+  return normalizeRefs(text)
+    .split(/(?<=[。！？])|\s+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+}
+
+// 古い本文の文のうち、新しい本文（全部をつなげたもの）に見つからないものを返す。空白の違いは見ない
+export function missingSentences(oldText, newTexts) {
+  const hay = normalizeRefs(newTexts.join('\n')).replace(/\s+/g, '');
+  const seen = new Set();
+  const out = [];
+  for (const s of splitSentences(oldText)) {
+    if (seen.has(s)) continue;
+    seen.add(s);
+    if (!hay.includes(s)) out.push(s);
+  }
+  return out;
+}
+
+function movedMain(root, base) {
+  const newFiles = ['steps', 'guides'].flatMap((d) =>
+    existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((f) => f.endsWith('.html')).sort().map((f) => `${d}/${f}`) : []);
+  const newTexts = newFiles.map((f) => extractArticleText(readFileSync(join(root, f), 'utf8')));
+  let total = 0;
+  for (let n = 1; n <= 16; n++) {
+    const f = `step${n}.html`;
+    let html;
+    try {
+      html = execFileSync('git', ['show', `${base}:${f}`], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch {
+      console.error(`NG: ${f}  ${base} に存在しないか読めません`);
+      total++;
+      continue;
+    }
+    const missing = missingSentences(extractArticleText(html), newTexts);
+    if (!missing.length) continue;
+    total += missing.length;
+    console.error(`== ${f}（${missing.length} 件）`);
+    for (const s of missing) console.error(`  - ${s}`);
+  }
+  if (total) {
+    console.error(`${total} sentences missing（新しいページ ${newFiles.length} 本の中に見つからない）`);
+    process.exit(1);
+  }
+  console.log(`OK: step1〜16 の文はすべて、新しいページ ${newFiles.length} 本のどこかにある`);
 }
 
 function main(argv) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   let base = 'origin/main';
+  let moved = false;
   const files = [];
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--base') base = argv[++i];
+    else if (argv[i] === '--moved') moved = true;
     else files.push(argv[i]);
   }
+  if (moved) return movedMain(root, base);
   const targets = files.length ? files : defaultFiles(root);
   let failed = 0;
   for (const f of targets) {

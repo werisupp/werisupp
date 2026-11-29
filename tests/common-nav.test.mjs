@@ -1,25 +1,25 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const {
   WERISUPP_STEPS,
-  WERISUPP_PHASES,
+  WERISUPP_STAGES,
+  WERISUPP_GUIDES,
+  WERISUPP_REDIRECTS,
+  stepHref,
+  guideHref,
+  findStepBySlug,
   circled,
   pageInfo,
   neighbors,
   readProgress,
   recordVisit,
+  setTodo,
+  stageStatus,
 } = require('../common.js');
-
-const indexHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-
-function spanTexts(html, className) {
-  const re = new RegExp(`<span class="${className}">([^<]*)</span>`, 'g');
-  return [...html.matchAll(re)].map((m) => m[1]);
-}
 
 // 本物の localStorage 代わりの最小実装
 function memoryStorage() {
@@ -31,26 +31,50 @@ function memoryStorage() {
   };
 }
 
-test('STEP一覧は16件で index.html の題名と一致する', () => {
-  assert.equal(WERISUPP_STEPS.length, 16);
-  assert.deepEqual(WERISUPP_STEPS.map((s) => s.n), [...Array(16)].map((_, i) => i + 1));
-  assert.deepEqual(WERISUPP_STEPS.map((s) => s.title), spanTexts(indexHtml, 'step-title'));
-  assert.deepEqual(WERISUPP_STEPS.map((s) => s.duration), spanTexts(indexHtml, 'step-duration'));
+test('STEP一覧は14件・番号は1から順・slugは重複なし', () => {
+  assert.equal(WERISUPP_STEPS.length, 14);
+  assert.deepEqual(WERISUPP_STEPS.map((s) => s.n), [...Array(14)].map((_, i) => i + 1));
+  assert.equal(new Set(WERISUPP_STEPS.map((s) => s.slug)).size, 14);
+  assert.deepEqual(WERISUPP_STEPS[1], { n: 2, slug: 'browse-jobs', stage: 'know', title: '転職サイトに登録して、求人を眺める', duration: WERISUPP_STEPS[1].duration, ready: true, todos: WERISUPP_STEPS[1].todos });
 });
 
-test('STEP一覧のフェーズと公開済みの印', () => {
-  assert.deepEqual(WERISUPP_STEPS[2], { n: 3, title: '転職サービスに登録する', phase: 'prep', duration: '～1時間', ready: true });
-  assert.deepEqual(WERISUPP_STEPS.filter((s) => s.ready).map((s) => s.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
-  for (const s of WERISUPP_STEPS) {
-    const phase = WERISUPP_PHASES.find((p) => p.key === s.phase);
-    assert.ok(phase && s.n >= phase.from && s.n <= phase.to, `STEP ${s.n} のフェーズ`);
-  }
-  assert.deepEqual(WERISUPP_PHASES.map((p) => [p.key, p.label, p.from, p.to]), [
-    ['mind', 'マインドセット', 1, 2],
-    ['prep', '準備', 3, 7],
-    ['action', '活動', 8, 15],
-    ['exit', '終了', 16, 16],
+test('段階は6つで、すべてのSTEPがちょうど1つの段階に入る', () => {
+  assert.deepEqual(WERISUPP_STAGES.map((p) => [p.key, p.label, p.from, p.to]), [
+    ['notice', '気づく', 1, 1],
+    ['know', '求人を見て知る', 2, 2],
+    ['material', '強みの材料を作る', 3, 4],
+    ['decide', '転職の軸を決めて、エージェントへ', 5, 6],
+    ['apply', '応募・面接', 7, 11],
+    ['offer', '内定・退職', 12, 14],
   ]);
+  for (const s of WERISUPP_STEPS) {
+    const st = WERISUPP_STAGES.find((p) => p.key === s.stage);
+    assert.ok(st && s.n >= st.from && s.n <= st.to, `STEP ${s.n} の段階`);
+  }
+});
+
+test('付録は time・items・rest', () => {
+  assert.deepEqual(WERISUPP_GUIDES.map((g) => g.slug), ['time', 'items', 'rest']);
+});
+
+test('古いURLの転送先は実在するSTEP・付録を指す', () => {
+  assert.deepEqual(Object.keys(WERISUPP_REDIRECTS).map(Number), [...Array(16)].map((_, i) => i + 1));
+  assert.equal(WERISUPP_REDIRECTS[1], '/steps/not-your-fault');
+  assert.equal(WERISUPP_REDIRECTS[8], '/steps/browse-jobs');
+  for (const to of Object.values(WERISUPP_REDIRECTS)) {
+    const m = to.match(/^\/(steps|guides)\/([a-z-]+)$/);
+    assert.ok(m, to);
+    if (m[1] === 'steps') assert.ok(findStepBySlug(m[2]), to);
+    else assert.ok(WERISUPP_GUIDES.some((g) => g.slug === m[2]), to);
+  }
+});
+
+test('stepHref・guideHref・findStepBySlug', () => {
+  assert.equal(stepHref('../', WERISUPP_STEPS[5]), '../steps/agent.html');
+  assert.equal(stepHref('./', findStepBySlug('not-your-fault')), './steps/not-your-fault.html');
+  assert.equal(guideHref('../', WERISUPP_GUIDES[2]), '../guides/rest.html');
+  assert.equal(findStepBySlug('agent').n, 6);
+  assert.equal(findStepBySlug('nothing'), null);
 });
 
 test('circled は1〜16を丸数字にする', () => {
@@ -60,66 +84,170 @@ test('circled は1〜16を丸数字にする', () => {
 });
 
 test('pageInfo はルート直下を判定する', () => {
-  assert.deepEqual(pageInfo('/werisupp/step3.html', '/werisupp/common.js'), { kind: 'step', step: 3, root: './' });
   assert.equal(pageInfo('/', '/common.js').kind, 'map');
   assert.equal(pageInfo('/index.html', '/common.js').kind, 'map');
   assert.equal(pageInfo('/about.html', '/common.js').kind, 'about');
+  assert.deepEqual(pageInfo('/', '/common.js'), { kind: 'map', step: null, guide: null, root: './' });
 });
 
 test('pageInfo は .html を省いた URL も判定する（Cloudflare Pages の形）', () => {
-  assert.deepEqual(pageInfo('/step12', '/common.js'), { kind: 'step', step: 12, root: './' });
   assert.equal(pageInfo('/index', '/common.js').kind, 'map');
   assert.equal(pageInfo('/about', '/common.js').kind, 'about');
-  assert.deepEqual(pageInfo('/tool/', '/common.js'), { kind: 'tool', step: null, root: '../' });
+  assert.deepEqual(pageInfo('/tool/', '/common.js'), { kind: 'tool', step: null, guide: null, root: '../' });
 });
 
 test('pageInfo は tool 配下を判定し、ルートへの相対パスを返す', () => {
-  assert.deepEqual(pageInfo('/tool/axis.html', '/common.js'), { kind: 'tool', step: null, root: '../' });
-  assert.deepEqual(pageInfo('/werisupp/tool/index.html', '/werisupp/common.js'), { kind: 'tool', step: null, root: '../' });
+  assert.deepEqual(pageInfo('/tool/axis.html', '/common.js'), { kind: 'tool', step: null, guide: null, root: '../' });
+  assert.deepEqual(pageInfo('/werisupp/tool/index.html', '/werisupp/common.js'), { kind: 'tool', step: null, guide: null, root: '../' });
 });
 
-test('pageInfo は一覧にないページを other にする', () => {
+test('pageInfo は新しい記事と付録を見分ける', () => {
+  assert.deepEqual(pageInfo('/steps/agent.html', '/common.js'), { kind: 'step', step: 6, guide: null, root: '../' });
+  assert.deepEqual(pageInfo('/steps/agent', '/common.js'), { kind: 'step', step: 6, guide: null, root: '../' });
+  assert.deepEqual(pageInfo('/guides/rest', '/common.js'), { kind: 'guide', step: null, guide: 'rest', root: '../' });
+  assert.deepEqual(pageInfo('/guides/time.html', '/common.js'), { kind: 'guide', step: null, guide: 'time', root: '../' });
+  assert.equal(pageInfo('/steps/unknown.html', '/common.js').kind, 'other');
+  assert.equal(pageInfo('/guides/unknown', '/common.js').kind, 'other');
+  assert.equal(pageInfo('/werisupp/steps/agent.html', '/werisupp/common.js').root, '../');
+});
+
+test('pageInfo は一覧にないページと古い stepN.html を other にする', () => {
   assert.equal(pageInfo('/step99.html', '/common.js').kind, 'other');
-  assert.equal(pageInfo('/step99.html', '/common.js').step, null);
-  assert.equal(pageInfo('/hoge.html', '/common.js').kind, 'other');
+  assert.equal(pageInfo('/step3.html', '/common.js').kind, 'other');
+  assert.equal(pageInfo('/step3.html', '/common.js').step, null);
+  assert.deepEqual(pageInfo('/hoge.html', '/common.js'), { kind: 'other', step: null, guide: null, root: './' });
 });
 
 test('neighbors の端', () => {
   assert.equal(neighbors(1).prev, null);
   assert.equal(neighbors(1).next.n, 2);
-  assert.equal(neighbors(16).next, null);
-  assert.equal(neighbors(16).prev.n, 15);
+  assert.equal(neighbors(14).next, null);
+  assert.equal(neighbors(14).prev.n, 13);
   assert.equal(neighbors(3).prev.n, 2);
   assert.equal(neighbors(3).next.n, 4);
 });
 
-test('recordVisit は訪問を重複なく記録し last を更新する', () => {
-  const storage = memoryStorage();
-  assert.deepEqual(readProgress(storage), { visited: [], last: null });
-  recordVisit(storage, 3);
-  recordVisit(storage, 5);
-  assert.deepEqual(recordVisit(storage, 3), { visited: [3, 5], last: 3 });
-  assert.deepEqual(readProgress(storage), { visited: [3, 5], last: 3 });
-});
-
-test('recordVisit は保存が例外を投げても落ちない', () => {
-  const broken = {
-    getItem() { throw new Error('denied'); },
-    setItem() { throw new Error('denied'); },
-  };
-  assert.doesNotThrow(() => recordVisit(broken, 4));
-  assert.deepEqual(recordVisit(broken, 4), { visited: [4], last: 4 });
-  assert.deepEqual(readProgress(broken), { visited: [], last: null });
-  assert.deepEqual(readProgress(null), { visited: [], last: null });
+test('readProgress tolerates broken storage', () => {
+  for (const raw of [null, 'x', '[]', '{"done":5}', '{"done":{"nope":[0],"agent":[0,0,99,-1]},"last":"a"}']) {
+    const s = memoryStorage(); if (raw !== null) s.setItem('werisupp.progress.v2', raw);
+    const p = readProgress(s);
+    assert.ok(p.last === null);
+    assert.ok(!('nope' in p.done));
+    if (p.done.agent) assert.deepEqual(p.done.agent, [0]);
+  }
+  const throwing = { getItem() { throw new Error(); }, setItem() { throw new Error(); } };
+  assert.deepEqual(readProgress(throwing), { last: null, done: {} });
+  assert.doesNotThrow(() => setTodo(throwing, 'agent', 0, true));
+  assert.deepEqual(readProgress(null), { last: null, done: {} });
   assert.doesNotThrow(() => recordVisit(null, 4));
+  assert.doesNotThrow(() => setTodo(null, 'agent', 0, true));
 });
 
-test('readProgress は壊れたデータを無視する', () => {
-  const storage = memoryStorage();
-  storage.setItem('werisupp.progress.v1', '{');
-  assert.deepEqual(readProgress(storage), { visited: [], last: null });
-  storage.setItem('werisupp.progress.v1', JSON.stringify({ visited: 'x', last: 'y' }));
-  assert.deepEqual(readProgress(storage), { visited: [], last: null });
-  storage.setItem('werisupp.progress.v1', JSON.stringify({ visited: [2, 99, 'a', 2], last: 99 }));
-  assert.deepEqual(readProgress(storage), { visited: [2], last: null });
+test('readProgress は v1 の保存を読まない', () => {
+  const s = memoryStorage();
+  s.setItem('werisupp.progress.v1', JSON.stringify({ visited: [2], last: 2 }));
+  assert.deepEqual(readProgress(s), { last: null, done: {} });
+  assert.equal(s.getItem('werisupp.progress.v1') !== null, true);
+});
+
+test('readProgress は番号を整えて、空の STEP を捨てる', () => {
+  const s = memoryStorage();
+  s.setItem('werisupp.progress.v2', JSON.stringify({ last: 6, done: { agent: [2, 0, 2, 1.5, '1'], strengths: [99], documents: 'x' } }));
+  assert.deepEqual(readProgress(s), { last: 6, done: { agent: [0, 2] } });
+});
+
+test('setTodo で付けて外せる', () => {
+  const s = memoryStorage();
+  setTodo(s, 'agent', 1, true);
+  assert.deepEqual(readProgress(s).done.agent, [1]);
+  setTodo(s, 'agent', 0, true);
+  setTodo(s, 'agent', 0, true);
+  assert.deepEqual(readProgress(s).done.agent, [0, 1]);
+  setTodo(s, 'agent', 1, false);
+  setTodo(s, 'agent', 0, false);
+  assert.deepEqual(readProgress(s).done.agent ?? [], []);
+  assert.ok(!('agent' in readProgress(s).done));
+});
+
+test('setTodo は知らない slug・範囲外の番号を無視する', () => {
+  const s = memoryStorage();
+  setTodo(s, 'agent', 0, true);
+  assert.deepEqual(setTodo(s, 'nope', 0, true), { last: null, done: { agent: [0] } });
+  assert.deepEqual(setTodo(s, 'agent', 99, true), { last: null, done: { agent: [0] } });
+  assert.deepEqual(setTodo(s, 'agent', -1, true), { last: null, done: { agent: [0] } });
+  assert.deepEqual(readProgress(s), { last: null, done: { agent: [0] } });
+});
+
+test('setTodo は保存できなくても結果を返す', () => {
+  const broken = { getItem() { throw new Error(); }, setItem() { throw new Error(); } };
+  assert.deepEqual(setTodo(broken, 'agent', 0, true), { last: null, done: { agent: [0] } });
+});
+
+test('recordVisit は done を残して last だけ更新する', () => {
+  const s = memoryStorage();
+  setTodo(s, 'agent', 1, true);
+  assert.deepEqual(recordVisit(s, 3), { last: 3, done: { agent: [1] } });
+  assert.deepEqual(readProgress(s), { last: 3, done: { agent: [1] } });
+  assert.deepEqual(recordVisit(s, 99), { last: 3, done: { agent: [1] } });
+});
+
+test('stageStatus for a first-time visitor', () => {
+  assert.ok(stageStatus({ last: null, done: {} }).every((x) => x.state === 'todo'));
+});
+
+test('stageStatus は済み・いまここ・まだを出す', () => {
+  const all = (slug) => WERISUPP_STEPS.find((s) => s.slug === slug).todos.map((_, i) => i);
+  const st = stageStatus({ last: 3, done: { 'not-your-fault': all('not-your-fault'), 'browse-jobs': all('browse-jobs'), strengths: [0] } });
+  assert.deepEqual(st.map((x) => x.state), ['done', 'done', 'current', 'todo', 'todo', 'todo']);
+  assert.equal(st[2].done, 1);
+  assert.equal(st[2].total, 3 + 2);
+  assert.equal(st[2].key, 'material');
+  assert.equal(st[2].label, '強みの材料を作る');
+});
+
+test('stageStatus は、チェックがある最後の段階を「いまここ」にする', () => {
+  const all = (slug) => WERISUPP_STEPS.find((s) => s.slug === slug).todos.map((_, i) => i);
+  const states = (done) => stageStatus({ last: null, done }).map((x) => x.state);
+  // STEP③ に1つだけ → 1・2段階は「まだ」、3段階が「いまここ」
+  const only3 = stageStatus({ last: 3, done: { strengths: [0] } });
+  assert.deepEqual(only3.map((x) => x.state), ['todo', 'todo', 'current', 'todo', 'todo', 'todo']);
+  assert.deepEqual([only3[0].done, only3[0].total], [0, 3]);
+  // 前の段階が途中でも、あとの段階にチェックがあれば、そちらが「いまここ」
+  assert.deepEqual(states({ 'not-your-fault': [0], agent: [0] }), ['todo', 'todo', 'todo', 'current', 'todo', 'todo']);
+  // チェックがある最後の段階を全部済ませていたら、次の段階が「いまここ」
+  assert.deepEqual(states({ 'not-your-fault': all('not-your-fault') }), ['done', 'current', 'todo', 'todo', 'todo', 'todo']);
+  assert.deepEqual(states({ 'browse-jobs': all('browse-jobs') }), ['todo', 'done', 'current', 'todo', 'todo', 'todo']);
+  // 最後の段階まで全部済ませたら「いまここ」はない
+  const everything = {};
+  for (const s of WERISUPP_STEPS) everything[s.slug] = all(s.slug);
+  assert.ok(stageStatus({ last: 14, done: everything }).every((x) => x.state === 'done'));
+  const lastOnly = {};
+  for (const s of WERISUPP_STEPS.filter((s) => s.stage === 'offer')) lastOnly[s.slug] = all(s.slug);
+  assert.deepEqual(states(lastOnly), ['todo', 'todo', 'todo', 'todo', 'todo', 'done']);
+});
+
+test('各STEPのやることは2〜4個で、HTMLの「この記事でやること」と一致する', () => {
+  for (const s of WERISUPP_STEPS) {
+    assert.ok(s.todos.length >= 2 && s.todos.length <= 4, s.slug);
+    const html = readFileSync(new URL(`../steps/${s.slug}.html`, import.meta.url), 'utf8');
+    const items = [...html.match(/<ol class="step-todos">([\s\S]*?)<\/ol>/)[1].matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1]);
+    assert.deepEqual(items, s.todos);
+    const summary = html.match(/<section class="step-summary"[\s\S]*?<ul>([\s\S]*?)<\/ul>/)[1];
+    assert.equal([...summary.matchAll(/<li>/g)].length, 3, `${s.slug} の結論は3行`);
+  }
+});
+
+test('トップの道筋は6段階・全STEPへのリンクを持つ', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const st of WERISUPP_STAGES) assert.match(html, new RegExp(`data-stage="${st.key}"`));
+  for (const s of WERISUPP_STEPS) assert.ok(html.includes(`href="./steps/${s.slug}.html"`), s.slug);
+  assert.ok(html.includes('href="./guides/rest.html#soudan"'));
+  assert.equal((html.match(/［PR］/g) || []).length, 2);
+});
+
+test('メニューと最後のSTEPのボタンは、トップを「トップ」と呼ぶ', () => {
+  const src = readFileSync(new URL('../common.js', import.meta.url), 'utf8');
+  assert.ok(src.includes("navLink('index.html', 'トップ'"));
+  assert.ok(src.includes("['トップに戻る']"));
+  assert.ok(!src.includes('全体マップ'));
 });

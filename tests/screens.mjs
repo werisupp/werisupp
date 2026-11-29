@@ -4,7 +4,7 @@
 // 使い方:
 //   npm i --no-save playwright@1.58   （リポジトリには入れない。node_modules/ は .gitignore 済み）
 //   node tests/screens.mjs [file ...] [--out <dir>] [--nojs]
-//     file   既定は index.html step*.html about.html tool/*.html
+//     file   既定は index.html about.html steps/*.html（STEP の順） guides/*.html tool/*.html
 //     --out  画像の保存先（既定は一時フォルダの werisupp-shots）
 //     --nojs JavaScript を止めて撮る（ファイル名の末尾に -nojs が付く）
 //
@@ -15,6 +15,7 @@ import { existsSync } from 'node:fs';
 import { join, extname, resolve, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SIZES = [
@@ -40,12 +41,19 @@ function parseArgs(argv) {
 }
 
 async function defaultFiles() {
-  const top = (await readdir(ROOT)).filter((f) => f === 'index.html' || f === 'about.html' || /^step\d+\.html$/.test(f));
-  top.sort((a, b) => (parseInt(a.slice(4), 10) || 0) - (parseInt(b.slice(4), 10) || 0));
-  const tool = existsSync(join(ROOT, 'tool'))
-    ? (await readdir(join(ROOT, 'tool'))).filter((f) => f.endsWith('.html')).map((f) => `tool/${f}`)
-    : [];
-  return [...top, ...tool];
+  const top = ['index.html', 'about.html'].filter((f) => existsSync(join(ROOT, f)));
+  const htmlIn = async (dir) => (existsSync(join(ROOT, dir)) ? (await readdir(join(ROOT, dir))).filter((f) => f.endsWith('.html')).sort() : []);
+  // steps/ は WERISUPP_STEPS の順に並べる
+  const { WERISUPP_STEPS } = createRequire(import.meta.url)(join(ROOT, 'common.js'));
+  const order = WERISUPP_STEPS.map((s) => `${s.slug}.html`);
+  const rank = (f) => (order.indexOf(f) < 0 ? order.length : order.indexOf(f));
+  const steps = (await htmlIn('steps')).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  return [
+    ...top,
+    ...steps.map((f) => `steps/${f}`),
+    ...(await htmlIn('guides')).map((f) => `guides/${f}`),
+    ...(await htmlIn('tool')).map((f) => `tool/${f}`),
+  ];
 }
 
 function startServer() {

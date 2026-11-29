@@ -1,34 +1,64 @@
 // ===== STEP の一覧（メニュー・位置表示・次のSTEP はすべてここから組み立てる） =====
-// 題名と所要時間は index.html の一覧（.step-title・.step-duration）と同じにする（tests/common-nav.test.mjs で確かめる）。
+// 記事は steps/<slug>.html、付録は guides/<slug>.html に置く。
 // ready は本文が公開済みかどうか。STEP を公開するときに窓口が true にする。
+// todos は「やること」のチェック項目（各記事の「この記事でやること」と同じ文言・同じ順）。
 var WERISUPP_STEPS = [
-  { n: 1,  title: '転職するためのマインドセットをする', phase: 'mind', duration: '～10分', ready: true },
-  { n: 2,  title: '仕事より転職活動の優先度を上げる', phase: 'mind', duration: '～10分', ready: true },
-  { n: 3,  title: '転職サービスに登録する', phase: 'prep', duration: '～1時間', ready: true },
-  { n: 4,  title: 'キャリア情報を完成させる', phase: 'prep', duration: '～6時間', ready: true },
-  { n: 5,  title: '転職活動で必要なモノ・環境を揃える', phase: 'prep', duration: '～24時間', ready: true },
-  { n: 6,  title: '転職の軸を明確にする', phase: 'prep', duration: '～2時間', ready: true },
-  { n: 7,  title: 'キャリア情報をブラッシュアップする（繰り返し）', phase: 'prep', duration: '～24時間（繰り返し）', ready: true },
-  { n: 8,  title: '求人を探す or オファーを待つ（繰り返し）', phase: 'action', duration: '～10時間（繰り返し）', ready: true },
-  { n: 9,  title: '求人に応募する（繰り返し）', phase: 'action', duration: '～2時間（繰り返し）', ready: true },
-  { n: 10, title: '提出書類を作成する（繰り返し）', phase: 'action', duration: '～40時間（繰り返し）', ready: true },
-  { n: 11, title: '面接準備（共通）（繰り返し）', phase: 'action', duration: '～1時間（繰り返し）', ready: true },
-  { n: 12, title: '面接準備（各応募企業）（繰り返し）', phase: 'action', duration: '～20時間（繰り返し）', ready: true },
-  { n: 13, title: '面接をする（繰り返し）', phase: 'action', duration: '～40時間（繰り返し）', ready: true },
-  { n: 14, title: '内定承諾判断（繰り返し）', phase: 'action', duration: '～7日間（繰り返し）', ready: true },
-  { n: 15, title: '内定承諾', phase: 'action', duration: '-', ready: true },
-  { n: 16, title: '退職手続き', phase: 'exit', duration: '退職規定による', ready: true }
+  { n: 1,  slug: 'not-your-fault',         stage: 'notice',   title: '「自分の能力不足」と責めなくていい', duration: '～10分', ready: true, todos: ['上司の側の問題かもしれない理由を読む', '休んでいいことを知る', '転職という選択肢を知る'] },
+  { n: 2,  slug: 'browse-jobs',            stage: 'know',     title: '転職サイトに登録して、求人を眺める', duration: '～1時間', ready: true, todos: ['転職サイトに登録する（希望条件はざっくりでよい）', '求人を10件ほど眺める', '必須・歓迎の欄で、自分が持っている経験や知識に印をつける'] },
+  { n: 3,  slug: 'strengths',              stage: 'material', title: '強みの材料を作る（自己分析）', duration: '～24時間（繰り返し）', ready: true, todos: ['強みの見本を見る', '言えそうな強みを3つメモする', '強みをエピソードにして1つ書く'] },
+  { n: 4,  slug: 'career-inventory',       stage: 'material', title: '業務を棚卸しして、職務経歴をまとめる', duration: '～6時間', ready: true, todos: ['これまでの業務を書き出す', '業務ごとに、使った知識・経験を書き添える'] },
+  { n: 5,  slug: 'job-axis',               stage: 'decide',   title: '転職の軸を決める', duration: '～2時間', ready: true, todos: ['今の職場への不満を5〜10個書き出す', '書き出した不満を「希望条件＋理由」に変える', '譲れない条件を上位3つに絞る'] },
+  { n: 6,  slug: 'agent',                  stage: 'decide',   title: 'エージェントに登録して、求人を探す・オファーを待つ', duration: '～1時間', ready: true, todos: ['転職エージェントに1社登録する', '譲れない条件2〜3個で求人を検索する', '届いたスカウトの本気度を、チェックリストで見分ける'] },
+  { n: 7,  slug: 'choose-jobs',            stage: 'apply',    title: '応募する求人を選ぶ', duration: '～2時間（繰り返し）', ready: true, todos: ['オファーが届いた求人や気になる求人から、少しでも興味を持てるものに絞る', '練習も兼ねて、志望度が低めの企業にも応募する', '結果を待つ間も、別の求人への応募を進める'] },
+  { n: 8,  slug: 'documents',              stage: 'apply',    title: '応募書類を仕上げて出す', duration: '～40時間（繰り返し）', ready: true, todos: ['職務経歴書のサンプルを選び、土台にする', '求人票の「求める経験・スキル」に目印をつける', '重なる経歴を詳しく書いて、1社分を仕上げる', '提出前に、求人票と並べて読み直す'] },
+  { n: 9,  slug: 'interview-prep',         stage: 'apply',    title: '面接の準備（共通）', duration: '～1時間（繰り返し）', ready: true, todos: ['5つの質問への答えを、声に出して言ってみる', '自己紹介で話す順番を決める', '失敗談と、そのときの対応を1つ用意する', '調べて気になったことを、逆質問のメモにまとめる'] },
+  { n: 10, slug: 'interview-prep-company', stage: 'apply',    title: '面接の準備（企業ごと）', duration: '～20時間（繰り返し）', ready: true, todos: ['会社のサイト・求人票・口コミサイトを見る', '競合を2〜3社調べて、違いを並べる', '1社1シートに、企業研究と逆質問をまとめる'] },
+  { n: 11, slug: 'interview',              stage: 'apply',    title: '面接を受ける', duration: '～40時間（繰り返し）', ready: true, todos: ['企業研究と逆質問を見直し、メモを印刷する', 'オンラインなら、カメラの高さ・照明・音を確かめる', '普段から、結論を先に言う練習をする', '面接後に、振り返りメモを1社1シートに書き足す'] },
+  { n: 12, slug: 'offer-decision',         stage: 'offer',    title: '内定を受けるか決める', duration: '～7日間（繰り返し）', ready: true, todos: ['軸のMUSTを満たすか確かめ、優先度の高いWANTから比べる', '条件の書面で、給与の内訳や休日を確かめる', '年収の目標ラインと最低ラインを決める', '各社の返事の期限を、1社1シートに書いておく'] },
+  { n: 13, slug: 'offer-accept',           stage: 'offer',    title: '内定を承諾し、入社日を決める', duration: '-', ready: true, todos: ['承諾の連絡を、それまでと同じ手段で送る', 'ほかの会社に、辞退の連絡をする', '引き継ぎと有給休暇の日数から、入社日を逆算する', '入社先の案内に沿って、書類を出す'] },
+  { n: 14, slug: 'resignation',            stage: 'offer',    title: '退職手続き', duration: '退職規定による', ready: true, todos: ['就業規則で、退職の申し出の期限を確かめる', '上司に時間をとってもらい、1対1で退職を伝える', '引き継ぐ仕事を洗い出し、資料にまとめる', '返すものと受け取るものを、最終日までに確かめる'] }
 ];
 
-var WERISUPP_PHASES = [
-  { key: 'mind', label: 'マインドセット', from: 1, to: 2 },
-  { key: 'prep', label: '準備', from: 3, to: 7 },
-  { key: 'action', label: '活動', from: 8, to: 15 },
-  { key: 'exit', label: '終了', from: 16, to: 16 }
+// 段階（メニューの区切り）。from〜to は含まれる STEP の番号
+var WERISUPP_STAGES = [
+  { key: 'notice',   label: '気づく', from: 1, to: 1 },
+  { key: 'know',     label: '求人を見て知る', from: 2, to: 2 },
+  { key: 'material', label: '強みの材料を作る', from: 3, to: 4 },
+  { key: 'decide',   label: '転職の軸を決めて、エージェントへ', from: 5, to: 6 },
+  { key: 'apply',    label: '応募・面接', from: 7, to: 11 },
+  { key: 'offer',    label: '内定・退職', from: 12, to: 14 }
 ];
 
-// 続きから読むための記録（このブラウザの localStorage だけに保存し、どこにも送らない）
-var WERISUPP_PROGRESS_KEY = 'werisupp.progress.v1';
+// 付録（STEP には数えない。いつでも開ける読みもの）
+var WERISUPP_GUIDES = [
+  { slug: 'time', title: '転職活動の時間の作り方' },
+  { slug: 'items', title: '転職活動の持ち物と環境' },
+  { slug: 'rest', title: '休み方と相談先' }
+];
+
+// 古い URL（step1〜step16）→ 新しい URL。値は先頭 / で .html なし（_redirects と同じ形）
+var WERISUPP_REDIRECTS = {
+  1: '/steps/not-your-fault',
+  2: '/guides/time',
+  3: '/steps/browse-jobs',
+  4: '/steps/career-inventory',
+  5: '/guides/items',
+  6: '/steps/job-axis',
+  7: '/steps/strengths',
+  8: '/steps/browse-jobs',
+  9: '/steps/choose-jobs',
+  10: '/steps/documents',
+  11: '/steps/interview-prep',
+  12: '/steps/interview-prep-company',
+  13: '/steps/interview',
+  14: '/steps/offer-decision',
+  15: '/steps/offer-accept',
+  16: '/steps/resignation'
+};
+
+// 進み具合の記録（このブラウザの localStorage だけに保存し、どこにも送らない）。
+// 形は { last: 最後に開いた STEP の番号, done: { slug: [チェックしたやることの添字] } }。古い v1 は読まない
+var WERISUPP_PROGRESS_KEY = 'werisupp.progress.v2';
 
 function circled(n) {
   return String.fromCharCode(0x2460 + n - 1);
@@ -41,19 +71,47 @@ function findStep(n) {
   return null;
 }
 
+function findStepBySlug(slug) {
+  for (var i = 0; i < WERISUPP_STEPS.length; i++) {
+    if (WERISUPP_STEPS[i].slug === slug) return WERISUPP_STEPS[i];
+  }
+  return null;
+}
+
+function findGuide(slug) {
+  for (var i = 0; i < WERISUPP_GUIDES.length; i++) {
+    if (WERISUPP_GUIDES[i].slug === slug) return WERISUPP_GUIDES[i];
+  }
+  return null;
+}
+
+// root は pageInfo が返すサイトのルートへの相対パス（'./' か '../'）
+function stepHref(root, step) {
+  return root + 'steps/' + step.slug + '.html';
+}
+
+function guideHref(root, guide) {
+  return root + 'guides/' + guide.slug + '.html';
+}
+
 // ページの種類と、サイトのルート（common.js の置き場所）への相対パス。
-// Cloudflare Pages は「.html」を省いた URL（/step3、/tool/）で配信するので、どちらの形も受け付ける。
+// Cloudflare Pages は「.html」を省いた URL（/steps/agent、/tool/）で配信するので、どちらの形も受け付ける。
 function pageInfo(pathname, scriptSrcPath) {
   var rootDir = scriptSrcPath.slice(0, scriptSrcPath.lastIndexOf('/') + 1);
   var rel = pathname.indexOf(rootDir) === 0 ? pathname.slice(rootDir.length) : pathname.replace(/^\//, '');
   var depth = rel.split('/').length - 1;
   var root = depth > 0 ? new Array(depth + 1).join('../') : './';
-  var m = rel.match(/^step(\d+)(?:\.html)?$/);
-  if (m && findStep(Number(m[1]))) return { kind: 'step', step: Number(m[1]), root: root };
-  if (rel === '' || /^index(?:\.html)?$/.test(rel)) return { kind: 'map', step: null, root: root };
-  if (/^about(?:\.html)?$/.test(rel)) return { kind: 'about', step: null, root: root };
-  if (/^tool\//.test(rel)) return { kind: 'tool', step: null, root: root };
-  return { kind: 'other', step: null, root: root };
+  var m = rel.match(/^steps\/([a-z0-9-]+)(?:\.html)?$/);
+  if (m) {
+    var found = findStepBySlug(m[1]);
+    if (found) return { kind: 'step', step: found.n, guide: null, root: root };
+  }
+  var g = rel.match(/^guides\/([a-z0-9-]+)(?:\.html)?$/);
+  if (g && findGuide(g[1])) return { kind: 'guide', step: null, guide: g[1], root: root };
+  if (rel === '' || /^index(?:\.html)?$/.test(rel)) return { kind: 'map', step: null, guide: null, root: root };
+  if (/^about(?:\.html)?$/.test(rel)) return { kind: 'about', step: null, guide: null, root: root };
+  if (/^tool\//.test(rel)) return { kind: 'tool', step: null, guide: null, root: root };
+  return { kind: 'other', step: null, guide: null, root: root };
 }
 
 function neighbors(n) {
@@ -61,28 +119,82 @@ function neighbors(n) {
 }
 
 function readProgress(storage) {
-  var empty = { visited: [], last: null };
+  var progress = { last: null, done: {} };
   try {
     var data = JSON.parse(storage.getItem(WERISUPP_PROGRESS_KEY));
-    if (!data || typeof data !== 'object') return empty;
-    var visited = [];
-    (Array.isArray(data.visited) ? data.visited : []).forEach(function (n) {
-      if (findStep(n) && visited.indexOf(n) === -1) visited.push(n);
-    });
-    return { visited: visited, last: findStep(data.last) ? data.last : null };
+    if (!data || typeof data !== 'object') return progress;
+    if (typeof data.last === 'number' && findStep(data.last)) progress.last = data.last;
+    if (data.done && typeof data.done === 'object' && !Array.isArray(data.done)) {
+      Object.keys(data.done).forEach(function (slug) {
+        var step = findStepBySlug(slug);
+        var list = data.done[slug];
+        if (!step || !Array.isArray(list)) return;
+        var kept = [];
+        list.forEach(function (i) {
+          if (typeof i === 'number' && i % 1 === 0 && i >= 0 && i < step.todos.length && kept.indexOf(i) === -1) kept.push(i);
+        });
+        kept.sort(function (a, b) { return a - b; });
+        if (kept.length) progress.done[slug] = kept;
+      });
+    }
+    return progress;
   } catch (e) {
-    return empty;
+    return { last: null, done: {} };
   }
 }
 
-function recordVisit(storage, n) {
-  var progress = readProgress(storage);
-  if (progress.visited.indexOf(n) === -1) progress.visited.push(n);
-  progress.last = n;
+function saveProgress(storage, progress) {
   try {
     storage.setItem(WERISUPP_PROGRESS_KEY, JSON.stringify(progress));
   } catch (e) { /* 保存できない環境でも表示は続ける */ }
+}
+
+// 最後に開いた STEP だけ更新する（チェックはそのまま）
+function recordVisit(storage, n) {
+  var progress = readProgress(storage);
+  if (!findStep(n)) return progress;
+  progress.last = n;
+  saveProgress(storage, progress);
   return progress;
+}
+
+// 「やること」の index 番目にチェックを付ける／外す。知らない slug や範囲外の番号は何もしない
+function setTodo(storage, slug, index, checked) {
+  var progress = readProgress(storage);
+  var step = findStepBySlug(slug);
+  if (!step || typeof index !== 'number' || index % 1 !== 0 || index < 0 || index >= step.todos.length) return progress;
+  var list = (progress.done[slug] || []).filter(function (i) { return i !== index; });
+  if (checked) list.push(index);
+  list.sort(function (a, b) { return a - b; });
+  if (list.length) progress.done[slug] = list;
+  else delete progress.done[slug];
+  saveProgress(storage, progress);
+  return progress;
+}
+
+// 段階ごとの状態。チェックが1つもない人は全部 'todo'。
+// それ以外は、チェックがある最後の段階が 'current'（その段階を全部済ませていたら、次の段階が 'current'）。
+// やることを全部済ませた段階は 'done'、それ以外は 'todo'（'current' より前の 'todo' は、トップで数も出す）
+function stageStatus(progress) {
+  var list = WERISUPP_STAGES.map(function (stage) {
+    var total = 0;
+    var done = 0;
+    WERISUPP_STEPS.forEach(function (s) {
+      if (s.stage !== stage.key) return;
+      total += s.todos.length;
+      done += (progress.done[s.slug] || []).length;
+    });
+    return { key: stage.key, label: stage.label, done: done, total: total, state: 'todo' };
+  });
+  var lastChecked = -1;
+  list.forEach(function (st, i) { if (st.done > 0) lastChecked = i; });
+  if (lastChecked === -1) return list;
+  var current = list[lastChecked].done === list[lastChecked].total ? lastChecked + 1 : lastChecked;
+  list.forEach(function (st, i) {
+    if (st.done === st.total) st.state = 'done';
+    else if (i === current) st.state = 'current';
+  });
+  return list;
 }
 
 if (typeof document !== 'undefined') {
@@ -165,23 +277,19 @@ if (typeof document !== 'undefined') {
 
       var drawer = el('nav', { id: 'site-drawer', class: 'site-drawer', 'aria-label': 'メニュー' });
       drawer.appendChild(el('ul', { class: 'site-drawer-links' }, [
-        navLink('index.html', '全体マップ', info.kind === 'map'),
+        navLink('index.html', 'トップ', info.kind === 'map'),
         navLink('tool/index.html', '無料ツール', info.kind === 'tool')
       ]));
 
-      WERISUPP_PHASES.forEach(function (phase) {
+      WERISUPP_STAGES.forEach(function (stage) {
         var ol = el('ol', { class: 'site-drawer-steps' });
         WERISUPP_STEPS.forEach(function (s) {
-          if (s.phase !== phase.key) return;
+          if (s.stage !== stage.key) return;
           var body = [el('span', { class: 'n' }, [circled(s.n)]), el('span', { class: 't' }, [s.title])];
           var item;
           if (s.ready) {
-            item = el('a', { class: 'site-drawer-step', href: root + 'step' + s.n + '.html' }, body);
+            item = el('a', { class: 'site-drawer-step', href: stepHref(root, s) }, body);
             if (info.step === s.n) item.setAttribute('aria-current', 'page');
-            if (progress.visited.indexOf(s.n) !== -1) {
-              item.classList.add('is-visited');
-              item.appendChild(el('span', { class: 'visually-hidden' }, ['（開いたことがあります）']));
-            }
           } else {
             body.push(el('small', { class: 'site-drawer-pending' }, ['準備中']));
             item = el('span', { class: 'site-drawer-step is-pending' }, body);
@@ -189,10 +297,22 @@ if (typeof document !== 'undefined') {
           ol.appendChild(el('li', {}, [item]));
         });
         drawer.appendChild(el('div', { class: 'site-drawer-phase' }, [
-          el('p', { class: 'site-drawer-phase-label' }, [phase.label]),
+          el('p', { class: 'site-drawer-phase-label' }, [stage.label]),
           ol
         ]));
       });
+
+      // 付録（STEP には数えない読みもの）
+      var guideList = el('ul', { class: 'site-drawer-links' });
+      WERISUPP_GUIDES.forEach(function (g) {
+        var a = el('a', { class: 'site-drawer-link', href: guideHref(root, g) }, [g.title]);
+        if (info.guide === g.slug) a.setAttribute('aria-current', 'page');
+        guideList.appendChild(el('li', {}, [a]));
+      });
+      drawer.appendChild(el('div', { class: 'site-drawer-phase' }, [
+        el('p', { class: 'site-drawer-phase-label' }, ['付録']),
+        guideList
+      ]));
 
       drawer.appendChild(el('ul', { class: 'site-drawer-links' }, [
         navLink('about.html', '運営者情報', info.kind === 'about')
@@ -274,7 +394,7 @@ if (typeof document !== 'undefined') {
 
     }
 
-    // 題名の帯のすぐ下に1行:「STEP 3 / 16 ・ 目安 ～1時間」
+    // 題名の帯のすぐ下に1行:「STEP 3 / 14 ・ 目安 ～1時間」
     function setupStepHeader(step) {
       var band = document.querySelector('header.step-header');
       if (!band) return;
@@ -283,22 +403,42 @@ if (typeof document !== 'undefined') {
       band.parentNode.insertBefore(el('p', { class: 'step-under' }, [text]), band.nextSibling);
     }
 
+    // 「この記事でやること」をチェック欄にする。文は HTML の li のものをそのまま使う。
+    // 保存できない環境でも、チェックは画面の上だけで切り替わる（setTodo が失敗を飲み込む）
+    function setupTodos(step, progress) {
+      var list = document.querySelector('ol.step-todos');
+      if (!list) return;
+      var checkedList = progress.done[step.slug] || [];
+      Array.prototype.forEach.call(list.children, function (li, index) {
+        if (li.tagName !== 'LI') return;
+        var input = el('input', { type: 'checkbox' });
+        input.checked = checkedList.indexOf(index) !== -1;
+        input.addEventListener('change', function () {
+          setTodo(getStorage(), step.slug, index, input.checked);
+        });
+        var text = li.textContent.replace(/^\s+|\s+$/g, '');
+        while (li.firstChild) li.removeChild(li.firstChild);
+        li.appendChild(el('label', {}, [input, el('span', {}, [text])]));
+      });
+      list.classList.add('is-interactive');
+    }
+
     // 記事の下部: 次のSTEP のボタン1つ。白文字の大きさを保つため、ラベルを分けずに「STEP ④ 題名」の1行にする
     function setupStepNext(step, root) {
       var next = neighbors(step.n).next;
       var card;
       if (!next) {
         card = el('a', { class: 'step-next-card', href: root + 'index.html', 'data-track': 'step_next', 'data-track-from': String(step.n) },
-          ['全体マップに戻る']);
+          ['トップに戻る']);
       } else if (next.ready) {
         card = el('a', {
-          class: 'step-next-card', href: root + 'step' + next.n + '.html',
+          class: 'step-next-card', href: stepHref(root, next),
           'data-track': 'step_next', 'data-track-from': String(step.n), 'data-track-to': String(next.n)
         }, [stepLabel(next.n) + ' ' + next.title]);
       } else {
-        // 次が準備中なら、その旨と全体マップへの案内を1つのボタンにする
+        // 次が準備中なら、その旨とトップへの案内を1つのボタンにする
         card = el('a', { class: 'step-next-card is-pending', href: root + 'index.html', 'data-track': 'step_next', 'data-track-from': String(step.n) },
-          [stepLabel(next.n) + ' は準備中です（全体マップへ）']);
+          [stepLabel(next.n) + ' は準備中です（トップへ）']);
       }
 
       var nav = el('nav', { class: 'step-next', 'aria-label': '次に読むSTEP' }, [card]);
@@ -307,18 +447,69 @@ if (typeof document !== 'undefined') {
       if (place) place.appendChild(nav);
     }
 
-    // 全体マップの上部: 以前に STEP を開いた人にだけ「前回の続き」。
-    // 初めての人には何も出さない（悩みへの共感と全体像を読んでから STEP① に進んでほしいため。設計書 §10）
-    function setupMapResume(progress, root) {
+    // トップの進み具合。チェックを1つも付けていない人（初めての人・ページを開いただけの人）には何も足さない。
+    // チェックがある人には、内容の前に「前回の続き」、道筋の各段階に「済み／いまここ／まだ」を足す
+    function setupTopProgress(progress, root) {
+      var status = stageStatus(progress);
+      var current = null;
+      var started = false;
+      status.forEach(function (st) {
+        if (st.state === 'current' && !current) current = st;
+        if (st.state !== 'todo') started = true;
+      });
+      if (!started) return;
+
+      function countText(st) {
+        return 'やること ' + st.total + 'つ中' + st.done + 'つ済み';
+      }
+      function bar(st) {
+        var fill = el('div', { class: 'top-bar-fill' });
+        fill.style.width = Math.round(st.done / st.total * 100) + '%';
+        return el('div', {
+          class: 'top-bar', role: 'progressbar', 'aria-label': st.label + 'のやること',
+          'aria-valuemin': '0', 'aria-valuemax': String(st.total), 'aria-valuenow': String(st.done)
+        }, [fill]);
+      }
+
+      // (a) 前回の続き
       var wrapper = document.querySelector('main .content-wrapper');
       var last = findStep(progress.last);
-      if (!wrapper || !last || !last.ready) return;
-      wrapper.insertBefore(el('div', { class: 'map-resume' }, [
-        el('a', { class: 'map-resume-link', href: root + 'step' + last.n + '.html', 'data-track': 'map_resume', 'data-track-to': String(last.n) }, [
-          el('small', {}, ['前回の続き']),
-          el('span', {}, [stepLabel(last.n) + ' ' + last.title])
-        ])
-      ]), wrapper.firstChild);
+      var box = [el('p', { class: 'top-resume-title' }, ['前回の続き'])];
+      if (current) {
+        box.push(el('p', { class: 'top-resume-stage' }, [current.label]));
+        box.push(bar(current));
+        box.push(el('p', { class: 'top-resume-count' }, [countText(current)]));
+      }
+      if (last && last.ready) {
+        box.push(el('a', { class: 'top-resume-link', href: stepHref(root, last), 'data-track': 'top_resume', 'data-track-to': String(last.n) }, [
+          el('span', {}, ['続きから']),
+          el('small', {}, ['STEP' + circled(last.n) + ' ' + last.title])
+        ]));
+      }
+      if (wrapper && box.length > 1) {
+        wrapper.insertBefore(el('section', { class: 'top-resume', 'aria-label': '前回の続き' }, box), wrapper.firstChild);
+      }
+
+      // (b) 道筋の各段階
+      status.forEach(function (st, i) {
+        var block = document.querySelector('[data-stage="' + st.key + '"]');
+        if (!block) return;
+        var head = block.querySelector('.top-stage-head') || block;
+        block.classList.add('is-' + st.state);
+        if (st.state === 'done') {
+          head.appendChild(el('span', { class: 'top-badge is-done' }, ['済み']));
+        } else if (st.state === 'current') {
+          block.setAttribute('aria-current', 'step');
+          head.appendChild(el('span', { class: 'top-badge is-current' }, ['いまここ']));
+          var after = head.nextSibling;
+          block.insertBefore(bar(st), after);
+          block.insertBefore(el('p', { class: 'top-stage-count' }, [countText(st)]), after);
+        } else {
+          // 「いまここ」より前で済んでいない段階には、数も出す（飛ばしたことに気づけるように）
+          var before = !current || i < status.indexOf(current);
+          head.appendChild(el('span', { class: 'top-badge is-todo' }, [before ? 'まだ（' + st.total + 'つ中' + st.done + 'つ済み）' : 'まだ']));
+        }
+      });
     }
 
     // 目次の折りたたみ（スマホでは最初は閉じておく）
@@ -444,8 +635,9 @@ if (typeof document !== 'undefined') {
       if (step) {
         setupStepHeader(step);
         if (step.ready) setupStepNext(step, info.root);
+        if (step.ready) setupTodos(step, progress);
       }
-      if (info.kind === 'map') setupMapResume(progress, info.root);
+      if (info.kind === 'map') setupTopProgress(progress, info.root);
 
       // ===== 3. 目次自動生成 =====
       buildToc();
@@ -457,12 +649,19 @@ if (typeof document !== 'undefined') {
 if (typeof module !== 'undefined') {
   module.exports = {
     WERISUPP_STEPS: WERISUPP_STEPS,
-    WERISUPP_PHASES: WERISUPP_PHASES,
+    WERISUPP_STAGES: WERISUPP_STAGES,
+    WERISUPP_GUIDES: WERISUPP_GUIDES,
+    WERISUPP_REDIRECTS: WERISUPP_REDIRECTS,
     WERISUPP_PROGRESS_KEY: WERISUPP_PROGRESS_KEY,
     circled: circled,
+    stepHref: stepHref,
+    guideHref: guideHref,
+    findStepBySlug: findStepBySlug,
     pageInfo: pageInfo,
     neighbors: neighbors,
     readProgress: readProgress,
-    recordVisit: recordVisit
+    recordVisit: recordVisit,
+    setTodo: setTodo,
+    stageStatus: stageStatus
   };
 }
