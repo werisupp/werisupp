@@ -3,15 +3,17 @@
 > このファイルが、Claude Code と Codex の共通ルールの正本です。`CLAUDE.md` はこのファイルを読み込むだけにしてあるので、ルールを足す・直すときは必ずここを編集してください。
 
 「うぇりサポ」の静的サイト（HTML・CSS・JavaScriptのみ。ビルド手順なし）。
-- `index.html` — 記事一覧
-- `step1.html`〜`step16.html` — 「脱出STEP①〜⑯」の各記事
-- `style.css` / `common.js` — 全ページ共通のスタイルとサイドバー等の動き
-- `image/stepN/` — 各記事の画像
+- `index.html` — トップ（考え方の流れと、6段階の道筋）
+- `steps/<slug>.html` — 「脱出STEP①〜⑭」の各記事（14本。並びと段階は `common.js` の `WERISUPP_STEPS`・`WERISUPP_STAGES`）
+- `guides/<slug>.html` — 付録3本（時間の作り方・持ち物と環境・休み方と相談先。`WERISUPP_GUIDES`）
+- `_redirects` — 古い `step1.html`〜`step16.html` から新しいページへの 301 転送（Cloudflare Pages 用）
+- `style.css` / `common.js` — 全ページ共通のスタイルと、メニュー・進み具合のチェック等の動き
+- `image/stepN/` — 各記事の画像（フォルダ名は古い番号のまま）
 
 ## 作業のルール
 - 返信は日本語。
 - **公開範囲に注意**: このリポジトリのファイルは Cloudflare Pages でそのままWebに公開される（このファイルや `docs/` も含む）。実名など個人を特定できる情報や、公開して困るメモはどのファイルにもコミットにも書かない。
-- ページを足す・名前を変えるときは、全ページのサイドバー（`pub-sidebar-menu`）と `index.html` の一覧も合わせて直す。
+- ページを足す・名前を変えるときは、`common.js` の一覧・`index.html` の道筋・`_redirects` も合わせて直す（メニューは `common.js` が一覧から作る）。
 - 共通の見た目は `style.css`、共通の動きは `common.js` にまとめ、各ページに同じコードを複製しない。
 - 変更後はブラウザで `index.html` と変更したページを開き、スマホ幅（375px前後）でも崩れていないか確認する。
 - **`main` へのマージ＝本番公開**（本番は Cloudflare Pages。GitHub Pages も main を配信しているが、独自ドメインへの切り替え後に止める予定）。PRごとに Cloudflare のプレビューURLが出る。
