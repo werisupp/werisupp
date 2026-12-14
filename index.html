@@ -6,216 +6,166 @@
   <title>うぇりサポ</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./common.js" defer></script>
+  <script src="./top.js" defer></script>
 </head>
-<body class="pub-page-body">
+<body class="pub-page-body top-page">
   <div class="site-pr-banner" data-ui>当サイトはアフィリエイト広告（PR）を利用しています</div>
+  <!-- 読み進めた割合の線（top.js が幅を変える） -->
+  <div class="top-readbar" id="top-readbar" aria-hidden="true"></div>
 
-  <!-- 帯 -->
-  <header class="step-header top-hero">
-  <div class="container">
-  <div class="step-header-content">
+  <div class="top-col">
+
+  <!-- 最初の画面: 帯と絵 -->
+  <header class="top-hero" id="top-hero">
   <p class="top-hero-kicker">上司に怒られてばかりで、つらいあなたへ</p>
-  <h1>『自分の能力不足だ』と、ひとりで責めていませんか？</h1>
-  <p class="top-hero-text">私もそう思い続けて、ある朝会社に行けなくなりました。今は、あれは自分だけのせいではなかったと思っています。</p>
-  <p class="top-hero-sign">― 運営者 うぇり（転職2回）</p>
-  </div>
-  </div>
+  <h1><span class="top-strike">「努力不足」</span><span class="top-strike">「能力不足」</span>だと、自分だけを責めていませんか？<span class="top-hero-turn">足りないのは、あなたではないかもしれません。</span></h1>
   </header>
+  <img class="top-hero-img" id="top-hero-img" src="./image/top/hero.jpg" alt="夜のオフィスで、ノートパソコンの前にうつむいて座る人。机には〇が1つ、×が4つのメモ" width="1200" height="760">
 
-  <main class="step-content">
-  <div class="container">
+  <main class="top-main">
   <div class="content-wrapper">
   <!-- 2回目以降（チェックを1つでも付けた人）だけ、ここに common.js が「前回の続き」を出す -->
 
-  <!-- 抜け出すまでの考え方 -->
-  <section class="section" id="kangaekata">
-  <h2>抜け出すまでの考え方</h2>
-  <ol class="top-flow">
-
-  <li>
-  <div class="top-card">
-  <h3 class="top-card-title"><span class="top-num">1</span>上司の側に問題があることも多い</h3>
-  <p>マネジメントを学ばないまま管理職になる人は少なくありません。怒られるのは、あなたの能力だけが原因とは限りません。</p>
-  <div class="top-good">
-  <p>まず自分に原因を探せるのは、成長できる人の考え方です。その姿勢は大事にしてください。ただ、全部を自分ひとりで背負う必要はありません。</p>
+  <div class="top-lead">
+  <p>うまくいかないのは、あなたの能力や努力だけのせいではないかもしれません。同じように潰れかけて、転職で抜け出した私が、その理由と抜け出し方をまとめました。</p>
+  <div class="top-who">
+  <img src="./image/top/avatar.jpg" alt="うぇりのアイコン" width="46" height="46">
+  <p><b>うぇり</b><span>転職2回の会社員</span></p>
+  <p class="top-who-time">約4分で読めます</p>
   </div>
   </div>
-  </li>
 
-  <li>
-  <div class="top-card">
-  <h3 class="top-card-title"><span class="top-num">2</span>上司も会社も、すぐには変わらない</h3>
-  <p>変えられるのは、自分のいる場所（環境）のほうです。</p>
-  </div>
-  </li>
-
-  <li>
-  <div class="top-warn">
-  <h3 class="top-warn-title">その前に：仕事が終わっていなくても、休んでいい</h3>
-  <p>『能力が足りない分は、自分の時間でカバーしないと』と毎日遅くまで働き、休むともっと間に合わなくなるから休めない。なのに、手も頭も動かなくなっている。私もそうでした。</p>
-  <ul class="top-reasons">
-  <li><strong>仕事の遅れの責任を取るのは、上司の役割です。</strong>そもそも、誰かが潰れるギリギリまで働かないと回らない体制そのものが、マネジメントの問題です。迷惑をかけてもいいと割り切って、任せてしまいましょう。</li>
-  <li><strong>動かない頭で残業しても、仕事は進みません。</strong>休んで戻ったほうが、結局早く片づくこともあります。</li>
-  <li><strong>壊れてからでは、もっと長く休むことになります。</strong>1日休むなら、早いほうが傷は浅く済みます。</li>
-  <li><strong>有給休暇は、働く人の権利です。</strong>休む理由をくわしく説明する必要は、原則ありません。</li>
+  <!-- 当てはまりますか -->
+  <section class="top-sec top-rv" id="atehamaru">
+  <p class="top-lab">当てはまりますか</p>
+  <h2>こんな職場で働いていませんか？</h2>
+  <p class="top-muted top-small">当てはまるものを押してみてください。</p>
+  <ul class="top-chk" id="top-chk">
+  <li><button type="button" aria-pressed="false"><span class="top-chk-box" aria-hidden="true">✓</span><span>初めての仕事でも説明がなく、失敗してから「先に聞いて」と言われる</span></button><div class="top-reply"><p>何も知らされないまま、あとから注意される。それはつらいですよね。私もそうでした。</p></div></li>
+  <li><button type="button" aria-pressed="false"><span class="top-chk-box" aria-hidden="true">✓</span><span>質問しにくい空気で、2回目・3回目はもっと聞けなくなる</span></button><div class="top-reply"><p>一度聞いたことをもう一度聞くのは、本当に勇気がいりますよね。</p></div></li>
+  <li><button type="button" aria-pressed="false"><span class="top-chk-box" aria-hidden="true">✓</span><span>仕事の速い上司と同じレベルを求められ、「あとは根性で」と言われる</span></button><div class="top-reply"><p>頑張っても追いつけない毎日は、心も体もすり減りますよね。</p></div></li>
+  <li><button type="button" aria-pressed="false"><span class="top-chk-box" aria-hidden="true">✓</span><span>上司も先輩も忙しく、誰も教えてくれない</span></button><div class="top-reply"><p>忙しそうな人に声をかけるのは、気が引けますよね。ひとりで抱え込むのも無理はありません。</p></div></li>
   </ul>
-  <p class="top-note">私は『体調が悪い』と1日休み、病院に行ってからさらに数日休みました。それでも治らず、別の病院を紹介されて、しばらく休むことになりました。仕事は間に合わなかったと思いますが、会社はちゃんと回っていました。</p>
-  <p><a class="top-more-link" href="./guides/rest.html">休み方と相談先</a></p>
-  </div>
-  </li>
+  <p class="top-count" id="top-count" aria-live="polite"></p>
+  </section>
 
-  <li>
-  <div class="top-card">
-  <h3 class="top-card-title"><span class="top-num">3</span>環境の変え方はいくつかある。その中で、転職をすすめる理由</h3>
-  <p>社内で変える方法もあります。でも、消耗しているときほど難しいものばかりです。</p>
-  <ul class="top-options">
-  <li class="top-option">
-  <svg class="top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-  <div class="top-option-body">
-  <p class="top-option-name">同僚に相談する</p>
-  <p>気持ちは軽くなっても、上司や仕事は変わりません。話が広まるおそれもあります。</p>
+  <!-- なぜつまずくのか -->
+  <section class="top-sec top-rv" id="tsumazuku">
+  <p class="top-lab">なぜつまずくのか</p>
+  <h2>教わらない職場では、誰でもつまずきます</h2>
+  <p class="top-muted">教わっていない仕事は、できなくて当たり前。なのに失敗すると怒られ、聞きにくくなり、また失敗する。自分ひとりでは止められない悪循環です。</p>
+  <div class="top-loop" id="top-loop" role="img" aria-label="教わらない、失敗する、怒られる、聞けなくなる、を繰り返す悪循環の図">
+  <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M76 34 l3 -4 l1 5" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/><path d="M24 66 l-3 4 l-1 -5" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/></svg>
+  <div class="top-node top-node-0" aria-hidden="true">教わらない</div><div class="top-node top-node-1" aria-hidden="true">失敗する</div><div class="top-node top-node-2" aria-hidden="true">怒られる</div><div class="top-node top-node-3" aria-hidden="true">聞けなくなる</div>
   </div>
-  </li>
-  <li class="top-option">
-  <svg class="top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 21v-1a6.5 6.5 0 0 1 13 0v1"/><path d="M19 14V3.5M15.5 7 19 3.5 22.5 7"/></svg>
-  <div class="top-option-body">
-  <p class="top-option-name">上司より上の人に相談する</p>
-  <p>ふだん話す機会がなく、言い出しにくい。上司に伝わって、関係が悪くなるかもしれません。</p>
+  <div class="top-big"><strong>同じ人でも、部署や上司が変わると、評価ががらっと変わることは珍しくありません。</strong><span>教え方や仕組みを整えて、一人ひとりが力を出せるようにするのは、本来はマネジメントの仕事です。</span></div>
+  </section>
+
+  <!-- 物差しの話 -->
+  <section class="top-sec top-rv" id="monosashi">
+  <p class="top-lab">物差しの話</p>
+  <h2>「できる・できない」は、ひとつの物差しでは決まりません</h2>
+  <p class="top-muted">能力は、その人だけで決まるものではありません。どこで、誰と、何をするかの組み合わせで変わります。同じ人を、職場を切り替えて見てみてください。</p>
+  <div class="top-ruler" id="top-ruler">
+  <div class="top-seg" role="group" aria-label="職場の切り替え">
+  <button type="button" aria-pressed="true" data-tag="「仕事が遅い」と言われる" data-pos="22">スピード重視の職場</button>
+  <button type="button" aria-pressed="false" data-tag="「ミスがなくて安心」と頼られる" data-pos="84" data-good>正確さ重視の職場</button>
   </div>
-  </li>
-  <li class="top-option">
-  <svg class="top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h15M15 4l4 4-4 4"/><path d="M20 16H5M9 12l-4 4 4 4"/></svg>
-  <div class="top-option-body">
-  <p class="top-option-name">部署異動を希望する</p>
-  <p>希望が通るとは限らず、時間もかかります。「逃げた」と見られそうで、言い出せない人も多いです。</p>
+  <div class="top-person">
+  <span class="top-face" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
+  <div><p class="top-muted top-xsmall">慎重に確認してから進める人</p><p class="top-tagline" id="top-tag" aria-live="polite">「仕事が遅い」と言われる</p></div>
   </div>
-  </li>
+  <div class="top-meter" aria-hidden="true"><i id="top-needle" style="left:22%"></i></div>
+  <div class="top-scale" aria-hidden="true"><span>評価が低い</span><span>頼られる</span></div>
+  </div>
+  </section>
+
+  <!-- 変えられるもの -->
+  <section class="top-sec top-rv" id="kaerareru">
+  <p class="top-lab">変えられるもの</p>
+  <h2>変えられるのは、あなたのいる場所</h2>
+  <p class="top-muted">上司も会社も、すぐには変わりません。相談や異動という選択肢もありますが、消耗しているときほど難しいもの。転職なら、誰の許可もいらず、内定まで社内の誰にも言わずに進められます。</p>
+  <div class="top-ba is-before" id="top-ba">
+  <div class="top-seg" role="group" aria-label="表示の切り替え">
+  <button type="button" aria-pressed="true" data-k="0">前の職場</button>
+  <button type="button" aria-pressed="false" data-k="1">転職したあと</button>
+  </div>
+  <ul class="top-rows">
+  <li><span class="top-dot" aria-hidden="true">△</span><span><small>聞くこと</small><b data-after="「相談したいのですが」で快く教えてもらえる">顔色をうかがって、聞けない</b></span></li>
+  <li><span class="top-dot" aria-hidden="true">△</span><span><small>進め方</small><b data-after="自分で考えて動き、迷うところだけ相談できる">わからないまま、ひとりで悩み続ける</b></span></li>
+  <li><span class="top-dot" aria-hidden="true">△</span><span><small>見通し</small><b data-after="やり方がわかり、先のゴールが見える">次に何をすればいいか見えない</b></span></li>
+  <li><span class="top-dot" aria-hidden="true">△</span><span><small>気持ち</small><b data-after="ストレスはほとんどなく、仕事が楽しくなった">毎日が強いストレス</b></span></li>
   </ul>
-  <div class="top-arrow" aria-hidden="true"></div>
-  <div class="top-pick">
-  <svg class="top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/><path d="M9 17l5-5-5-5M14 12H3"/></svg>
-  <div class="top-option-body">
-  <p class="top-option-name">転職する</p>
-  <p>誰の許可もいらず、自分で決めて進められます。内定が出るまで、社内の誰にも言う必要はありません（私も言いませんでした）。</p>
+  <p class="top-cap" data-after="私が変わったのではなく、いる場所が変わっただけです。">これは、私の能力や努力が足りないせいだと思っていました。</p>
   </div>
-  </div>
-  </div>
-  </li>
+  <p class="top-strong">ただし「会社が悪い」で終わらせないこと。合う場所は、待っていても来ません。自分で選びにいくものです。</p>
+  </section>
 
-  <li>
-  <div class="top-card">
-  <h3 class="top-card-title"><span class="top-num">4</span>『他の会社で通用しない』とは限らない</h3>
-  <p>大きな成果がなくても、今の仕事の経験や知識そのものに価値を感じてくれる会社があります。</p>
-  </div>
-  </li>
+  <!-- あなたの価値 -->
+  <section class="top-sec top-rv" id="kachi">
+  <p class="top-lab">あなたの価値</p>
+  <h2>あなたの価値を決めるのは、あなたではありません</h2>
+  <p class="top-muted">価値を決めるのは、あなたを必要とする会社です。大きな成果がなくても、毎日の仕事で積み重ねてきた知識や経験を欲しいと思う会社は、世の中にたくさんあります。私も、前の会社でやってきたことが、そのまま評価されました。</p>
+  <a class="top-card-link" href="./tool/self.html" data-track="top_tool"><span><b>強みの見本を見てみる</b><small>約3分・登録なし</small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a>
+  </section>
 
+  <!-- 最初の一歩 -->
+  <section class="top-sec top-rv" id="konshu">
+  <p class="top-lab">最初の一歩</p>
+  <h2>まずは、求人を見るだけでいい</h2>
+  <p class="top-muted">転職した後の気持ちは、やる前に頭で考えても分かりません。だから、小さく見てみる。登録しても、転職しなければいけないわけではありません。今週は、この3つだけ。</p>
+  <div class="top-line top-week">
+  <span class="top-line-fill" aria-hidden="true"></span>
+  <ol>
+  <li><span class="top-line-num" aria-hidden="true">1</span><div><b>転職サイトに登録する</b><small>約10分・面談や電話なし</small></div></li>
+  <li><span class="top-line-num" aria-hidden="true">2</span><div><b>求人を10件ほど眺める</b><small>どんな人が求められているかを知る</small></div></li>
+  <li><span class="top-line-num" aria-hidden="true">3</span><div><b>持っている経験に印をつける</b><small>「必須」「歓迎」の欄で探す</small></div></li>
   </ol>
-  </section>
-
-  <!-- 強みがないと思ったら -->
-  <section class="section top-strength" id="tsuyomi">
-  <h2>『自分には強みがない』と思ったら</h2>
-  <p>ゼロから考えなくて大丈夫です。世の中でよく求められる強みの一覧を見て、「これなら言える」を探すところから始めます。</p>
-  <p><a class="step-link" href="./tool/self.html">強みの見本を見てみる（約3分）</a></p>
-  </section>
-
-  <!-- 今週やること -->
-  <section class="section" id="konshu">
-  <h2>まだ決めていなくて大丈夫。今週やること3つ</h2>
-  <p>求人を見るだけなら、転職を決めたことにはなりません。まず、世の中でどんな人が求められているかを知るところから。</p>
-  <ol class="top-week">
-  <li>
-  <p class="top-week-name"><a href="./steps/browse-jobs.html">転職サイトに登録する（約10分）</a></p>
-  <p>面談や電話のない転職サイトなら、自分のペースで見られます。希望条件はざっくりで大丈夫。<span class="top-pr">［PR］</span></p>
-  </li>
-  <li>
-  <p class="top-week-name">求人を10件ほど眺める</p>
-  <p>「必須」「歓迎」の欄で、自分が持っている経験や知識に印をつけます。</p>
-  </li>
-  <li>
-  <p class="top-week-name">言えそうな強みを3つメモする</p>
-  <p>強みの見本を見ながら、「これなら言える」を探します。</p>
-  </li>
-  </ol>
-  <div class="top-box">
-  <p class="top-box-title">もう転職すると決めている人は</p>
-  <p>『もう会社には戻れない』と感じていて、転職すると決めているなら、転職エージェントから始めるのがおすすめです。面談の手間はかかりますが、求人選びから日程の調整まで一緒に進めてもらえるので、早く次を決めやすくなります。私も1回目の転職では、リクルートエージェントを使いました。<span class="top-pr">［PR］</span></p>
-  <p><a class="top-more-link" href="./steps/agent.html">エージェントから始める</a></p>
   </div>
   </section>
 
-  <!-- 抜け出すまでの道筋（進み具合は common.js が各段階に足す） -->
-  <section class="section" id="michisuji">
+  <!-- よくある不安 -->
+  <section class="top-sec top-rv" id="fuan">
+  <p class="top-lab">よくある不安</p>
+  <h2>最初はみんな、同じことで不安になります</h2>
+  <details class="top-faq"><summary>転職すると決めていなくても大丈夫？</summary><p>大丈夫です。転職サイトに登録しても、転職しなければいけないわけではありません。見るだけでも十分です。</p></details>
+  <details class="top-faq"><summary>今の会社に知られない？</summary><p>多くの転職サイトには、今の会社に自分の情報を見せない設定があります。社内の人に話す必要もありません。</p></details>
+  <details class="top-faq"><summary>つらくて、何も手につかないときは？</summary><p>転職より先に休んでください。仕事が終わっていなくても大丈夫です。付録「<a href="./guides/rest.html">休み方と相談先</a>」にまとめています。</p></details>
+  </section>
+
+  <!-- 抜け出すまでの道筋（進み具合「済み／いまここ／まだ」は common.js が各段階に足す） -->
+  <section class="top-sec top-rv" id="michisuji">
+  <p class="top-lab">道筋</p>
   <h2>抜け出すまでの道筋</h2>
-  <p>いまどこにいるかが分かるように、やることを6つの段階に分けています。</p>
-  <ol class="top-stages">
-  <li class="top-stage" data-stage="notice">
-  <div class="top-stage-head"><span class="top-num">1</span><h3 class="top-stage-label">気づく</h3></div>
-  <ul class="top-stage-steps">
-  <li><a href="./steps/not-your-fault.html"><span class="top-stage-n">STEP①</span> 「自分の能力不足」と責めなくていい</a></li>
-  </ul>
-  </li>
-  <li class="top-stage" data-stage="know">
-  <div class="top-stage-head"><span class="top-num">2</span><h3 class="top-stage-label">求人を見て知る</h3></div>
-  <ul class="top-stage-steps">
-  <li><a href="./steps/browse-jobs.html"><span class="top-stage-n">STEP②</span> 転職サイトに登録して、求人を眺める</a></li>
-  </ul>
-  </li>
-  <li class="top-stage" data-stage="material">
-  <div class="top-stage-head"><span class="top-num">3</span><h3 class="top-stage-label">強みの材料を作る</h3></div>
-  <ul class="top-stage-steps">
-  <li><a href="./steps/strengths.html"><span class="top-stage-n">STEP③</span> 強みの材料を作る（自己分析）</a></li>
-  <li><a href="./steps/career-inventory.html"><span class="top-stage-n">STEP④</span> 業務を棚卸しして、職務経歴をまとめる</a></li>
-  </ul>
-  </li>
-  <li class="top-stage" data-stage="decide">
-  <div class="top-stage-head"><span class="top-num">4</span><h3 class="top-stage-label">転職の軸を決めて、エージェントへ</h3></div>
-  <ul class="top-stage-steps">
-  <li><a href="./steps/job-axis.html"><span class="top-stage-n">STEP⑤</span> 転職の軸を決める</a></li>
-  <li><a href="./steps/agent.html"><span class="top-stage-n">STEP⑥</span> エージェントに登録して、求人を探す・オファーを待つ</a></li>
-  </ul>
-  </li>
-  <li class="top-stage" data-stage="apply">
-  <div class="top-stage-head"><span class="top-num">5</span><h3 class="top-stage-label">応募・面接</h3></div>
-  <ul class="top-stage-steps">
-  <li><a href="./steps/choose-jobs.html"><span class="top-stage-n">STEP⑦</span> 応募する求人を選ぶ</a></li>
-  <li><a href="./steps/documents.html"><span class="top-stage-n">STEP⑧</span> 応募書類を仕上げて出す</a></li>
-  <li><a href="./steps/interview-prep.html"><span class="top-stage-n">STEP⑨</span> 面接の準備（共通）</a></li>
-  <li><a href="./steps/interview-prep-company.html"><span class="top-stage-n">STEP⑩</span> 面接の準備（企業ごと）</a></li>
-  <li><a href="./steps/interview.html"><span class="top-stage-n">STEP⑪</span> 面接を受ける</a></li>
-  </ul>
-  </li>
-  <li class="top-stage" data-stage="offer">
-  <div class="top-stage-head"><span class="top-num">6</span><h3 class="top-stage-label">内定・退職</h3></div>
-  <ul class="top-stage-steps">
-  <li><a href="./steps/offer-decision.html"><span class="top-stage-n">STEP⑫</span> 内定を受けるか決める</a></li>
-  <li><a href="./steps/offer-accept.html"><span class="top-stage-n">STEP⑬</span> 内定を承諾し、入社日を決める</a></li>
-  <li><a href="./steps/resignation.html"><span class="top-stage-n">STEP⑭</span> 退職手続き</a></li>
-  </ul>
-  </li>
+  <p class="top-muted top-small">6つの段階で進みます。記事のチェックをつけると、いまどこにいるかが分かります。</p>
+  <div class="top-line top-road">
+  <span class="top-line-fill" aria-hidden="true"></span>
+  <ol>
+  <li><span class="top-line-num" aria-hidden="true">1</span><a class="top-stage" data-stage="notice" href="./steps/not-your-fault.html"><span class="top-stage-head"><b>気づく</b></span><span class="top-stage-desc">つらいのは、あなたの能力や努力だけのせいではないと知る</span><em>STEP 1</em></a></li>
+  <li><span class="top-line-num" aria-hidden="true">2</span><a class="top-stage" data-stage="know" href="./steps/browse-jobs.html"><span class="top-stage-head"><b>求人を見て知る</b></span><span class="top-stage-desc">転職サイトで、あなたに価値を感じてくれそうな会社の候補を見つける</span><em>STEP 2</em></a></li>
+  <li><span class="top-line-num" aria-hidden="true">3</span><a class="top-stage" data-stage="material" href="./steps/strengths.html"><span class="top-stage-head"><b>強みの材料を作る</b></span><span class="top-stage-desc">強みの見本を見ながら、これまでの経験を書き出す</span><em>STEP 3–4</em></a></li>
+  <li><span class="top-line-num" aria-hidden="true">4</span><a class="top-stage" data-stage="decide" href="./steps/job-axis.html"><span class="top-stage-head"><b>転職の軸を決めて、エージェントへ</b></span><span class="top-stage-desc">譲れない条件を決めて、プロと一緒に探す</span><em>STEP 5–6</em></a></li>
+  <li><span class="top-line-num" aria-hidden="true">5</span><a class="top-stage" data-stage="apply" href="./steps/choose-jobs.html"><span class="top-stage-head"><b>応募・面接</b></span><span class="top-stage-desc">求人を選び、書類を出し、面接を受ける</span><em>STEP 7–11</em></a></li>
+  <li><span class="top-line-num" aria-hidden="true">6</span><a class="top-stage" data-stage="offer" href="./steps/offer-decision.html"><span class="top-stage-head"><b>内定・退職</b></span><span class="top-stage-desc">内定を決めて、円満に退職する</span><em>STEP 12–14</em></a></li>
   </ol>
-  <div class="top-guides">
-  <h3 class="top-guides-title">付録</h3>
-  <ul>
-  <li><a href="./guides/time.html">転職活動の時間の作り方</a></li>
-  <li><a href="./guides/items.html">転職活動の持ち物と環境</a></li>
-  <li><a href="./guides/rest.html">休み方と相談先</a></li>
-  </ul>
   </div>
   </section>
 
-  <!-- もう限界のとき -->
-  <section class="top-warn top-limit" id="genkai">
-  <h2>もう限界、と感じているなら</h2>
-  <p>転職の準備より先に、ひとりで抱えず相談してください。</p>
-  <p><a class="top-more-link" href="./guides/rest.html#soudan">公的な相談窓口</a></p>
-  </section>
+  <!-- 結び -->
+  <div class="top-end top-rv">
+  <h2>いる場所が変われば、同じあなたが能力を発揮できる</h2>
+  <p>つらくて何も手につかないなら、転職より先に休んでください。<a href="./guides/rest.html">休み方と相談先</a></p>
+  <p class="top-xsmall">もう転職を決めている人は <a href="./steps/agent.html" data-track="top_agent">エージェントから始める</a>［PR］</p>
+  </div>
 
   <p class="site-info-link"><a href="./about.html">運営者情報・広告・アクセス解析について</a></p>
 
   </div>
-  </div>
   </main>
 
+  <!-- 下から出る固定ボタン（帯と絵を過ぎたら top.js が出す） -->
+  <div class="top-cta" id="top-cta"><a href="./steps/browse-jobs.html" data-track="top_cta">あなたを活かせる職場を見てみる<small>［PR］</small></a></div>
+
+  </div>
 </body>
 </html>

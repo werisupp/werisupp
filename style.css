@@ -8,7 +8,7 @@
      5. 本文の部品（今あるクラス名のまま）
      6. 足した部品（インライン指定 style="…" の置き換え用）
      7. Task 4〜8 で足す部品の区画（各 Task は自分の区画にだけ書く）
-     8. トップページ（.top-*。index.html と、付録「休み方と相談先」の理由の枠）
+     8. トップページ（.top-*。index.html〔動きは top.js〕と、付録「休み方と相談先」の理由の枠）
    ===================================================================== */
 
 
@@ -33,6 +33,8 @@
   --c-warn-border: #E0A800;
   --c-danger-border: #DC3545;
   --c-band-sub: #EAF2FB;    /* 帯・記事の最後の青の上の文字 */
+  --c-band-mint: #7FE3C4;   /* 帯の上の差し色（トップの取り消し線） */
+  --c-band-mint-weak: #C9F2E4; /* 帯の上の差し色の文字（トップの最初の画面の一文） */
   --band: linear-gradient(135deg, #005BAC 0%, #004A8A 100%);           /* 題名の帯・記事の最後・トップの各STEPの帯 */
   --title-text: linear-gradient(45deg, #FFFFFF 10%, #5FE0B5 95%);      /* 題名の文字（白から緑がかった色へ） */
   --cta-title-text: linear-gradient(90deg, #FFFFFF, #7FE3C4);          /* 記事の最後の見出しの文字 */
@@ -771,82 +773,310 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .step-pending-btn:hover { background: var(--c-accent-dark); color: #fff; }
 
 
-/* ===== 8. トップページ（index.html）。付録「休み方と相談先」も理由の枠（.top-warn・.top-reasons）を使う ===== */
-/* 帯: 記事と同じ青の帯。題名が長いので記事より小さめにし、本文と署名を添える */
-header.step-header.top-hero { padding: 2rem 0 2.25rem; }
-header.step-header.top-hero h1 { font-size: clamp(1.5rem, 5.4vw, 2.25rem); }
-.top-hero-kicker { margin-bottom: 0.75rem; color: var(--c-band-sub); font-size: 0.9375rem; font-weight: 700; line-height: 1.6; }
-.top-hero-text { max-width: 34em; margin: 1rem auto 0; color: #fff; font-size: 1rem; line-height: 1.85; text-align: left; }
-.top-hero-sign { max-width: 34em; margin: 0.5rem auto 0; color: var(--c-band-sub); font-size: 0.9375rem; text-align: right; }
-@media (min-width: 768px) {
-  .top-hero-text { font-size: 1.0625rem; text-align: center; }
-  .top-hero-sign { text-align: center; }
-}
+/* ===== 8. トップページ（index.html。動きは top.js）。付録「休み方と相談先」と STEP 1 も理由の枠（.top-warn・.top-reasons）を使う ===== */
+/* 隠しておいて動きで出すもの（取り消し線・一文・節のふわっと・固定ボタン）は、top.js が html に .top-js を付けたときだけ隠す。
+   「動きを減らす」設定のときは top.js が .top-still も付け、最後の状態で見せる */
 
-/* 見出しの装飾（青い左線）を外す: 枠の中の見出しは枠の色で見せる */
-.section .top-card-title, .section .top-warn-title, .section .top-stage-label, .section .top-guides-title,
-.top-strength h2, .top-limit h2, .step-rest-note .top-warn-title {
-  margin: 0 0 10px;
-  padding: 0;
-  border: 0;
-  background: none;
-}
+/* 枠: スマホでは画面いっぱい、広い画面では 600px の白い列を、淡い灰色の上に置く */
+.top-page { background: var(--c-surface); }
+.top-col { position: relative; max-width: 600px; margin: 0 auto; background: var(--c-bg); }
+.top-page h1, .top-page h2 { font-feature-settings: "palt"; word-break: auto-phrase; }
 
-/* 考え方の流れ: 番号つきのカードを、下向きの矢印でつなぐ */
-.section .top-flow { margin: 0; padding: 0; list-style: none; }
-.section .top-flow > li { margin: 0; }
-.top-flow > li + li::before, .top-arrow {
+/* 読み進めた割合の線（ヘッダーの上端） */
+.top-readbar { position: fixed; top: 0; left: 0; z-index: 310; width: 0; height: 3px; background: var(--c-point); }
+
+/* 最初の画面: 青の帯 */
+.top-hero { display: flex; flex-direction: column; gap: 14px; padding: 28px 20px 30px; background: var(--band); color: #fff; }
+.top-hero-kicker { color: var(--c-band-sub); font-size: 0.8125rem; line-height: 1.6; }
+.top-hero h1 { color: #fff; font-size: clamp(1.5625rem, 7vw, 2.125rem); font-weight: 800; line-height: 1.5; }
+/* 「努力不足」「能力不足」に、左から取り消し線を引く */
+.top-strike { position: relative; display: inline-block; white-space: nowrap; }
+.top-strike::after {
   content: '';
+  position: absolute;
+  top: 54%;
+  left: -2px;
+  right: -2px;
+  height: 3px;
+  background: var(--c-band-mint);
+  transform-origin: left;
+  transition: transform 0.7s cubic-bezier(0.6, 0, 0.2, 1);
+}
+.top-strike + .top-strike::after { transition-delay: 0.35s; }
+.top-hero-turn {
   display: block;
-  width: 28px;
-  height: 28px;
-  margin: 8px auto;
-  background: var(--c-accent);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v15M5 12l7 7 7-7'/%3E%3C/svg%3E") center / contain no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v15M5 12l7 7 7-7'/%3E%3C/svg%3E") center / contain no-repeat;
+  color: var(--c-band-mint-weak);
+  font-size: 0.62em;
+  line-height: 1.6;
+  transition: opacity 0.6s 1.1s, transform 0.6s 1.1s;
 }
-.top-card {
-  padding: 18px 16px;
-  border: 1px solid var(--c-line);
-  border-radius: 15px;
+.top-js .top-hero:not(.is-on) .top-strike::after { transform: scaleX(0); }
+.top-js .top-hero:not(.is-on) .top-hero-turn { opacity: 0; transform: translateY(8px); }
+.top-hero-img { display: block; width: 100%; height: auto; }
+
+/* 書き出しと運営者 */
+.top-lead { display: flex; flex-direction: column; gap: 16px; padding: 22px 20px 8px; }
+.top-lead > p { color: var(--c-sub); }
+.top-who { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--c-surface); }
+.top-who img { flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
+.top-who b { display: block; font-size: 0.875rem; line-height: 1.5; }
+.top-who span { display: block; color: var(--c-sub); font-size: 0.75rem; line-height: 1.5; }
+.top-who .top-who-time { margin-left: auto; color: var(--c-sub); font-size: 0.75rem; white-space: nowrap; }
+
+/* 節 */
+.top-main { padding: 0 0 24px; }
+.top-sec { display: flex; flex-direction: column; gap: 16px; padding: 56px 20px 8px; scroll-margin-top: calc(var(--header-h) + 16px); }
+.top-sec h2, .top-end h2 { font-size: clamp(1.5rem, 6.4vw, 2rem); font-weight: 800; line-height: 1.45; }
+.top-lab { color: var(--c-accent); font-size: 0.8125rem; font-weight: 700; }
+.top-muted { color: var(--c-sub); }
+.top-small { font-size: 0.875rem; }
+.top-xsmall { font-size: 0.8125rem; }
+.top-strong { font-weight: 700; }
+.top-rv { transition: opacity 0.6s, transform 0.6s; }
+.top-js:not(.top-still) .top-rv:not(.is-in) { opacity: 0; transform: translateY(18px); }
+
+/* 当てはまりますか: 押せるチェックと返事 */
+.top-chk { display: flex; flex-direction: column; gap: 8px; list-style: none; }
+.top-chk button {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 14px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--c-surface);
+  text-align: left;
+  line-height: 1.7;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.top-chk-box {
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+  height: 24px;
+  margin-top: 2px;
+  border: 2px solid #9FB4D3;
+  border-radius: 7px;
+  color: transparent;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: 0.2s;
+}
+.top-chk button[aria-pressed="true"] { border-color: var(--c-accent); background: var(--c-accent-weak); }
+.top-chk button[aria-pressed="true"] .top-chk-box { border-color: var(--c-accent); background: var(--c-accent); color: #fff; }
+/* 返事: 開くと高さが伸びる（閉じている間は読み上げにも出さない） */
+.top-reply { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.4s, visibility 0s 0.4s; }
+.top-chk .is-open .top-reply { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.4s; }
+.top-reply > p { overflow: hidden; }
+.top-chk .is-open .top-reply > p { margin: 6px 0 4px; padding: 12px 14px; border-radius: 12px; background: var(--c-accent-weak); font-size: 0.875rem; line-height: 1.8; }
+.top-count { min-height: 2em; font-weight: 700; }
+
+/* なぜつまずくのか: 悪循環の図（4つの箱を順番に光らせる） */
+.top-loop { position: relative; width: min(100%, 320px); aspect-ratio: 1; margin: 8px auto; color: var(--c-text); }
+.top-loop svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.top-node {
+  position: absolute;
+  width: 42%;
+  padding: 10px 6px;
+  border: 2px solid var(--c-line);
+  border-radius: 14px;
   background: var(--c-bg);
-  box-shadow: 0 4px 16px rgba(0, 91, 172, 0.08);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
 }
-@media (min-width: 768px) {
-  .top-card { padding: 22px 24px; }
+.top-node.is-lit { border-color: var(--c-danger); background: var(--c-danger); color: #fff; }
+.top-node-0 { top: 0; left: 29%; }
+.top-node-1 { top: 40%; right: 0; }
+.top-node-2 { bottom: 0; left: 29%; }
+.top-node-3 { top: 40%; left: 0; }
+.top-big { padding: 20px; border-radius: 18px; background: var(--band); color: #fff; }
+.top-big strong { display: block; font-size: 1.125rem; line-height: 1.7; }
+.top-big span { display: block; margin-top: 8px; color: var(--c-band-sub); font-size: 0.875rem; line-height: 1.85; }
+
+/* 2つの切り替えボタン（物差しの話・変えられるもの） */
+.top-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; border-radius: 999px; background: var(--c-surface); }
+.top-seg button {
+  min-height: var(--tap);
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--c-sub);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: 0.25s;
 }
-.section .top-card-title { display: flex; align-items: flex-start; gap: 10px; font-size: 1.125rem; line-height: 1.5; }
-.top-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 1.9rem;
-  height: 1.9rem;
-  margin-top: -0.05em;
+.top-seg button[aria-pressed="true"] { background: var(--c-bg); color: var(--c-text); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
+
+/* 物差しの話: 同じ人の言われ方とメーター */
+.top-ruler { display: flex; flex-direction: column; gap: 14px; padding: 20px 18px; border-radius: 18px; background: var(--c-surface); }
+.top-ruler .top-seg { background: var(--c-line); }
+.top-person { display: flex; align-items: center; gap: 12px; }
+.top-face { display: grid; place-items: center; flex: 0 0 52px; height: 52px; border-radius: 50%; background: var(--c-accent-weak); color: var(--c-accent); }
+.top-tagline { font-size: 1.0625rem; font-weight: 700; line-height: 1.6; transition: color 0.3s; }
+.top-tagline.is-good { color: var(--c-good); }
+.top-meter { position: relative; height: 12px; border: 1px solid var(--c-line); border-radius: 999px; background: linear-gradient(90deg, var(--c-danger-weak), var(--c-good-weak)); }
+.top-meter i {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 3px solid var(--c-bg);
   border-radius: 50%;
   background: var(--c-accent);
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 800;
-  line-height: 1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: left 0.7s cubic-bezier(0.5, 0, 0.2, 1);
 }
-.section .top-card p { margin-bottom: 0.75em; }
-.top-warn > :first-child, .section .top-warn > :first-child { margin-top: 0; }
-.top-card > :last-child, .top-warn > :last-child, .top-box > :last-child, .top-good > :last-child, .top-strength > :last-child,
-.section .top-card > :last-child, .section .top-warn > :last-child, .section .top-box > :last-child, .section .top-good > :last-child { margin-bottom: 0; }
+.top-scale { display: flex; justify-content: space-between; color: var(--c-sub); font-size: 0.75rem; }
 
-/* 淡い緑の枠（ポイント） */
-.top-good {
-  margin-top: 12px;
+/* 変えられるもの: 前の職場 ⇔ 転職したあと */
+.top-ba .top-seg { margin-bottom: 12px; }
+.top-rows { display: flex; flex-direction: column; gap: 8px; list-style: none; }
+.top-rows li { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; transition: background 0.35s; }
+.top-dot { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 50%; color: #fff; font-size: 0.8125rem; transition: background 0.35s; }
+.top-rows small { display: block; color: var(--c-sub); font-size: 0.75rem; }
+.top-rows b { font-size: 0.9375rem; line-height: 1.6; }
+.top-ba.is-before .top-rows li { background: var(--c-danger-weak); }
+.top-ba.is-before .top-dot { background: var(--c-danger); }
+.top-ba.is-after .top-rows li { background: var(--c-good-weak); }
+.top-ba.is-after .top-dot { background: var(--c-good); }
+.top-cap { min-height: 3.4em; margin-top: 10px; color: var(--c-sub); font-size: 0.875rem; }
+
+/* あなたの価値: カード型のリンク */
+.top-card-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 14px 18px;
+  border: 1px solid var(--c-line);
+  border-radius: 16px;
+  background: var(--c-bg);
+  color: var(--c-text);
+  line-height: 1.6;
+  text-decoration: none;
+}
+.top-card-link:hover { border-color: var(--c-accent); color: var(--c-text); }
+.top-card-link b { display: block; }
+.top-card-link small { display: block; color: var(--c-sub); font-size: 0.75rem; }
+.top-card-link svg { flex-shrink: 0; color: var(--c-accent); }
+
+/* 今週の3つ・道筋: 番号の丸を縦線でつなぎ、読み進めると線が伸びて丸が点く */
+.top-line { position: relative; }
+.top-line ol { list-style: none; }
+.top-line::before, .top-line-fill { content: ''; position: absolute; top: 18px; left: 17px; width: 2px; }
+.top-line::before { bottom: 18px; background: var(--c-line); }
+.top-line-fill { height: 0; background: var(--c-point); transition: height 0.2s linear; }
+.top-line li { position: relative; display: flex; gap: 14px; padding-bottom: 20px; }
+.top-line li:last-child { padding-bottom: 0; }
+.top-line-num {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border: 2px solid var(--c-line);
+  border-radius: 50%;
+  background: var(--c-bg);
+  font-weight: 700;
+  transition: 0.3s;
+}
+.top-week li.is-lit .top-line-num { border-color: var(--c-good); background: var(--c-good); color: #fff; }
+.top-week b { display: block; font-size: 0.9375rem; }
+.top-week small { color: var(--c-sub); font-size: 0.8125rem; }
+.top-road .top-line-fill { background: var(--c-accent); }
+.top-road .top-line-num { border-color: var(--c-accent); background: var(--c-accent); color: #fff; opacity: 0.35; }
+.top-road li.is-lit .top-line-num { opacity: 1; }
+.top-road a { flex: 1; padding: 12px 14px; border: 2px solid transparent; border-radius: 14px; background: var(--c-surface); color: var(--c-text); text-decoration: none; }
+.top-road a:hover { border-color: var(--c-line); color: var(--c-text); }
+.top-stage-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.top-stage-head b { font-size: 0.9375rem; }
+.top-stage-desc { display: block; color: var(--c-sub); font-size: 0.8125rem; line-height: 1.7; }
+.top-road em { color: var(--c-accent); font-size: 0.75rem; font-style: normal; }
+/* 進み具合（common.js が「済み／いまここ／まだ」を足す） */
+.top-road .top-stage.is-current { border-color: var(--c-accent); background: var(--c-accent-weak); }
+.top-stage .top-bar { margin: 8px 0 2px; }
+.top-stage-count { color: var(--c-sub); font-size: 0.8125rem; font-weight: 700; }
+
+/* よくある不安（開閉） */
+.top-faq { border: 1px solid var(--c-line); border-radius: 14px; background: var(--c-bg); }
+.top-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
   padding: 14px 16px;
-  border: 2px solid var(--c-point);
-  border-radius: 12px;
-  background: var(--c-good-weak);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.6;
+  list-style: none;
+  cursor: pointer;
 }
-.section .top-good p { margin-bottom: 0.5em; }
+.top-faq summary::-webkit-details-marker { display: none; }
+.top-faq summary::after { content: '+'; flex-shrink: 0; color: var(--c-accent); font-size: 1.25rem; line-height: 1; transition: transform 0.2s; }
+.top-faq[open] summary::after { transform: rotate(45deg); }
+.top-faq p { padding: 0 16px 16px; color: var(--c-sub); font-size: 0.875rem; }
 
-/* 注意色の枠（休んでいい・限界のとき）。中の理由は白い行で並べる */
+/* 結び */
+.top-end { display: flex; flex-direction: column; gap: 12px; margin: 48px 16px 0; padding: 32px 22px; border-radius: 24px; background: var(--band); color: #fff; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .top-end h2 { background-image: var(--cta-title-text); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+}
+.top-end p { color: var(--c-band-sub); font-size: 0.9375rem; }
+.top-end .top-xsmall { font-size: 0.8125rem; }
+.top-end a { color: #fff; }
+.top-end :focus-visible { outline-color: #fff; }
+
+/* 下から出る固定ボタン（帯と絵を過ぎたら出る） */
+.top-cta {
+  position: sticky;
+  bottom: 0;
+  z-index: 15;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--c-line);
+  background: rgba(255, 255, 255, 0.94);
+  transition: transform 0.4s, visibility 0s;
+}
+.top-js .top-cta:not(.is-shown) { visibility: hidden; transform: translateY(110%); transition: transform 0.4s, visibility 0s 0.4s; }
+.top-cta a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 56px;
+  border-radius: 14px;
+  background: var(--go);
+  box-shadow: 0 8px 20px rgba(34, 160, 75, 0.3);
+  color: #fff;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.top-cta a:hover { background: var(--go-hover); color: #fff; }
+.top-cta small { font-size: 0.6875rem; font-weight: 500; }
+/* 狭い画面では、文言が1行に収まるよう［PR］を下に回す */
+@media (max-width: 400px) {
+  .top-cta a { flex-direction: column; gap: 0; line-height: 1.3; }
+}
+
+/* ----- ここから下は、ほかのページも使う部品 ----- */
+
+/* 見出しの装飾（青い左線）を外す: 枠の中の見出しは枠の色で見せる */
+.section .top-warn-title, .step-rest-note .top-warn-title { margin: 0 0 10px; padding: 0; border: 0; background: none; }
+
+/* 注意色の枠（付録「休み方と相談先」・STEP 1 の案内）。中の理由は白い行で並べる */
 .top-warn {
   padding: 18px 16px;
   border: 2px solid var(--c-warn-border);
@@ -856,7 +1086,9 @@ header.step-header.top-hero h1 { font-size: clamp(1.5rem, 5.4vw, 2.25rem); }
 @media (min-width: 768px) {
   .top-warn { padding: 22px 24px; }
 }
-.section .top-warn-title, .top-limit h2, .step-rest-note .top-warn-title { color: var(--c-warn); font-size: 1.125rem; line-height: 1.5; }
+.top-warn > :first-child, .section .top-warn > :first-child { margin-top: 0; }
+.top-warn > :last-child, .section .top-warn > :last-child { margin-bottom: 0; }
+.section .top-warn-title, .step-rest-note .top-warn-title { color: var(--c-warn); font-size: 1.125rem; line-height: 1.5; }
 /* STEP 1 の、付録「休み方と相談先」への案内（目次に入らないよう .section の外に置く） */
 .step-rest-note { margin: 0 0 32px; }
 .step-rest-note p { margin: 0 0 0.5em; line-height: 1.8; }
@@ -865,7 +1097,6 @@ header.step-header.top-hero h1 { font-size: clamp(1.5rem, 5.4vw, 2.25rem); }
 .section .top-reasons li { margin: 0 0 8px; padding: 12px 14px; border-radius: 8px; background: var(--c-bg); line-height: 1.75; }
 .section .top-reasons li:last-child { margin-bottom: 0; }
 .top-reasons strong { display: block; margin-bottom: 2px; }
-.section .top-note { color: var(--c-text); font-size: 0.9375rem; line-height: 1.8; }
 
 /* 本文の中の「→ ◯◯」型のリンク（押せる高さ 44px） */
 .top-more-link {
@@ -886,102 +1117,10 @@ header.step-header.top-hero h1 { font-size: clamp(1.5rem, 5.4vw, 2.25rem); }
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4l-1.4 1.4 5.6 5.6H4v2h12.2l-5.6 5.6L12 20l8-8z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* 環境の変え方: アイコンつきの縦の図。最後に強調の枠「転職する」 */
-.section .top-options { margin: 12px 0 0; padding: 0; list-style: none; }
-.section .top-options li { margin: 0 0 8px; }
-.top-option, .top-pick {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--c-surface);
-}
-.top-icon { flex-shrink: 0; width: 28px; height: 28px; margin-top: 2px; color: var(--c-sub); }
-.top-option-body { min-width: 0; }
-.section .top-option-body p { margin: 0; font-size: 0.9375rem; line-height: 1.75; }
-.section .top-option-body .top-option-name { margin-bottom: 2px; color: var(--c-text); font-size: 1rem; font-weight: 700; }
-.top-pick { border: 2px solid var(--c-accent); background: var(--c-accent-weak); }
-.top-pick .top-icon { color: var(--c-accent); }
-.section .top-pick .top-option-name { color: var(--c-accent); font-size: 1.125rem; }
-.top-arrow { margin: 4px auto; }
+/* 付録「休み方と相談先」の相談先の一覧（名前のリンクを押せる高さに） */
+.top-soudan a { display: inline-flex; align-items: center; min-height: var(--tap); }
 
-/* 淡い緑の枠「『自分には強みがない』と思ったら」と緑のボタン */
-.top-strength {
-  padding: 20px 16px;
-  border: 2px solid var(--c-point);
-  border-radius: 15px;
-  background: var(--c-good-weak);
-}
-@media (min-width: 768px) {
-  .top-strength { padding: 24px; }
-}
-.top-strength h2 { color: var(--c-point-text); font-size: 1.1875rem; line-height: 1.5; }
-.top-strength .step-link { box-shadow: none; }
-@media (max-width: 767px) {
-  .top-strength .step-link { display: flex; width: 100%; padding: 0.7rem 1rem; text-align: center; }
-}
-
-/* 今週やること3つ */
-.section .top-week { margin: 0 0 20px; padding: 0; list-style: none; counter-reset: top-week; }
-.section .top-week > li {
-  position: relative;
-  margin: 0;
-  padding: 14px 0 14px 44px;
-  border-bottom: 1px solid var(--c-line);
-  counter-increment: top-week;
-}
-.section .top-week > li:first-child { border-top: 1px solid var(--c-line); }
-.top-week > li::before {
-  content: counter(top-week);
-  position: absolute;
-  top: 16px;
-  left: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  border-radius: 50%;
-  background: var(--c-accent);
-  color: #fff;
-  font-weight: 800;
-  line-height: 1;
-}
-.section .top-week p { margin: 0; }
-.section .top-week .top-week-name { font-weight: 700; line-height: 1.6; }
-.top-week-name a { display: inline-flex; align-items: center; min-height: var(--tap); margin: -8px 0 -4px; }
-.top-pr { color: var(--c-sub); font-size: 0.8125rem; font-weight: 700; white-space: nowrap; }
-
-/* 枠（もう転職すると決めている人は） */
-.top-box {
-  padding: 18px 16px;
-  border: 1px solid var(--c-line);
-  border-radius: 15px;
-  background: var(--c-surface);
-}
-.section .top-box p { margin-bottom: 0.5em; }
-.section .top-box .top-box-title { margin-bottom: 6px; font-size: 1.0625rem; font-weight: 700; }
-
-/* 抜け出すまでの道筋: 段階ごとの枠。進み具合（済み／いまここ／まだ）は common.js が足す */
-.section .top-stages { margin: 0 0 24px; padding: 0; list-style: none; }
-.section .top-stages > li { margin: 0 0 12px; }
-.top-stage {
-  padding: 14px 16px 8px;
-  border: 1px solid var(--c-line);
-  border-radius: 12px;
-  background: var(--c-bg);
-}
-.top-stage.is-current { border: 2px solid var(--c-accent); box-shadow: 0 4px 16px rgba(0, 91, 172, 0.10); }
-.top-stage-head { display: flex; align-items: center; gap: 10px; }
-.section .top-stage-label { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.0625rem; line-height: 1.5; }
-.top-stage.is-done .top-num { background: var(--c-good); }
-.top-stage.is-todo .top-num { background: var(--c-sub); }
-.section .top-stage-steps { margin: 4px 0 0; padding: 0; list-style: none; }
-.section .top-stage-steps li { margin: 0; border-top: 1px dashed var(--c-line); }
-.section .top-stage-steps li:first-child { border-top: 0; }
-.top-stage-steps a { display: flex; align-items: center; min-height: var(--tap); padding: 6px 0; line-height: 1.5; }
-.top-stage-n { flex-shrink: 0; margin-right: 0.5em; font-weight: 700; }
+/* 進み具合の札と棒（common.js が出す。トップの道筋と「前回の続き」） */
 .top-badge {
   flex-shrink: 0;
   padding: 2px 10px;
@@ -998,24 +1137,10 @@ header.step-header.top-hero h1 { font-size: clamp(1.5rem, 5.4vw, 2.25rem); }
 .top-badge.is-current { border-color: var(--c-accent); background: var(--c-accent); color: #fff; }
 .top-bar { height: 10px; margin: 10px 0 4px; overflow: hidden; border-radius: 999px; background: var(--c-line); }
 .top-bar-fill { height: 100%; border-radius: 999px; background: var(--c-accent); }
-.section .top-stage-count { margin: 0 0 4px; color: var(--c-sub); font-size: 0.875rem; font-weight: 700; }
-.top-guides { padding: 14px 16px 8px; border-radius: 12px; background: var(--c-surface); }
-.section .top-guides-title { margin-bottom: 4px; font-size: 1rem; }
-.section .top-guides ul { margin: 0; padding: 0; list-style: none; }
-.section .top-guides li { margin: 0; }
-.top-guides a { display: flex; align-items: center; min-height: var(--tap); line-height: 1.5; }
-
-/* 付録「休み方と相談先」の相談先の一覧（名前のリンクを押せる高さに） */
-.top-soudan a { display: inline-flex; align-items: center; min-height: var(--tap); }
-
-/* もう限界、と感じているなら */
-.top-limit { margin-bottom: 48px; }
-.top-limit h2 { margin-bottom: 8px; }
-.top-limit p { margin-bottom: 0.5em; }
 
 /* 前回の続き（チェックを1つでも付けた人にだけ common.js が出す） */
 .top-resume {
-  margin: 4px 0 32px;
+  margin: 20px 20px 0;
   padding: 16px;
   border: 2px solid var(--c-accent);
   border-radius: 12px;
