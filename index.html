@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>うぇりサポ</title>
+  <!-- 文字（試作と同じ）: 見出しは Zen Kaku Gothic New、本文は Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap">
   <link rel="stylesheet" href="./style.css">
   <script src="./common.js" defer></script>
   <script src="./top.js" defer></script>
@@ -18,7 +22,7 @@
   <!-- 最初の画面: 帯と絵 -->
   <header class="top-hero" id="top-hero">
   <p class="top-hero-kicker">上司に怒られてばかりで、つらいあなたへ</p>
-  <h1><span class="top-strike">「努力不足」</span><span class="top-strike">「能力不足」</span>だと、自分だけを責めていませんか？<span class="top-hero-turn">足りないのは、あなたではないかもしれません。</span></h1>
+  <h1><span class="top-w">「努力不足」</span><span class="top-w">「能力不足」</span>だと、自分だけを責めていませんか？<span class="top-hero-turn">足りないのは、あなたではないかもしれません。</span></h1>
   </header>
   <img class="top-hero-img" id="top-hero-img" src="./image/top/hero.jpg" alt="夜のオフィスで、ノートパソコンの前にうつむいて座る人。机には〇が1つ、×が4つのメモ" width="1200" height="760">
 
@@ -37,9 +41,7 @@
 
   <!-- 当てはまりますか -->
   <section class="top-sec top-rv" id="atehamaru">
-  <p class="top-lab">当てはまりますか</p>
   <h2>こんな職場で働いていませんか？</h2>
-  <p class="top-muted top-small">当てはまるものを押してみてください。</p>
   <ul class="top-chk" id="top-chk">
   <li><button type="button" aria-pressed="false"><span class="top-chk-box" aria-hidden="true">✓</span><span>初めての仕事でも説明がなく、失敗してから「先に聞いて」と言われる</span></button><div class="top-reply"><p>何も知らされないまま、あとから注意される。それはつらいですよね。私もそうでした。</p></div></li>
   <li><button type="button" aria-pressed="false"><span class="top-chk-box" aria-hidden="true">✓</span><span>質問しにくい空気で、2回目・3回目はもっと聞けなくなる</span></button><div class="top-reply"><p>一度聞いたことをもう一度聞くのは、本当に勇気がいりますよね。</p></div></li>
@@ -49,42 +51,69 @@
   <p class="top-count" id="top-count" aria-live="polite"></p>
   </section>
 
-  <!-- なぜつまずくのか -->
+  <!-- なぜつまずくのか: 悪循環の流れ（順番に点き、2周したら「断ち切れる」に変わる） -->
   <section class="top-sec top-rv" id="tsumazuku">
-  <p class="top-lab">なぜつまずくのか</p>
-  <h2>教わらない職場では、誰でもつまずきます</h2>
-  <p class="top-muted">教わっていない仕事は、できなくて当たり前。なのに失敗すると怒られ、聞きにくくなり、また失敗する。自分ひとりでは止められない悪循環です。</p>
-  <div class="top-loop" id="top-loop" role="img" aria-label="教わらない、失敗する、怒られる、聞けなくなる、を繰り返す悪循環の図">
-  <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M76 34 l3 -4 l1 5" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/><path d="M24 66 l-3 4 l-1 -5" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/></svg>
-  <div class="top-node top-node-0" aria-hidden="true">教わらない</div><div class="top-node top-node-1" aria-hidden="true">失敗する</div><div class="top-node top-node-2" aria-hidden="true">怒られる</div><div class="top-node top-node-3" aria-hidden="true">聞けなくなる</div>
+  <h2>教わらない職場では、<br>誰でもつまずきます</h2>
+  <p class="top-muted">教わっていない仕事は、できなくて当たり前。それでも失敗を責められ続けると、人は「聞いても無駄」「自分が悪い」と覚えてしまい、ますます動けなくなります。</p>
+  <div class="top-flow" id="top-loop">
+  <ol aria-label="悪循環の流れ。4のあと、また1に戻る">
+  <li class="top-node"><em>1</em><div><b>教わらない</b><small>説明がないまま、仕事を任される</small></div></li>
+  <li class="top-node"><em>2</em><div><b>失敗する</b><small>知らないのだから、当然のこと</small></div></li>
+  <li class="top-node"><em>3</em><div><b>怒られる</b><small>「なんで先に聞かないの」</small></div></li>
+  <li class="top-node"><em>4</em><div><b>聞けなくなる</b><small>「自分が悪い」と、ひとりで抱え込む</small></div></li>
+  </ol>
+  <span class="top-back" id="top-back" aria-hidden="true"><i>くり返す</i></span>
   </div>
-  <div class="top-big"><strong>同じ人でも、部署や上司が変わると、評価ががらっと変わることは珍しくありません。</strong><span>教え方や仕組みを整えて、一人ひとりが力を出せるようにするのは、本来はマネジメントの仕事です。</span></div>
+  <div class="top-cut" id="top-cut"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg><div><b>「聞いても大丈夫」な職場なら、この輪は回りません</b><span>質問やミスの報告をしても責められないと思える状態を「心理的安全性」と呼びます。</span></div></div>
+  <div class="top-big"><strong>部署や上司が変わるだけで、評価ががらっと変わることは珍しくありません。</strong><span>人が力を出せる仕組みを整えるのは、本来マネジメントの仕事です。</span></div>
   </section>
 
-  <!-- 物差しの話 -->
+  <!-- 物差しの話: 人を切り替えると、2つの職場での言われ方が変わる -->
   <section class="top-sec top-rv" id="monosashi">
-  <p class="top-lab">物差しの話</p>
   <h2>「できる・できない」は、ひとつの物差しでは決まりません</h2>
-  <p class="top-muted">能力は、その人だけで決まるものではありません。どこで、誰と、何をするかの組み合わせで変わります。同じ人を、職場を切り替えて見てみてください。</p>
+  <p class="top-muted">どこで、誰と、何をするかの組み合わせで変わります。</p>
   <div class="top-ruler" id="top-ruler">
-  <div class="top-seg" role="group" aria-label="職場の切り替え">
-  <button type="button" aria-pressed="true" data-tag="「仕事が遅い」と言われる" data-pos="22">スピード重視の職場</button>
-  <button type="button" aria-pressed="false" data-tag="「ミスがなくて安心」と頼られる" data-pos="84" data-good>正確さ重視の職場</button>
+  <div class="top-ppl" role="group" aria-label="人の切り替え">
+  <button type="button" aria-pressed="true" data-ws="スピード重視の職場|正確さ重視の職場" data-tags="「仕事が遅い」|「ミスがなくて安心」">慎重な人</button>
+  <button type="button" aria-pressed="false" data-ws="慎重さ重視の職場|新規事業の立ち上げ" data-tags="「雑だ」「勝手に進める」|「推進力がある」">すぐ動く人</button>
+  <button type="button" aria-pressed="false" data-ws="年功序列の職場|フラットな職場" data-tags="「生意気だ」|「主体的で頼もしい」">はっきり言う人</button>
   </div>
-  <div class="top-person">
-  <span class="top-face" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
-  <div><p class="top-muted top-xsmall">慎重に確認してから進める人</p><p class="top-tagline" id="top-tag" aria-live="polite">「仕事が遅い」と言われる</p></div>
+  <div class="top-vs">
+  <div class="top-res is-bad" aria-live="polite">
+  <span class="top-res-who" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
+  <p class="top-res-wk">スピード重視の職場</p>
+  <p class="top-res-tag">「仕事が遅い」</p>
+  <span class="top-res-as"><b aria-hidden="true">×</b>短所</span>
   </div>
-  <div class="top-meter" aria-hidden="true"><i id="top-needle" style="left:22%"></i></div>
-  <div class="top-scale" aria-hidden="true"><span>評価が低い</span><span>頼られる</span></div>
+  <span class="top-vsmark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>
+  <div class="top-res is-good" aria-live="polite">
+  <span class="top-res-who" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
+  <p class="top-res-wk">正確さ重視の職場</p>
+  <p class="top-res-tag">「ミスがなくて安心」</p>
+  <span class="top-res-as"><b aria-hidden="true">〇</b>強み</span>
+  </div>
+  </div>
   </div>
   </section>
 
-  <!-- 変えられるもの -->
+  <!-- 変えられるもの: 3つの方法の比べ表と、前の職場 ⇔ 転職したあと -->
   <section class="top-sec top-rv" id="kaerareru">
-  <p class="top-lab">変えられるもの</p>
   <h2>変えられるのは、あなたのいる場所</h2>
-  <p class="top-muted">上司も会社も、すぐには変わりません。相談や異動という選択肢もありますが、消耗しているときほど難しいもの。転職なら、誰の許可もいらず、内定まで社内の誰にも言わずに進められます。</p>
+  <p class="top-muted">上司も会社も、すぐには変わりません。いる場所を変える方法は、相談・異動・転職の3つ。並べてみると、違いがはっきりします。</p>
+  <table class="top-cmp">
+  <caption class="top-pick">環境を変える3つの方法をくらべると</caption>
+  <thead><tr><th scope="col">相談</th><th scope="col">異動</th><th scope="col" class="is-win"><em>おすすめ</em>転職</th></tr></thead>
+  <tbody>
+  <tr class="top-cmp-q"><th colspan="3" scope="colgroup">決めるのは誰？</th></tr>
+  <tr><td><span class="top-mk" aria-label="難しい">×</span>上司しだい</td><td><span class="top-mk" aria-label="難しい">×</span>会社しだい</td><td class="is-win"><span class="top-mk" aria-label="できる">〇</span>あなた</td></tr>
+  <tr class="top-cmp-q"><th colspan="3" scope="colgroup">社内に知られずに進められる？</th></tr>
+  <tr><td><span class="top-mk" aria-label="難しい">×</span>話す必要がある</td><td><span class="top-mk" aria-label="難しい">×</span>希望を出す必要がある</td><td class="is-win"><span class="top-mk" aria-label="できる">〇</span>内定まで誰にも言わなくていい</td></tr>
+  <tr class="top-cmp-q"><th colspan="3" scope="colgroup">消耗していても動ける？</th></tr>
+  <tr><td><span class="top-mk" aria-label="難しい">×</span>切り出すのが重い</td><td><span class="top-mk" aria-label="難しい">×</span>人事の時期を待つ</td><td class="is-win"><span class="top-mk" aria-label="できる">〇</span>スマホで今日から</td></tr>
+  </tbody>
+  </table>
+  <div class="top-verdict"><p class="top-verdict-l"><small>相談・異動</small><b>会社が決める</b></p><span aria-hidden="true">→</span><p class="top-verdict-r"><small>転職</small><b>自分で決められる</b></p></div>
+  <p class="top-pick top-pick-ba">転職すると、こう変わりました</p>
   <div class="top-ba is-before" id="top-ba">
   <div class="top-seg" role="group" aria-label="表示の切り替え">
   <button type="button" aria-pressed="true" data-k="0">前の職場</button>
@@ -101,19 +130,27 @@
   <p class="top-strong">ただし「会社が悪い」で終わらせないこと。合う場所は、待っていても来ません。自分で選びにいくものです。</p>
   </section>
 
-  <!-- あなたの価値 -->
+  <!-- あなたの価値: 毎日の仕事が、求人ではどう書かれるか -->
   <section class="top-sec top-rv" id="kachi">
-  <p class="top-lab">あなたの価値</p>
   <h2>あなたの価値を決めるのは、あなたではありません</h2>
   <p class="top-muted">価値を決めるのは、あなたを必要とする会社です。大きな成果がなくても、毎日の仕事で積み重ねてきた知識や経験を欲しいと思う会社は、世の中にたくさんあります。私も、前の会社でやってきたことが、そのまま評価されました。</p>
+  <div class="top-xlate" role="group" aria-label="毎日の仕事が、求人ではどう書かれるか">
+  <div class="top-xlate-head" aria-hidden="true"><span>自分では「当たり前」</span><span></span><span>求人では「欲しい経験」</span></div>
+  <ul>
+  <li><span class="top-xlate-me">毎日の電話・メール対応</span><span class="top-xlate-ar" aria-hidden="true">→</span><span class="top-xlate-them"><em>歓迎</em>顧客対応の経験</span></li>
+  <li><span class="top-xlate-me">Excelで集計表を作る</span><span class="top-xlate-ar" aria-hidden="true">→</span><span class="top-xlate-them"><em>必須</em>Excelでの資料作成</span></li>
+  <li><span class="top-xlate-me">ミスなく事務を回す</span><span class="top-xlate-ar" aria-hidden="true">→</span><span class="top-xlate-them"><em>歓迎</em>正確な事務処理能力</span></li>
+  <li><span class="top-xlate-me">新人に手順を教える</span><span class="top-xlate-ar" aria-hidden="true">→</span><span class="top-xlate-them"><em>歓迎</em>後輩指導の経験</span></li>
+  </ul>
+  <p class="top-xlate-note">同じ経験でも、欲しい会社から見れば立派な強みです</p>
+  </div>
   <a class="top-card-link" href="./tool/self.html" data-track="top_tool"><span><b>強みの見本を見てみる</b><small>約3分・登録なし</small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a>
   </section>
 
   <!-- 最初の一歩 -->
   <section class="top-sec top-rv" id="konshu">
-  <p class="top-lab">最初の一歩</p>
   <h2>まずは、求人を見るだけでいい</h2>
-  <p class="top-muted">転職した後の気持ちは、やる前に頭で考えても分かりません。だから、小さく見てみる。登録しても、転職しなければいけないわけではありません。今週は、この3つだけ。</p>
+  <p class="top-muted">いきなり転職を決めなくて大丈夫です。まずは求人を眺めて、自分にどんな選択肢があるのかを知るところから。登録しても、転職しなければいけないわけではありません。今週は、この3つだけ。</p>
   <div class="top-line top-week">
   <span class="top-line-fill" aria-hidden="true"></span>
   <ol>
@@ -124,10 +161,9 @@
   </div>
   </section>
 
-  <!-- よくある不安 -->
+  <!-- よくある質問 -->
   <section class="top-sec top-rv" id="fuan">
-  <p class="top-lab">よくある不安</p>
-  <h2>最初はみんな、同じことで不安になります</h2>
+  <h2>よくある質問</h2>
   <details class="top-faq"><summary>転職すると決めていなくても大丈夫？</summary><p>大丈夫です。転職サイトに登録しても、転職しなければいけないわけではありません。見るだけでも十分です。</p></details>
   <details class="top-faq"><summary>今の会社に知られない？</summary><p>多くの転職サイトには、今の会社に自分の情報を見せない設定があります。社内の人に話す必要もありません。</p></details>
   <details class="top-faq"><summary>つらくて、何も手につかないときは？</summary><p>転職より先に休んでください。仕事が終わっていなくても大丈夫です。付録「<a href="./guides/rest.html">休み方と相談先</a>」にまとめています。</p></details>
@@ -135,7 +171,6 @@
 
   <!-- 抜け出すまでの道筋（進み具合「済み／いまここ／まだ」は common.js が各段階に足す） -->
   <section class="top-sec top-rv" id="michisuji">
-  <p class="top-lab">道筋</p>
   <h2>抜け出すまでの道筋</h2>
   <p class="top-muted top-small">6つの段階で進みます。記事のチェックをつけると、いまどこにいるかが分かります。</p>
   <div class="top-line top-road">
