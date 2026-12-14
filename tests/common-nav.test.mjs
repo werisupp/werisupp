@@ -237,10 +237,14 @@ test('各STEPのやることは2〜4個で、HTMLの「この記事でやるこ�
   }
 });
 
-test('トップの道筋は6段階・全STEPへのリンクを持つ', () => {
+// トップの道筋は、オーナーが承認した試作どおり段階ごとのカード6枚。各カードはその段階の記事へのリンク（全STEPはメニューから開ける）
+test('トップの道筋は6段階で、各段階に記事へのリンクがある', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  for (const st of WERISUPP_STAGES) assert.match(html, new RegExp(`data-stage="${st.key}"`));
-  for (const s of WERISUPP_STEPS) assert.ok(html.includes(`href="./steps/${s.slug}.html"`), s.slug);
+  for (const st of WERISUPP_STAGES) {
+    const m = html.match(new RegExp(`<a class="top-stage" data-stage="${st.key}" href="\\./steps/([a-z-]+)\\.html"`));
+    assert.ok(m, st.key);
+    assert.equal(findStepBySlug(m[1]).stage, st.key, `${st.key} のリンク先はその段階の記事`);
+  }
   assert.ok(html.includes('href="./guides/rest.html#soudan"'));
   assert.equal((html.match(/［PR］/g) || []).length, 2);
 });
