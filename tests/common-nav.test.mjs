@@ -303,10 +303,37 @@ test('トップは STEP 1 の中身を持ち、「休んでいい」は悪循環
   assert.ok(order.every((i) => i > 0), '節がそろっている');
   assert.deepEqual([...order].sort((a, b) => a - b), order, '節の順');
   assert.ok(html.includes('href="./guides/rest.html"'), '休み方と相談先への案内');
-  for (const src of ['HR総研', '日本労働研究雑誌', 'パーソル総合研究所', '労働契約法 第3条', 'マイナビキャリアリサーチLab', 'エン・ジャパン']) {
+  for (const src of ['HR総研', '日本労働研究雑誌', '労働契約法 第3条', 'マイナビキャリアリサーチLab']) {
     assert.ok(html.includes(src), `出典: ${src}`);
   }
   assert.ok(html.includes('架空の例'), '事例が架空だと書く');
   // 結果を約束する書き方をしない
   for (const word of ['必ず', 'きっと', '100%']) assert.ok(!html.includes(word), word);
+});
+
+// 資料のおすすめトップ5（2026-12-16 オーナーの判断）。年と出典を確かめられなかった数字は外した
+test('トップの気持ちのチェックと、価値の節の結び', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const sec = html.slice(html.indexOf('id="atehamaru"'), html.indexOf('id="yasumu"'));
+  assert.equal((sec.match(/<button/g) || []).length, 6, 'チェックは6つ');
+  assert.ok(sec.includes('自分なんかを採用してくれる会社は、ほかにないと思う'));
+  assert.ok(sec.includes('辞めるのは、負けや恥ずかしいことだと感じる'));
+  assert.ok(html.includes('自分の言葉で言えた'), '価値を自分の言葉で言える');
+  for (const gone of ['パーソル総合研究所', 'エン・ジャパン', '37.6', '12.9']) assert.ok(!html.includes(gone), gone);
+  for (const year of ['2024年、人事担当者285人', '企業人材ニーズ調査2024年版', '2023年7月号']) assert.ok(html.includes(year), year);
+});
+
+test('トップの事例は1人ずつ切り替えられ、JavaScript がないときは3人とも見える', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../top.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.equal((html.match(/class="top-case-one"/g) || []).length, 3);
+  assert.ok(js.includes("$('#top-case')"));
+  assert.ok(css.includes('.top-js .top-case-one:not(.is-on)'), '隠すのは JavaScript があるときだけ');
+});
+
+test('トップを読み終えた直後は「前回の続き」を新しく足さない', () => {
+  const src = readFileSync(new URL('../common.js', import.meta.url), 'utf8');
+  assert.ok(src.includes('setupTopProgress(updated, info.root, true)'));
+  assert.ok(src.includes('else if (!live) wrapper.insertBefore(resume'));
 });

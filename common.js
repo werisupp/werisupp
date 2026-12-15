@@ -469,9 +469,12 @@ if (typeof document !== 'undefined') {
 
     // トップの進み具合。チェックを1つも付けていない人（初めての人・ページを開いただけの人）には何も足さない。
     // チェックがある人には、内容の前に「前回の続き」、道筋の各段階に「済み／いまここ／まだ」を足す
-    // 前に足したもの（前回の続き・済み／いまここ／まだ）を外す。トップを読み終えたときに描き直すため
-    function clearTopProgress() {
-      Array.prototype.forEach.call(document.querySelectorAll('.top-resume, .top-stage .top-badge, .top-stage .top-bar, .top-stage-count'), function (node) {
+    // 前に足したもの（前回の続き・済み／いまここ／まだ）を外す。トップを読み終えたときに描き直すため。
+    // keepResume のときは「前回の続き」には触らない（読んでいる最中に、ページの先頭へ箱が増えたり消えたりしないように）
+    function clearTopProgress(keepResume) {
+      var sel = '.top-stage .top-badge, .top-stage .top-bar, .top-stage-count';
+      if (!keepResume) sel = '.top-resume, ' + sel;
+      Array.prototype.forEach.call(document.querySelectorAll(sel), function (node) {
         node.parentNode.removeChild(node);
       });
       Array.prototype.forEach.call(document.querySelectorAll('[data-stage]'), function (block) {
@@ -480,8 +483,9 @@ if (typeof document !== 'undefined') {
       });
     }
 
-    function setupTopProgress(progress, root) {
-      clearTopProgress();
+    // live: いま読み終えたばかりのときの描き直し。道筋の印だけ直し、「前回の続き」は次に開いたときに出す
+    function setupTopProgress(progress, root, live) {
+      clearTopProgress(live);
       var status = stageStatus(progress);
       var current = null;
       var started = false;
@@ -518,8 +522,14 @@ if (typeof document !== 'undefined') {
           el('small', {}, ['STEP' + circled(last.n) + ' ' + last.title])
         ]));
       }
+      var oldResume = document.querySelector('.top-resume');
       if (wrapper && box.length > 1) {
-        wrapper.insertBefore(el('section', { class: 'top-resume', 'aria-label': '前回の続き' }, box), wrapper.firstChild);
+        var resume = el('section', { class: 'top-resume', 'aria-label': '前回の続き' }, box);
+        // 読み終えた直後は、新しく足さない。前から出ていた箱だけ、その場で中身を新しくする
+        if (oldResume) oldResume.parentNode.replaceChild(resume, oldResume);
+        else if (!live) wrapper.insertBefore(resume, wrapper.firstChild);
+      } else if (oldResume) {
+        oldResume.parentNode.removeChild(oldResume);
       }
 
       // (b) 道筋の各段階
@@ -678,7 +688,7 @@ if (typeof document !== 'undefined') {
             if (!entries.some(function (en) { return en.isIntersecting; })) return;
             endIo.disconnect();
             var updated = markHomeRead(storage);
-            if (updated) setupTopProgress(updated, info.root);
+            if (updated) setupTopProgress(updated, info.root, true);
           }, { threshold: 0.5 });
           endIo.observe(end);
         }

@@ -52,6 +52,23 @@
       });
     }
 
+    // ===== あなたの価値: 架空の例を1人ずつ切り替える（JavaScript がないときは3人とも見える） =====
+    var cs = $('#top-case');
+    if (cs) {
+      var showCase = function (i) {
+        each(cs.querySelectorAll('button[data-i]'), function (x) { x.setAttribute('aria-pressed', String(x.dataset.i === String(i))); });
+        each(cs.querySelectorAll('.top-case-one'), function (x) { x.classList.toggle('is-on', x.dataset.i === String(i)); });
+        cs.classList.remove('is-swap');
+        void cs.offsetWidth;
+        cs.classList.add('is-swap');
+      };
+      showCase(0);
+      cs.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-i]');
+        if (b) showCase(b.dataset.i);
+      });
+    }
+
     // ===== 変えられるもの: 前の職場 ⇔ 転職したあと（見えてから少しすると、自動で「あと」に切り替える） =====
     var ba = $('#top-ba');
     var baTouched = false;
