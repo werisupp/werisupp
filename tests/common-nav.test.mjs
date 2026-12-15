@@ -251,13 +251,11 @@ test('トップの道筋は6段階で、各段階に記事へのリンクがあ�
   assert.ok(html.includes('class="site-pr-banner"'), 'サイト上部のPR表記は残す');
 });
 
-// 「強みの見本」のカードは、登録の流れを途中で止めないよう結びに置く（2026-12-15 オーナーの判断で、試作の「あなたの価値」の節から移した）
-test('トップの「強みの見本」カードは結びの節にある', () => {
+// 「強みの見本」のカードはトップに置かない（2026-12-15 オーナーの判断。登録の流れの途中で、別のページへ出ていかないように）
+test('トップに「強みの見本」のカードがない', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const kachi = html.match(/<section class="top-sec top-rv" id="kachi">[\s\S]*?<\/section>/)[0];
-  const end = html.match(/<div class="top-end top-rv">[\s\S]*?<\/div>/)[0];
-  assert.ok(!kachi.includes('./tool/self.html'));
-  assert.ok(end.includes('class="top-card-link" href="./tool/self.html"'));
+  assert.ok(!html.includes('./tool/self.html'));
+  assert.ok(!html.includes('強みの見本を見てみる'));
 });
 
 test('メニューと最後のSTEPのボタンは、トップを「トップ」と呼ぶ', () => {

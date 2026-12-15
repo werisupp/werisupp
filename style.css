@@ -1113,23 +1113,6 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .top-rv.is-in .top-xlate li:nth-child(4) .top-xlate-them { transition-delay: 1.6s; }
 .top-xlate-note { color: var(--c-sub); font-size: 0.75rem; text-align: center; }
 
-/* あなたの価値: カード型のリンク */
-.top-card-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 64px;
-  padding: 14px 18px;
-  border: 1px solid var(--c-line);
-  border-radius: 16px;
-  background: var(--c-bg);
-  color: var(--c-text);
-  text-decoration: none;
-}
-.top-card-link:hover { border-color: var(--c-accent); color: var(--c-text); }
-.top-card-link small { display: block; color: var(--c-sub); font-size: 0.75rem; }
-.top-card-link svg { flex-shrink: 0; }
 
 /* 今週の3つ・道筋: 番号の丸を縦線でつなぎ、読み進めると線が伸びて丸が点く */
 .top-line { position: relative; }
@@ -1193,10 +1176,6 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .top-end p { color: var(--c-band-sub); font-size: 0.9375rem; }
 .top-end .top-xsmall { font-size: 0.8125rem; }
 .top-end a, .top-end a:hover { color: #fff; }
-/* 結びの中の「強みの見本」カード: 帯の上では控えめにし、固定ボタン（登録）より目立たせない */
-.top-end .top-card-link { margin-top: 4px; border-color: rgba(255, 255, 255, 0.45); background: rgba(255, 255, 255, 0.1); color: #fff; }
-.top-end .top-card-link:hover { border-color: #fff; background: rgba(255, 255, 255, 0.16); }
-.top-end .top-card-link small { color: var(--c-band-sub); }
 
 /* 下から出る固定ボタン（帯を過ぎてから出る） */
 .top-cta {
