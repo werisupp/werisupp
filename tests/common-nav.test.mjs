@@ -12,6 +12,9 @@ const {
   stepHref,
   guideHref,
   findStepBySlug,
+  homeStep,
+  markHomeRead,
+  WERISUPP_PROGRESS_KEY,
   circled,
   pageInfo,
   neighbors,
@@ -59,9 +62,10 @@ test('付録は time・items・rest', () => {
 
 test('古いURLの転送先は実在するSTEP・付録を指す', () => {
   assert.deepEqual(Object.keys(WERISUPP_REDIRECTS).map(Number), [...Array(16)].map((_, i) => i + 1));
-  assert.equal(WERISUPP_REDIRECTS[1], '/steps/not-your-fault');
+  assert.equal(WERISUPP_REDIRECTS[1], '/');
   assert.equal(WERISUPP_REDIRECTS[8], '/steps/browse-jobs');
   for (const to of Object.values(WERISUPP_REDIRECTS)) {
+    if (to === '/') continue; // STEP 1 はトップ
     const m = to.match(/^\/(steps|guides)\/([a-z-]+)$/);
     assert.ok(m, to);
     if (m[1] === 'steps') assert.ok(findStepBySlug(m[2]), to);
@@ -71,7 +75,8 @@ test('古いURLの転送先は実在するSTEP・付録を指す', () => {
 
 test('stepHref・guideHref・findStepBySlug', () => {
   assert.equal(stepHref('../', WERISUPP_STEPS[5]), '../steps/agent.html');
-  assert.equal(stepHref('./', findStepBySlug('not-your-fault')), './steps/not-your-fault.html');
+  assert.equal(stepHref('./', findStepBySlug('not-your-fault')), './index.html');
+  assert.equal(stepHref('../', findStepBySlug('not-your-fault')), '../index.html');
   assert.equal(guideHref('../', WERISUPP_GUIDES[2]), '../guides/rest.html');
   assert.equal(findStepBySlug('agent').n, 6);
   assert.equal(findStepBySlug('nothing'), null);
@@ -211,9 +216,9 @@ test('stageStatus は、チェックがある最後の段階を「いまここ�
   // STEP③ に1つだけ → 1・2段階は「まだ」、3段階が「いまここ」
   const only3 = stageStatus({ last: 3, done: { strengths: [0] } });
   assert.deepEqual(only3.map((x) => x.state), ['todo', 'todo', 'current', 'todo', 'todo', 'todo']);
-  assert.deepEqual([only3[0].done, only3[0].total], [0, 3]);
+  assert.deepEqual([only3[0].done, only3[0].total], [0, 1]);
   // 前の段階が途中でも、あとの段階にチェックがあれば、そちらが「いまここ」
-  assert.deepEqual(states({ 'not-your-fault': [0], agent: [0] }), ['todo', 'todo', 'todo', 'current', 'todo', 'todo']);
+  assert.deepEqual(states({ 'browse-jobs': [0], agent: [0] }), ['todo', 'todo', 'todo', 'current', 'todo', 'todo']);
   // チェックがある最後の段階を全部済ませていたら、次の段階が「いまここ」
   assert.deepEqual(states({ 'not-your-fault': all('not-your-fault') }), ['done', 'current', 'todo', 'todo', 'todo', 'todo']);
   assert.deepEqual(states({ 'browse-jobs': all('browse-jobs') }), ['todo', 'done', 'current', 'todo', 'todo', 'todo']);
@@ -226,8 +231,29 @@ test('stageStatus は、チェックがある最後の段階を「いまここ�
   assert.deepEqual(states(lastOnly), ['todo', 'todo', 'todo', 'todo', 'todo', 'done']);
 });
 
+// STEP 1 は記事を持たず、トップそのもの（2026-12-15 オーナーの判断）
+test('STEP 1 だけがトップを入口にし、やることは「トップを最後まで読む」1つ', () => {
+  assert.deepEqual(WERISUPP_STEPS.filter((s) => s.home).map((s) => s.n), [1]);
+  assert.equal(homeStep().slug, 'not-your-fault');
+  assert.deepEqual(homeStep().todos, ['トップを最後まで読む']);
+});
+
+test('markHomeRead はトップを読み終えたら STEP 1 を済みにし、2回目は何もしない', () => {
+  const s = memoryStorage();
+  const p = markHomeRead(s);
+  assert.deepEqual(p.done, { 'not-your-fault': [0] });
+  assert.equal(markHomeRead(s), null);
+  assert.deepEqual(readProgress(s).done, { 'not-your-fault': [0] });
+  assert.deepEqual(stageStatus(readProgress(s)).map((x) => x.state), ['done', 'current', 'todo', 'todo', 'todo', 'todo']);
+  // 前の記事のチェック（3つ）が残っている人も、1つ目が残れば済みのまま
+  const old = memoryStorage();
+  old.setItem(WERISUPP_PROGRESS_KEY, JSON.stringify({ last: 1, done: { 'not-your-fault': [0, 1, 2] } }));
+  assert.deepEqual(readProgress(old).done, { 'not-your-fault': [0] });
+});
+
 test('各STEPのやることは2〜4個で、HTMLの「この記事でやること」と一致する', () => {
   for (const s of WERISUPP_STEPS) {
+    if (s.home) continue;
     assert.ok(s.todos.length >= 2 && s.todos.length <= 4, s.slug);
     const html = readFileSync(new URL(`../steps/${s.slug}.html`, import.meta.url), 'utf8');
     const items = [...html.match(/<ol class="step-todos">([\s\S]*?)<\/ol>/)[1].matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1]);
@@ -237,10 +263,14 @@ test('各STEPのやることは2〜4個で、HTMLの「この記事でやるこ�
   }
 });
 
-// トップの道筋は、オーナーが承認した試作どおり段階ごとのカード6枚。各カードはその段階の記事へのリンク（全STEPはメニューから開ける）
-test('トップの道筋は6段階で、各段階に記事へのリンクがある', () => {
+// トップの道筋は、オーナーが承認した試作どおり段階ごとのカード6枚。各カードはその段階の記事へのリンク（全STEPはメニューから開ける）。
+// ただし STEP 1（気づく）はトップそのものなので、リンクではないカードにする
+test('トップの道筋は6段階で、STEP 1 はこのページ、ほかの段階は記事へのリンク', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('<div class="top-stage" data-stage="notice">'));
+  assert.ok(!html.includes('not-your-fault'));
   for (const st of WERISUPP_STAGES) {
+    if (st.key === 'notice') continue;
     const m = html.match(new RegExp(`<a class="top-stage" data-stage="${st.key}" href="\\./steps/([a-z-]+)\\.html"`));
     assert.ok(m, st.key);
     assert.equal(findStepBySlug(m[1]).stage, st.key, `${st.key} のリンク先はその段階の記事`);
