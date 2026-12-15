@@ -8,12 +8,13 @@
      5. 本文の部品（今あるクラス名のまま）
      6. 足した部品（インライン指定 style="…" の置き換え用）
      7. Task 4〜8 で足す部品の区画（各 Task は自分の区画にだけ書く）
-     8. トップページ（.top-*。index.html〔動きは top.js・ダークモードあり〕と、付録「休み方と相談先」の理由の枠）
+     8. トップページ（.top-*。index.html〔動きは top.js〕と、付録「休み方と相談先」の理由の枠）
    ===================================================================== */
 
 
 /* ===== 1. 変数 ===== */
 :root {
+  color-scheme: light;      /* 端末がダークでも白い背景で表示する（ダークモードは使わない） */
   --c-text: #1D2939;        /* 本文・見出し */
   --c-sub: #5D6B7E;         /* 所要時間・注記・PR表記 */
   --c-accent: #005BAC;      /* リンク・ボタン・見出しの印（前のデザインの青） */
@@ -774,31 +775,10 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 
 
 /* ===== 8. トップページ（index.html。動きは top.js）。付録「休み方と相談先」と STEP 1 も理由の枠（.top-warn・.top-reasons）を使う ===== */
-/* 見た目・文字・ダークモードは、オーナーが承認した試作（B案）に合わせている。
+/* 見た目・文字は、オーナーが承認した試作（B案）に合わせている。背景は白で固定（ダークモードは使わない。オーナーの判断）。
    隠しておいて動きで出すもの（一文・節のふわっと・図の枠・固定ボタンなど）は、top.js が html に .top-js を付けたときだけ隠す。
    「動きを減らす」設定のときは top.js が .top-still も付け、最後の状態で見せる */
 
-/* 色: トップだけ、端末の設定（ライト／ダーク）に合わせる。ヘッダーの切り替えボタンを押すと、html の data-theme が上書きする。
-   light-dark() に対応していないブラウザは、ライトの色のまま */
-.top-page { color-scheme: light dark; }
-html[data-theme="light"] .top-page { color-scheme: light; }
-html[data-theme="dark"] .top-page { color-scheme: dark; }
-@supports (color: light-dark(#000, #fff)) {
-  .top-page {
-    --c-text: light-dark(#1D2939, #E8EDF4);
-    --c-sub: light-dark(#5D6B7E, #A9B4C3);
-    --c-accent: light-dark(#005BAC, #7DB4EE);
-    --c-accent-weak: light-dark(#EEF5FB, #16253A);
-    --c-line: light-dark(#E4E8EE, #2A3546);
-    --c-surface: light-dark(#F6F8FA, #121A26);
-    --c-bg: light-dark(#FFFFFF, #0C121B);
-    --c-danger: light-dark(#B42318, #F39A92);
-    --c-danger-weak: light-dark(#FEF3F2, #2A1514);
-    --c-good: light-dark(#1E7A4F, #6FD3A0);       /* 道筋の「済み」の札 */
-    --c-good-weak: light-dark(#EEF7F2, #12261C);
-    --c-point: light-dark(#28A745, #3FBF6A);
-  }
-}
 /* 試作の「良い側」の色は、サイトの緑ではなくアクセントの青 */
 .top-page { --top-good: var(--c-accent); --top-good-weak: var(--c-accent-weak); }
 
@@ -811,7 +791,7 @@ html[data-theme="dark"] .top-page { color-scheme: dark; }
 }
 .top-page :focus-visible { outline-color: #F5B400; }
 
-/* ヘッダー（common.js が作る）と広告表記: トップでは白（ダークでは暗い色）の半透明にする */
+/* ヘッダー（common.js が作る）と広告表記: トップでは白の半透明にする */
 .top-page .site-header {
   border-bottom: 1px solid var(--c-line);
   background: var(--c-bg);
@@ -819,7 +799,7 @@ html[data-theme="dark"] .top-page { color-scheme: dark; }
   -webkit-backdrop-filter: blur(8px);
           backdrop-filter: blur(8px);
   color: var(--c-text);
-  /* 試作と同じく、ロゴを左に、切り替えボタンとメニューボタンを右に並べる */
+  /* 試作と同じく、ロゴを左に、メニューボタンを右に並べる */
   gap: 2px;
   padding: 0 16px;
 }
@@ -829,20 +809,6 @@ html[data-theme="dark"] .top-page { color-scheme: dark; }
 .top-page .site-logo, .top-page .site-logo:hover { color: var(--c-accent); font-size: 1.1875rem; font-weight: 900; }
 .top-page .site-menu-btn { color: var(--c-text); }
 .top-page .site-menu-btn:hover { background: var(--c-surface); }
-.top-theme-btn {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: var(--tap);
-  height: var(--tap);
-  order: 1;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--c-text);
-  cursor: pointer;
-}
-.top-theme-btn:hover { background: var(--c-surface); }
 .top-page .site-pr-banner { max-width: 560px; margin: 0 auto; padding: 6px 16px; border: 0; background: var(--c-bg); font-size: 0.6875rem; line-height: 1.85; text-align: left; }
 .top-page .top-resume-link, .top-page .top-resume-link:hover, .top-page .top-badge.is-current { color: var(--c-bg); }
 
@@ -1256,11 +1222,6 @@ html[data-theme="dark"] .top-page { color-scheme: dark; }
   text-decoration: none;
 }
 .top-cta a:hover { background: var(--go-hover); color: #fff; }
-.top-cta small { font-size: 0.6875rem; font-weight: 500; }
-/* 狭い画面では、文言が1行に収まるよう［PR］を下に回す */
-@media (max-width: 400px) {
-  .top-cta a { flex-direction: column; gap: 0; line-height: 1.3; }
-}
 
 /* ----- ここから下は、ほかのページも使う部品 ----- */
 

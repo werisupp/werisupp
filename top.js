@@ -10,39 +10,6 @@
   function $(sel) { return document.querySelector(sel); }
   function each(list, fn) { Array.prototype.forEach.call(list, fn); }
 
-  // ===== ライト／ダークの切り替え（初期値は端末の設定。押すと html の data-theme で上書きする。保存はしない） =====
-  // ヘッダーは common.js が DOMContentLoaded で作るので、そのあとにボタンを足す
-  var SUN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-  var MOON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
-  function isDark() {
-    if (root.dataset.theme) return root.dataset.theme === 'dark';
-    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  }
-  function setupTheme() {
-    var header = $('.site-header');
-    if (!header || $('#top-theme')) return;
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'top-theme';
-    btn.className = 'top-theme-btn';
-    function paint() {
-      var d = isDark();
-      btn.innerHTML = d ? SUN : MOON;
-      btn.setAttribute('aria-label', d ? 'ライトモードに切り替える' : 'ダークモードに切り替える');
-    }
-    btn.addEventListener('click', function () {
-      root.dataset.theme = isDark() ? 'light' : 'dark';
-      paint();
-    });
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      if (mq.addEventListener) mq.addEventListener('change', paint);
-    }
-    paint();
-    header.appendChild(btn);
-  }
-  document.addEventListener('DOMContentLoaded', setupTheme);
-
   function init() {
     // ===== 最初の画面: 少し遅れて一文を出す =====
     var hero = $('#top-hero');

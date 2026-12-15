@@ -246,7 +246,9 @@ test('トップの道筋は6段階で、各段階に記事へのリンクがあ�
     assert.equal(findStepBySlug(m[1]).stage, st.key, `${st.key} のリンク先はその段階の記事`);
   }
   assert.ok(html.includes('href="./guides/rest.html#soudan"'));
-  assert.equal((html.match(/［PR］/g) || []).length, 2);
+  // 固定ボタンはサイト内の記事へのリンクなので［PR］を付けない（試作どおり）。エージェントの行だけに付ける
+  assert.equal((html.match(/［PR］/g) || []).length, 1);
+  assert.ok(html.includes('class="site-pr-banner"'), 'サイト上部のPR表記は残す');
 });
 
 test('メニューと最後のSTEPのボタンは、トップを「トップ」と呼ぶ', () => {
