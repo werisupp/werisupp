@@ -12,6 +12,9 @@ const {
   stepHref,
   guideHref,
   findStepBySlug,
+  homeStep,
+  markHomeRead,
+  WERISUPP_PROGRESS_KEY,
   circled,
   pageInfo,
   neighbors,
@@ -59,9 +62,10 @@ test('付録は time・items・rest', () => {
 
 test('古いURLの転送先は実在するSTEP・付録を指す', () => {
   assert.deepEqual(Object.keys(WERISUPP_REDIRECTS).map(Number), [...Array(16)].map((_, i) => i + 1));
-  assert.equal(WERISUPP_REDIRECTS[1], '/steps/not-your-fault');
+  assert.equal(WERISUPP_REDIRECTS[1], '/');
   assert.equal(WERISUPP_REDIRECTS[8], '/steps/browse-jobs');
   for (const to of Object.values(WERISUPP_REDIRECTS)) {
+    if (to === '/') continue; // STEP 1 はトップ
     const m = to.match(/^\/(steps|guides)\/([a-z-]+)$/);
     assert.ok(m, to);
     if (m[1] === 'steps') assert.ok(findStepBySlug(m[2]), to);
@@ -71,7 +75,8 @@ test('古いURLの転送先は実在するSTEP・付録を指す', () => {
 
 test('stepHref・guideHref・findStepBySlug', () => {
   assert.equal(stepHref('../', WERISUPP_STEPS[5]), '../steps/agent.html');
-  assert.equal(stepHref('./', findStepBySlug('not-your-fault')), './steps/not-your-fault.html');
+  assert.equal(stepHref('./', findStepBySlug('not-your-fault')), './index.html');
+  assert.equal(stepHref('../', findStepBySlug('not-your-fault')), '../index.html');
   assert.equal(guideHref('../', WERISUPP_GUIDES[2]), '../guides/rest.html');
   assert.equal(findStepBySlug('agent').n, 6);
   assert.equal(findStepBySlug('nothing'), null);
@@ -211,9 +216,9 @@ test('stageStatus は、チェックがある最後の段階を「いまここ�
   // STEP③ に1つだけ → 1・2段階は「まだ」、3段階が「いまここ」
   const only3 = stageStatus({ last: 3, done: { strengths: [0] } });
   assert.deepEqual(only3.map((x) => x.state), ['todo', 'todo', 'current', 'todo', 'todo', 'todo']);
-  assert.deepEqual([only3[0].done, only3[0].total], [0, 3]);
+  assert.deepEqual([only3[0].done, only3[0].total], [0, 1]);
   // 前の段階が途中でも、あとの段階にチェックがあれば、そちらが「いまここ」
-  assert.deepEqual(states({ 'not-your-fault': [0], agent: [0] }), ['todo', 'todo', 'todo', 'current', 'todo', 'todo']);
+  assert.deepEqual(states({ 'browse-jobs': [0], agent: [0] }), ['todo', 'todo', 'todo', 'current', 'todo', 'todo']);
   // チェックがある最後の段階を全部済ませていたら、次の段階が「いまここ」
   assert.deepEqual(states({ 'not-your-fault': all('not-your-fault') }), ['done', 'current', 'todo', 'todo', 'todo', 'todo']);
   assert.deepEqual(states({ 'browse-jobs': all('browse-jobs') }), ['todo', 'done', 'current', 'todo', 'todo', 'todo']);
@@ -226,8 +231,29 @@ test('stageStatus は、チェックがある最後の段階を「いまここ�
   assert.deepEqual(states(lastOnly), ['todo', 'todo', 'todo', 'todo', 'todo', 'done']);
 });
 
+// STEP 1 は記事を持たず、トップそのもの（2026-12-15 オーナーの判断）
+test('STEP 1 だけがトップを入口にし、やることは「トップを最後まで読む」1つ', () => {
+  assert.deepEqual(WERISUPP_STEPS.filter((s) => s.home).map((s) => s.n), [1]);
+  assert.equal(homeStep().slug, 'not-your-fault');
+  assert.deepEqual(homeStep().todos, ['トップを最後まで読む']);
+});
+
+test('markHomeRead はトップを読み終えたら STEP 1 を済みにし、2回目は何もしない', () => {
+  const s = memoryStorage();
+  const p = markHomeRead(s);
+  assert.deepEqual(p.done, { 'not-your-fault': [0] });
+  assert.equal(markHomeRead(s), null);
+  assert.deepEqual(readProgress(s).done, { 'not-your-fault': [0] });
+  assert.deepEqual(stageStatus(readProgress(s)).map((x) => x.state), ['done', 'current', 'todo', 'todo', 'todo', 'todo']);
+  // 前の記事のチェック（3つ）が残っている人も、1つ目が残れば済みのまま
+  const old = memoryStorage();
+  old.setItem(WERISUPP_PROGRESS_KEY, JSON.stringify({ last: 1, done: { 'not-your-fault': [0, 1, 2] } }));
+  assert.deepEqual(readProgress(old).done, { 'not-your-fault': [0] });
+});
+
 test('各STEPのやることは2〜4個で、HTMLの「この記事でやること」と一致する', () => {
   for (const s of WERISUPP_STEPS) {
+    if (s.home) continue;
     assert.ok(s.todos.length >= 2 && s.todos.length <= 4, s.slug);
     const html = readFileSync(new URL(`../steps/${s.slug}.html`, import.meta.url), 'utf8');
     const items = [...html.match(/<ol class="step-todos">([\s\S]*?)<\/ol>/)[1].matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1]);
@@ -237,12 +263,29 @@ test('各STEPのやることは2〜4個で、HTMLの「この記事でやるこ�
   }
 });
 
-test('トップの道筋は6段階・全STEPへのリンクを持つ', () => {
+// トップの道筋は、オーナーが承認した試作どおり段階ごとのカード6枚。各カードはその段階の記事へのリンク（全STEPはメニューから開ける）。
+// ただし STEP 1（気づく）はトップそのものなので、リンクではないカードにする
+test('トップの道筋は6段階で、STEP 1 はこのページ、ほかの段階は記事へのリンク', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  for (const st of WERISUPP_STAGES) assert.match(html, new RegExp(`data-stage="${st.key}"`));
-  for (const s of WERISUPP_STEPS) assert.ok(html.includes(`href="./steps/${s.slug}.html"`), s.slug);
+  assert.ok(html.includes('<div class="top-stage" data-stage="notice">'));
+  assert.ok(!html.includes('not-your-fault'));
+  for (const st of WERISUPP_STAGES) {
+    if (st.key === 'notice') continue;
+    const m = html.match(new RegExp(`<a class="top-stage" data-stage="${st.key}" href="\\./steps/([a-z-]+)\\.html"`));
+    assert.ok(m, st.key);
+    assert.equal(findStepBySlug(m[1]).stage, st.key, `${st.key} のリンク先はその段階の記事`);
+  }
   assert.ok(html.includes('href="./guides/rest.html#soudan"'));
-  assert.equal((html.match(/［PR］/g) || []).length, 2);
+  // 固定ボタンと「エージェントから始める」はサイト内の記事へのリンクなので［PR］を付けない（試作どおり）
+  assert.equal((html.match(/［PR］/g) || []).length, 0);
+  assert.ok(html.includes('class="site-pr-banner"'), 'サイト上部のPR表記は残す');
+});
+
+// 「強みの見本」のカードはトップに置かない（2026-12-15 オーナーの判断。登録の流れの途中で、別のページへ出ていかないように）
+test('トップに「強みの見本」のカードがない', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(!html.includes('./tool/self.html'));
+  assert.ok(!html.includes('強みの見本を見てみる'));
 });
 
 test('メニューと最後のSTEPのボタンは、トップを「トップ」と呼ぶ', () => {
@@ -250,4 +293,47 @@ test('メニューと最後のSTEPのボタンは、トップを「トップ」�
   assert.ok(src.includes("navLink('index.html', 'トップ'"));
   assert.ok(src.includes("['トップに戻る']"));
   assert.ok(!src.includes('全体マップ'));
+});
+
+// トップ＝STEP 1。消した STEP 1 の記事から、休んでいい・上司のマネジメント・対等な契約・価値の根拠を、出典つきで入れた（2026-12-15 オーナーの判断）
+test('トップは STEP 1 の中身を持ち、「休んでいい」は悪循環より前にある', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const order = ['atehamaru', 'yasumu', 'tsumazuku', 'joushi', 'monosashi', 'taito', 'kaerareru', 'kachi', 'matome', 'konshu', 'fuan', 'michisuji']
+    .map((id) => html.indexOf(`id="${id}"`));
+  assert.ok(order.every((i) => i > 0), '節がそろっている');
+  assert.deepEqual([...order].sort((a, b) => a - b), order, '節の順');
+  assert.ok(html.includes('href="./guides/rest.html"'), '休み方と相談先への案内');
+  for (const src of ['HR総研', '日本労働研究雑誌', '労働契約法 第3条', 'マイナビキャリアリサーチLab']) {
+    assert.ok(html.includes(src), `出典: ${src}`);
+  }
+  assert.ok(html.includes('架空の例'), '事例が架空だと書く');
+  // 結果を約束する書き方をしない
+  for (const word of ['必ず', 'きっと', '100%']) assert.ok(!html.includes(word), word);
+});
+
+// 資料のおすすめトップ5（2026-12-16 オーナーの判断）。年と出典を確かめられなかった数字は外した
+test('トップの気持ちのチェックと、価値の節の結び', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const sec = html.slice(html.indexOf('id="atehamaru"'), html.indexOf('id="yasumu"'));
+  assert.equal((sec.match(/<button/g) || []).length, 6, 'チェックは6つ');
+  assert.ok(sec.includes('自分なんかを採用してくれる会社は、ほかにないと思う'));
+  assert.ok(sec.includes('辞めるのは、負けや恥ずかしいことだと感じる'));
+  assert.ok(html.includes('自分の言葉で言えた'), '価値を自分の言葉で言える');
+  for (const gone of ['パーソル総合研究所', 'エン・ジャパン', '37.6', '12.9']) assert.ok(!html.includes(gone), gone);
+  for (const year of ['2024年、人事担当者285人', '企業人材ニーズ調査2024年版', '2023年7月号']) assert.ok(html.includes(year), year);
+});
+
+test('トップの事例は1人ずつ切り替えられ、JavaScript がないときは3人とも見える', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../top.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.equal((html.match(/class="top-case-one"/g) || []).length, 3);
+  assert.ok(js.includes("$('#top-case')"));
+  assert.ok(css.includes('.top-js .top-case-one:not(.is-on)'), '隠すのは JavaScript があるときだけ');
+});
+
+test('トップを読み終えた直後は「前回の続き」を新しく足さない', () => {
+  const src = readFileSync(new URL('../common.js', import.meta.url), 'utf8');
+  assert.ok(src.includes('setupTopProgress(updated, info.root, true)'));
+  assert.ok(src.includes('else if (!live) wrapper.insertBefore(resume'));
 });
