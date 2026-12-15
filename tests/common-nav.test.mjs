@@ -294,3 +294,19 @@ test('メニューと最後のSTEPのボタンは、トップを「トップ」�
   assert.ok(src.includes("['トップに戻る']"));
   assert.ok(!src.includes('全体マップ'));
 });
+
+// トップ＝STEP 1。消した STEP 1 の記事から、休んでいい・上司のマネジメント・対等な契約・価値の根拠を、出典つきで入れた（2026-12-15 オーナーの判断）
+test('トップは STEP 1 の中身を持ち、「休んでいい」は悪循環より前にある', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const order = ['atehamaru', 'yasumu', 'tsumazuku', 'joushi', 'monosashi', 'taito', 'kaerareru', 'kachi', 'matome', 'konshu', 'fuan', 'michisuji']
+    .map((id) => html.indexOf(`id="${id}"`));
+  assert.ok(order.every((i) => i > 0), '節がそろっている');
+  assert.deepEqual([...order].sort((a, b) => a - b), order, '節の順');
+  assert.ok(html.includes('href="./guides/rest.html"'), '休み方と相談先への案内');
+  for (const src of ['HR総研', '日本労働研究雑誌', 'パーソル総合研究所', '労働契約法 第3条', 'マイナビキャリアリサーチLab', 'エン・ジャパン']) {
+    assert.ok(html.includes(src), `出典: ${src}`);
+  }
+  assert.ok(html.includes('架空の例'), '事例が架空だと書く');
+  // 結果を約束する書き方をしない
+  for (const word of ['必ず', 'きっと', '100%']) assert.ok(!html.includes(word), word);
+});
