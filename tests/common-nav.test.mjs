@@ -298,12 +298,13 @@ test('メニューと最後のSTEPのボタンは、トップを「トップ」�
 // トップ＝STEP 1。消した STEP 1 の記事から、休んでいい・上司のマネジメント・対等な契約・価値の根拠を、出典つきで入れた（2026-12-15 オーナーの判断）
 test('トップは STEP 1 の中身を持ち、「休んでいい」は悪循環より前にある', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const order = ['atehamaru', 'yasumu', 'tsumazuku', 'joushi', 'monosashi', 'taito', 'kaerareru', 'kachi', 'matome', 'konshu', 'fuan', 'michisuji']
+  // 2026-12-26 オーナー承認の構成: 入口 → 問い1（教わらない・上司）→ 問い2（物差し・価値）→ 問い3（契約・いる場所）→ 問い4（まとめ〜結び）
+  const order = ['atehamaru', 'yasumu', 'q1', 'tsumazuku', 'joushi', 'q2', 'monosashi', 'kachi', 'q3', 'taito', 'kaerareru', 'q4', 'matome', 'konshu', 'fuan', 'michisuji']
     .map((id) => html.indexOf(`id="${id}"`));
   assert.ok(order.every((i) => i > 0), '節がそろっている');
   assert.deepEqual([...order].sort((a, b) => a - b), order, '節の順');
   assert.ok(html.includes('href="./guides/rest.html"'), '休み方と相談先への案内');
-  for (const src of ['HR総研', '日本労働研究雑誌', '労働契約法 第3条', 'マイナビキャリアリサーチLab']) {
+  for (const src of ['HR総研', '労働契約法 第3条', 'マイナビキャリアリサーチLab']) {
     assert.ok(html.includes(src), `出典: ${src}`);
   }
   assert.ok(html.includes('架空の例'), '事例が架空だと書く');
@@ -316,11 +317,15 @@ test('トップの気持ちのチェックと、価値の節の結び', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const sec = html.slice(html.indexOf('id="atehamaru"'), html.indexOf('id="yasumu"'));
   assert.equal((sec.match(/<button/g) || []).length, 6, 'チェックは6つ');
-  assert.ok(sec.includes('自分なんかを採用してくれる会社は、ほかにないと思う'));
-  assert.ok(sec.includes('辞めるのは、負けや恥ずかしいことだと感じる'));
+  // 文節ごとの <span class="pj"> を外して文を比べる
+  const text = sec.replace(/<[^>]+>/g, '');
+  assert.ok(text.includes('自分なんかを採用してくれる会社は、ほかにないと思う'));
+  assert.ok(text.includes('辞めるのは、負けや恥ずかしいことだと感じる'));
   assert.ok(html.includes('自分の言葉で言えた'), '価値を自分の言葉で言える');
-  for (const gone of ['パーソル総合研究所', 'エン・ジャパン', '37.6', '12.9']) assert.ok(!html.includes(gone), gone);
-  for (const year of ['2024年、人事担当者285人', '企業人材ニーズ調査2024年版', '2023年7月号']) assert.ok(html.includes(year), year);
+  // 「年次で管理職になりやすい」（日本労働研究雑誌）は 2026-12-26 に外した
+  for (const gone of ['パーソル総合研究所', 'エン・ジャパン', '37.6', '12.9', '日本労働研究雑誌', '年次で管理職']) assert.ok(!html.includes(gone), gone);
+  // 数字は出典の原文で確かめた年・件数と一緒に書く（HR総研 2025年・有効回答284件、マイナビ 2025年版 60.9%）
+  for (const year of ['2025年、', '有効回答284件', '大企業41%・中堅48%', '企業人材ニーズ調査2025年版', '60.9%']) assert.ok(html.includes(year), year);
 });
 
 test('トップの事例は1人ずつ切り替えられ、JavaScript がないときは3人とも見える', () => {
@@ -336,4 +341,25 @@ test('トップを読み終えた直後は「前回の続き」を新しく足�
   const src = readFileSync(new URL('../common.js', import.meta.url), 'utf8');
   assert.ok(src.includes('setupTopProgress(updated, info.root, true)'));
   assert.ok(src.includes('else if (!live) wrapper.insertBefore(resume'));
+});
+
+// 4つの問いが大きな区切り（h2）で、節の見出しはその下の小見出し（h3）。「休んでいい」は入口の短い囲み（2026-12-26 オーナーの判断）
+test('トップは4つの問いで区切り、節の見出しは小見出しになる', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const strip = (s) => s.replace(/<[^>]+>/g, '');
+  const parts = [...html.matchAll(/<section class="top-part" id="(q\d)"[^>]*>[\s\S]*?<h2 id="q\d-h">([^<]+)<\/h2>/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(parts, [['q1', '「私がダメだから？」'], ['q2', '「ほかで通用する？」'], ['q3', '「辞めるのは逃げ？」'], ['q4', '「まず何をすれば？」']]);
+  for (const id of ['tsumazuku', 'joushi', 'monosashi', 'kachi', 'taito', 'kaerareru', 'matome', 'konshu', 'fuan', 'michisuji']) {
+    const sec = html.slice(html.indexOf(`id="${id}"`));
+    assert.match(sec, /^[^>]*>\s*<h3>/, `${id} の見出しは h3`);
+  }
+  const rest = html.slice(html.indexOf('id="yasumu"'), html.indexOf('</aside>'));
+  assert.ok(html.includes('<aside class="top-rest top-rv" id="yasumu"'), '休んでいいは囲み');
+  assert.ok(rest.includes('href="./guides/rest.html"'), '休み方と相談先へのリンクを残す');
+  // 結びは問い4の中
+  assert.ok(html.indexOf('class="top-end') > html.indexOf('id="q4"'));
+  // まとめは新しい流れ（上司 → 転職（価値） → 会社）の順
+  const recap = strip(html.slice(html.indexOf('id="matome"'), html.indexOf('id="konshu"')));
+  const at = (w) => recap.indexOf(w);
+  assert.ok(at('上司のこと') < at('転職のこと') && at('転職のこと') < at('会社のこと'), 'まとめの順');
 });
