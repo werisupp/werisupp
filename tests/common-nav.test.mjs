@@ -305,7 +305,7 @@ test('トップは STEP 1 の中身を持ち、「休んでいい」は悪循環
   assert.deepEqual([...order].sort((a, b) => a - b), order, '節の順');
   assert.ok(html.includes('href="./guides/rest.html"'), '休み方と相談先への案内');
   const plain = html.replace(/<[^>]+>/g, ''); // 文節ごとの <span class="pj"> を外した文
-  for (const src of ['HR総研', '労働契約法 第3条', 'マイナビキャリアリサーチLab']) {
+  for (const src of ['HR総研', '労働契約法 第3条', 'マイナビ「中途採用状況調査']) {
     assert.ok(plain.includes(src), `出典: ${src}`);
   }
   assert.ok(plain.includes('架空の例'), '事例が架空だと書く');
@@ -337,8 +337,8 @@ test('トップの気持ちのチェックと、価値の節の結び', () => {
   assert.ok(plain.includes('自分の言葉で言えた'), '価値を自分の言葉で言える');
   // 「年次で管理職になりやすい」（日本労働研究雑誌）は 2026-12-26 に外した
   for (const gone of ['パーソル総合研究所', 'エン・ジャパン', '37.6', '12.9', '日本労働研究雑誌', '年次で管理職']) assert.ok(!plain.includes(gone), gone);
-  // 数字は出典の原文で確かめた年・件数と一緒に書く（HR総研 2025年・有効回答284件、マイナビ 2025年版 60.9%）
-  for (const year of ['2025年、', '有効回答284件', '大企業41%・中堅48%', '企業人材ニーズ調査2025年版', '60.9%']) assert.ok(plain.includes(year), year);
+  // 数字は出典の原文で確かめた年・件数と一緒に書く（HR総研 2025年・有効回答284件、マイナビ 中途採用状況調査2025年版 33.8%＋42.7%＝76.5%、人事担当者1,500名）
+  for (const year of ['2025年、', '有効回答284件', '大企業41%・中堅48%', '中途採用状況調査2025年版（2024年実績）', '33.8%', '42.7%', '合計76.5%', '1,500名']) assert.ok(plain.includes(year), year);
 });
 
 test('トップの事例は1人ずつ切り替えられ、JavaScript がないときは3人とも見える', () => {
@@ -382,8 +382,8 @@ test('トップは4つの問いで区切り、節の見出しは小見出しに�
   assert.equal((html.match(/<p class="visually-hidden">うぇり<\/p>/g) || []).length, 5, '吹き出しの名前は読み上げ用に残す');
   assert.ok(strip(rest).includes('休む間もなく働いているあなたへ'));
   assert.ok(rest.includes('<strong class="top-rest-key">'), '「休んでいいんです」を強調');
-  // 数字の行は「6割以上の企業が、」「4割以上の大企業・中堅企業が、」をひとまとまりで出す
-  assert.ok(html.includes('<p class="top-stat-num"><b>6割</b>以上<span class="top-stat-lead">の企業が、</span></p>'));
+  // 数字の行は「7割以上の採用担当者が、」「4割以上の大企業・中堅企業が、」をひとまとまりで出す
+  assert.ok(html.includes('<p class="top-stat-num"><b>7割</b>以上<span class="top-stat-lead">の採用担当者が、</span></p>'));
   assert.ok(html.includes('<p class="top-stat-num"><b>4割</b>以上<span class="top-stat-lead">の大企業・中堅企業が、</span></p>'));
   // 対等な契約の図は Codex の絵（文字なし）にHTMLの文字を重ねる。幅・高さと代わりの説明文を付ける（2026-12-27）
   const deal = html.slice(html.indexOf('id="top-deal"'), html.indexOf('</figure>'));
@@ -404,7 +404,7 @@ test('トップの STEP 2 のボタンは問い4のメッセージのあとに�
   const btn = q4.indexOf('class="top-go-btn" href="./steps/browse-jobs.html"');
   assert.ok(btn > q4.lastIndexOf('class="top-msg top-rv"'), 'メッセージのあと');
   const text = q4.replace(/<[^>]+>/g, '');
-  assert.ok(text.includes('STEP 2へ進む') && text.includes('自分を必要としてくれる会社を探してみる'));
+  assert.ok(text.includes('STEP 2へ進む') && text.includes('自分を責めずに働ける職場を探してみる'));
   assert.ok(!html.includes('脱出'));
   // 文の中のかぎかっこは「」（かぎかっこの中に入る場合だけ『』。今のトップには入れ子がない）
   assert.ok(!html.includes('『'));
