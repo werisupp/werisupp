@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const {
@@ -421,4 +421,14 @@ test('トップの文字の大きさは変数だけで決める', () => {
   assert.deepEqual(raw, [], '個別の値がない');
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(!/style="[^"]*font-size/.test(html), 'HTML にも個別の大きさがない');
+});
+
+// 2026-12-27 オーナーの判断: ほかのページも「脱出」を使わず、STEP の札はトップと同じ「STEP 2」の形にする
+test('公開するページに「脱出」がなく、記事の STEP の札は「STEP 数字」の形', () => {
+  const files = ['index.html', 'about.html', 'tool/index.html', ...readdirSync(new URL('../steps/', import.meta.url)).map((f) => `steps/${f}`), ...readdirSync(new URL('../guides/', import.meta.url)).map((f) => `guides/${f}`)].filter((f) => f.endsWith('.html'));
+  for (const f of files) {
+    const html = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    assert.ok(!html.includes('脱出'), `${f} に「脱出」がない`);
+    assert.ok(!/脱出STEP|<span class="step-kicker">STEP[①-⑭]/.test(html), `${f} の STEP の札は数字で書く`);
+  }
 });

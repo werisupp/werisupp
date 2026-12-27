@@ -275,7 +275,7 @@ header.step-header h1 {
   }
   header.step-header h1 { background-image: var(--title-text); }
 }
-/* h1 の「脱出STEP③」の部分（文字はそのまま。題名と同じ大きさで1行目に） */
+/* h1 の「STEP 3」の部分（文字はそのまま。題名と同じ大きさで1行目に） */
 .step-kicker { display: block; }
 .step-meta { margin-top: 1rem; color: var(--c-band-sub); font-size: clamp(1rem, 2.5vw, 1.2rem); line-height: 1.7; }
 

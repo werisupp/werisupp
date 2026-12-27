@@ -4,7 +4,7 @@
 
 「うぇりサポ」の静的サイト（HTML・CSS・JavaScriptのみ。ビルド手順なし）。
 - `index.html` — トップ（考え方の流れと、6段階の道筋）
-- `steps/<slug>.html` — 「脱出STEP①〜⑭」の各記事（14本。並びと段階は `common.js` の `WERISUPP_STEPS`・`WERISUPP_STAGES`）
+- `steps/<slug>.html` — 「STEP 1〜14」の各記事（14本。並びと段階は `common.js` の `WERISUPP_STEPS`・`WERISUPP_STAGES`）
 - `guides/<slug>.html` — 付録3本（時間の作り方・持ち物と環境・休み方と相談先。`WERISUPP_GUIDES`）
 - `_redirects` — 古い `step1.html`〜`step16.html` から新しいページへの 301 転送（Cloudflare Pages 用）
 - `style.css` / `common.js` — 全ページ共通のスタイルと、メニュー・進み具合のチェック等の動き
