@@ -319,7 +319,7 @@ test('トップの気持ちのチェックと、価値の節の結び', () => {
   const qs = ['私がダメだから？', 'ほかで通用する？', '辞めるのは逃げ？', 'まず何をすれば？'];
   qs.forEach((q, i) => {
     assert.ok(sec.includes(`<span class="top-chk-num" aria-hidden="true">${i + 1}</span>`), `項目${i + 1}に番号`);
-    assert.ok(sec.includes(`href="#q${i + 1}" aria-label="「${q}」の節へ移る"`), `項目${i + 1}から問い${i + 1}へ移れる`);
+    assert.ok(sec.includes(`href="#q${i + 1}"><span><span class="pj">「${q}」</span>`), `項目${i + 1}から問い${i + 1}へ移れる`);
     assert.ok(!text.includes(`問い${i + 1}`), '「問いN」の文字は出さない');
   });
   assert.ok(text.includes('「自分を採ってくれる会社なんて、ほかにない」と思う'));
@@ -465,7 +465,7 @@ test('STEP 2 は5つの悩みと5つの節が対応し、主なボタンは1つ'
   const strip = (s) => s.replace(/<[^>]+>/g, '');
   const heads = [...html.matchAll(/<h2 id="q(\d)-h">([\s\S]*?)<\/h2>/g)].map((m) => strip(m[2]));
   assert.equal(heads.length, 5);
-  heads.forEach((h, i) => assert.ok(html.includes(`href="#q${i + 1}" aria-label="${h}の節へ移る"`), h));
+  heads.forEach((h, i) => assert.ok(html.includes(`href="#q${i + 1}"><span><span class="pj">${h}</span>`), h));
   assert.equal((html.match(/class="top-chk-num"/g) || []).length, 5);
   assert.equal((html.match(/class="top-msg /g) || []).length, 5, '吹き出しは節ごとに1つ');
   assert.equal((html.match(/class="top-go-btn"/g) || []).length, 1);
@@ -485,4 +485,19 @@ test('トップと同じ見た目の記事は、文字の大きさを変数で�
     const html = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
     assert.ok(!/style="|class="(section|[a-z]+-box|breakdown-table)"/.test(html), `${f} は前の部品を使わない`);
   }
+});
+
+// 2026-12-28 オーナーの感想: 冒頭の悩みはチェックの四角で「押せる」と見せ、押すと返事と答えの節へのリンクが開く
+test('トップと STEP 2 の冒頭の悩みは、同じ形のチェックで、やることの保存とは混ざらない', () => {
+  for (const [f, n] of [['index.html', 4], ['steps/browse-jobs.html', 5]]) {
+    const html = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    const list = html.slice(html.indexOf('<ul class="top-chk"'), html.indexOf('</ul>', html.indexOf('<ul class="top-chk"')));
+    for (let i = 1; i <= n; i++) {
+      assert.ok(list.includes(`role="checkbox" aria-checked="false" aria-expanded="false" aria-controls="chk-reply-${i}"><span class="top-chk-box" aria-hidden="true">`), `${f} ${i}`);
+      assert.ok(list.includes(`id="chk-reply-${i}"`), `${f} ${i} の返事`);
+    }
+    assert.ok(!list.includes('aria-pressed') && !list.includes('<input'));
+    assert.ok(html.includes('<noscript><style>'), 'JavaScript がないときは返事を開いておく');
+  }
+  assert.ok(!readFileSync(new URL('../top.js', import.meta.url), 'utf8').includes('localStorage'));
 });

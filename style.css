@@ -891,17 +891,23 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
   gap: 12px;
   width: 100%;
   min-height: 56px;
-  padding: 14px;
-  border: 2px solid transparent;
+  padding: 12px 14px;
+  border: 2px solid var(--c-line);
   border-radius: 14px;
-  background: var(--c-surface);
+  background: var(--c-bg);
   text-align: left;
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s;
 }
-/* 番号は、下の4つの問いの番号と同じ形・色（押すと、その問いへ移る矢印が返事の中に出る） */
-.top-chk-num { flex: 0 0 24px; color: var(--c-accent); font-family: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif; font-size: var(--fs-hero); font-weight: 900; line-height: 1; text-align: center; }
-.top-chk button[aria-pressed="true"] { border-color: var(--c-accent); background: var(--c-accent-weak); }
+.top-chk button:hover { border-color: var(--c-accent); }
+/* チェックの四角（付けると青地に白い✓。状態は button の aria-checked。保存はしない） */
+.top-chk-box { display: grid; flex: 0 0 24px; place-items: center; height: 24px; margin-top: 3px; border: 2px solid var(--c-sub); border-radius: 6px; background: var(--c-bg); transition: background 0.2s, border-color 0.2s; }
+.top-chk-box::after { content: ''; width: 7px; height: 12px; margin-top: -3px; border: solid transparent; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.top-chk button[aria-checked="true"] .top-chk-box { border-color: var(--c-accent); background: var(--c-accent); }
+.top-chk button[aria-checked="true"] .top-chk-box::after { border-color: #fff; }
+/* 番号は、下の節の番号と同じ書体・色。チェックより目立たないよう小さくする */
+.top-chk-num { flex: none; margin-right: -4px; color: var(--c-accent); font-family: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif; font-size: var(--fs-title); font-weight: 900; line-height: 1.644; }
+.top-chk button[aria-checked="true"] { border-color: var(--c-accent); background: var(--c-accent-weak); }
 /* 返事: 開くと高さが伸びる（閉じている間は読み上げにも出さない） */
 .top-reply { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.4s, visibility 0s 0.4s; }
 .top-chk .is-open .top-reply { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.4s; }
@@ -1228,12 +1234,14 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 
 /* 悩みの4つ: 番号で下の4つの問いと対応させる */
 .top-chk-text { align-self: center; text-wrap: pretty; } /* 押せる項目は幅が狭いので、行をそろえず詰めて折り返す */
-.top-reply > div { display: flex; align-items: center; gap: 12px; overflow: hidden; }
-.top-chk .is-open .top-reply > div { margin: 6px 0 4px; padding: 12px 14px; border-radius: 12px; background: var(--c-accent-weak); }
+.top-reply > div { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; overflow: hidden; }
+.top-chk .is-open .top-reply > div { padding: 12px 0 12px 16px; }
 .top-reply p { font-size: var(--fs-small); line-height: 1.8; }
-.top-reply p { flex: 1; }
-.top-chk-go { display: grid; flex: 0 0 var(--tap); place-items: center; height: var(--tap); border-radius: 50%; background: var(--c-accent); color: #fff; }
-.top-chk-go:hover { background: var(--c-accent-dark); }
+/* 答えの節へのリンク: 下向きの矢印つきのボタンの形 */
+.top-chk-go { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 8px 14px; border: 2px solid var(--c-accent); border-radius: 999px; background: var(--c-bg); font-size: var(--fs-small); font-weight: 700; line-height: 1.5; text-decoration: none; }
+.top-chk-go svg { flex: none; }
+.top-chk-go:hover { background: var(--c-accent); color: #fff; }
+.top-chk-go:focus-visible { outline-offset: -4px; }
 
 /* ふつうの本文の段落（太字の書き出しつき） */
 .top-plain b { display: block; }

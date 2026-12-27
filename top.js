@@ -15,14 +15,15 @@
     var hero = $('#top-hero');
     if (hero) setTimeout(function () { hero.classList.add('is-on'); }, reduce ? 0 : 400);
 
-    // ===== 当てはまりますか: 押すと返事が開く（返事の矢印から、その問いへ移れる） =====
+    // ===== 冒頭の悩み: 押すとチェックが付き、返事と答えの節へのリンクが開く（もう一度押すと閉じる。チェックは保存しない） =====
     var chk = $('#top-chk');
     if (chk) {
       chk.addEventListener('click', function (e) {
         var b = e.target.closest('button');
         if (!b) return;
-        var on = b.getAttribute('aria-pressed') !== 'true';
-        b.setAttribute('aria-pressed', String(on));
+        var on = b.getAttribute('aria-checked') !== 'true';
+        b.setAttribute('aria-checked', String(on));
+        b.setAttribute('aria-expanded', String(on));
         b.parentNode.classList.toggle('is-open', on);
       });
     }
