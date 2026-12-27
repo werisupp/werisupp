@@ -1236,7 +1236,7 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 /* ふつうの本文の段落（太字の書き出しつき） */
 .top-plain b { display: block; }
 
-/* 対等な契約の図: 絵（image/top/deal-i.webp、文字なし）の上下にHTMLの文字を置く。上の矢印の上に渡すもの、下に「あなた・給料・会社」。
+/* 対等な契約の図: 絵（image/top/deal-j.webp、文字なし）の上下にHTMLの文字を置く。上の矢印の上に渡すもの、下に「あなた・給料・会社」。
    絵は上下の余白を切り詰めてあり、文字は絵の外の上下の帯に置くので、絵や矢印に重ならない */
 .top-deal { display: flex; flex-direction: column; gap: 20px; margin: 8px 0; }
 .top-deal-pic { position: relative; padding: 26px 0 30px; }

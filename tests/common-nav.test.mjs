@@ -380,7 +380,7 @@ test('トップは4つの問いで区切り、節の見出しは小見出しに�
   assert.ok(html.includes('<p class="top-stat-num"><b>4割</b>以上<span class="top-stat-lead">の大企業・中堅企業が、</span></p>'));
   // 対等な契約の図は Codex の絵（文字なし）にHTMLの文字を重ねる。幅・高さと代わりの説明文を付ける（2026-12-27）
   const deal = html.slice(html.indexOf('id="top-deal"'), html.indexOf('</figure>'));
-  assert.match(deal, /<img src="\.\/image\/top\/deal-i\.webp" alt="[^"]+" width="1200" height="383"/);
+  assert.match(deal, /<img src="\.\/image\/top\/deal-j\.webp" alt="[^"]+" width="1200" height="383"/);
   for (const w of ['時間・スキル・労働力', 'あなた', '給料', '会社', '対等な契約']) assert.ok(strip(deal).includes(w), w);
   assert.ok(!deal.includes('<svg'), '前のSVGの図は片付けた');
   // 3つのまとめは、各問いのメッセージと重なるので外した（2026-12-27）
