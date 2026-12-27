@@ -76,9 +76,17 @@
       ba.classList.toggle('is-before', !k);
       ba.classList.toggle('is-after', !!k);
       each(ba.querySelectorAll('button[data-k]'), function (x) { x.setAttribute('aria-pressed', String(Number(x.dataset.k) === k)); });
+      // 文は文節ごとに <span class="pj"> で囲む（data-after は「|」で文節を区切ってある）
       each(ba.querySelectorAll('[data-after]'), function (node) {
-        if (!node.dataset.before) node.dataset.before = node.textContent;
-        node.textContent = k ? node.dataset.after : node.dataset.before;
+        if (!node.dataset.before) node.dataset.before = Array.prototype.map.call(node.querySelectorAll('.pj'), function (s) { return s.textContent; }).join('|') || node.textContent;
+        var text = k ? node.dataset.after : node.dataset.before;
+        node.textContent = '';
+        text.split('|').forEach(function (part) {
+          var s = document.createElement('span');
+          s.className = 'pj';
+          s.textContent = part;
+          node.appendChild(s);
+        });
       });
       each(ba.querySelectorAll('.top-dot'), function (d) { d.textContent = k ? '◎' : '△'; });
     }
@@ -164,20 +172,14 @@
       each(secs, onSeen);
     }
 
-    // ===== スクロールに合わせて: 読書進捗の線・下の固定ボタン・今週の3つと道筋の線 =====
+    // ===== スクロールに合わせて: 読書進捗の線・今週の3つと道筋の線 =====
     var bar = $('#top-readbar');
-    var cta = $('#top-cta');
     var lines = document.querySelectorAll('.top-line');
     function onScroll() {
       var h = root;
       var max = h.scrollHeight - h.clientHeight;
       var y = window.pageYOffset || h.scrollTop;
       if (bar) bar.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
-      // 固定ボタンは、帯を過ぎてさらに 200px 読んだら出す（試作と同じ）
-      if (cta && hero) {
-        var heroEnd = hero.getBoundingClientRect().bottom + y;
-        cta.classList.toggle('is-shown', reduce || y > heroEnd + 200);
-      }
       var mid = window.innerHeight * 0.62;
       each(lines, function (line) {
         var items = line.querySelectorAll('ol > li');

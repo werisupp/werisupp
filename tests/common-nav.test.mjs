@@ -304,10 +304,11 @@ test('トップは STEP 1 の中身を持ち、「休んでいい」は悪循環
   assert.ok(order.every((i) => i > 0), '節がそろっている');
   assert.deepEqual([...order].sort((a, b) => a - b), order, '節の順');
   assert.ok(html.includes('href="./guides/rest.html"'), '休み方と相談先への案内');
+  const plain = html.replace(/<[^>]+>/g, ''); // 文節ごとの <span class="pj"> を外した文
   for (const src of ['HR総研', '労働契約法 第3条', 'マイナビキャリアリサーチLab']) {
-    assert.ok(html.includes(src), `出典: ${src}`);
+    assert.ok(plain.includes(src), `出典: ${src}`);
   }
-  assert.ok(html.includes('架空の例'), '事例が架空だと書く');
+  assert.ok(plain.includes('架空の例'), '事例が架空だと書く');
   // 結果を約束する書き方をしない
   for (const word of ['必ず', 'きっと', '100%']) assert.ok(!html.includes(word), word);
 });
@@ -316,16 +317,26 @@ test('トップは STEP 1 の中身を持ち、「休んでいい」は悪循環
 test('トップの気持ちのチェックと、価値の節の結び', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const sec = html.slice(html.indexOf('id="atehamaru"'), html.indexOf('id="yasumu"'));
-  assert.equal((sec.match(/<button/g) || []).length, 6, 'チェックは6つ');
+  // 2026-12-27: 4つの問いと1対1の4つ。各項目に問いを添え、返事からその問いへ移れる
+  assert.equal((sec.match(/<button/g) || []).length, 4, 'チェックは4つ');
   // 文節ごとの <span class="pj"> を外して文を比べる
   const text = sec.replace(/<[^>]+>/g, '');
-  assert.ok(text.includes('自分なんかを採用してくれる会社は、ほかにないと思う'));
-  assert.ok(text.includes('辞めるのは、負けや恥ずかしいことだと感じる'));
-  assert.ok(html.includes('自分の言葉で言えた'), '価値を自分の言葉で言える');
+  const qs = ['私がダメだから？', 'ほかで通用する？', '辞めるのは逃げ？', 'まず何をすれば？'];
+  qs.forEach((q, i) => {
+    assert.ok(text.includes(`問い${i + 1}「${q}」`), `項目${i + 1}に問いを添える`);
+    assert.ok(sec.includes(`href="#q${i + 1}"`), `項目${i + 1}から問い${i + 1}へ移れる`);
+  });
+  assert.ok(text.includes('「自分を採ってくれる会社なんて、ほかにない」と思う'));
+  assert.ok(text.includes('辞めたいけれど、逃げや負けのようで恥ずかしい'));
+  // 外した具体的な場面は「教わらない職場」の節に入れた
+  const tsu = html.slice(html.indexOf('id="tsumazuku"'), html.indexOf('id="joushi"')).replace(/<[^>]+>/g, '');
+  for (const w of ['質問しにくい空気', '誰も教えてくれない', '仕事のできる上司と同じレベルを求められる']) assert.ok(tsu.includes(w), w);
+  const plain = html.replace(/<[^>]+>/g, '');
+  assert.ok(plain.includes('自分の言葉で言えた'), '価値を自分の言葉で言える');
   // 「年次で管理職になりやすい」（日本労働研究雑誌）は 2026-12-26 に外した
-  for (const gone of ['パーソル総合研究所', 'エン・ジャパン', '37.6', '12.9', '日本労働研究雑誌', '年次で管理職']) assert.ok(!html.includes(gone), gone);
+  for (const gone of ['パーソル総合研究所', 'エン・ジャパン', '37.6', '12.9', '日本労働研究雑誌', '年次で管理職']) assert.ok(!plain.includes(gone), gone);
   // 数字は出典の原文で確かめた年・件数と一緒に書く（HR総研 2025年・有効回答284件、マイナビ 2025年版 60.9%）
-  for (const year of ['2025年、', '有効回答284件', '大企業41%・中堅48%', '企業人材ニーズ調査2025年版', '60.9%']) assert.ok(html.includes(year), year);
+  for (const year of ['2025年、', '有効回答284件', '大企業41%・中堅48%', '企業人材ニーズ調査2025年版', '60.9%']) assert.ok(plain.includes(year), year);
 });
 
 test('トップの事例は1人ずつ切り替えられ、JavaScript がないときは3人とも見える', () => {
@@ -357,9 +368,41 @@ test('トップは4つの問いで区切り、節の見出しは小見出しに�
   assert.ok(html.includes('<aside class="top-rest top-rv" id="yasumu"'), '休んでいいは囲み');
   assert.ok(rest.includes('href="./guides/rest.html"'), '休み方と相談先へのリンクを残す');
   // 結びは問い4の中
-  assert.ok(html.indexOf('class="top-end') > html.indexOf('id="q4"'));
+  assert.ok(html.indexOf(' top-end ') > html.indexOf('id="q4"'));
+  // うぇりからのメッセージは、4つの問いの最後に1つずつ
+  for (let i = 1; i <= 4; i++) {
+    const part = html.slice(html.indexOf(`id="q${i}"`), i < 4 ? html.indexOf(`id="q${i + 1}"`) : html.indexOf('site-info-link'));
+    assert.equal((part.match(/class="top-msg top-rv"/g) || []).length, 1, `問い${i}のメッセージは1つ`);
+  }
   // まとめは新しい流れ（上司 → 転職（価値） → 会社）の順
   const recap = strip(html.slice(html.indexOf('id="matome"'), html.indexOf('id="konshu"')));
   const at = (w) => recap.indexOf(w);
   assert.ok(at('上司のこと') < at('転職のこと') && at('転職のこと') < at('会社のこと'), 'まとめの順');
+});
+
+// 2026-12-27 オーナーの判断: 固定ボタンをやめ、STEP 2 のボタンは問い4のメッセージのあと。「脱出」はトップで使わない
+test('トップの STEP 2 のボタンは問い4のメッセージのあとにあり、画面下に固定しない', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../top.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(!html.includes('top-cta') && !js.includes('top-cta') && !css.includes('.top-cta'), '固定ボタンを片付けた');
+  const q4 = html.slice(html.indexOf('id="q4"'));
+  const btn = q4.indexOf('class="top-go-btn" href="./steps/browse-jobs.html"');
+  assert.ok(btn > q4.lastIndexOf('class="top-msg top-rv"'), 'メッセージのあと');
+  const text = q4.replace(/<[^>]+>/g, '');
+  assert.ok(text.includes('STEP 2へ進む') && text.includes('私を必要としてくれる会社を探してみる') && text.includes('まずは求人を見るだけで大丈夫'));
+  assert.ok(!html.includes('脱出'));
+  assert.ok(html.replace(/<[^>]+>/g, '').includes('自分を活かせる場所に出会うまでの道筋'));
+});
+
+// 2026-12-27 オーナーの判断: 文字の大きさは style.css の変数（9つ）から選び、トップで個別の値を書かない
+test('トップの文字の大きさは変数だけで決める', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  const top = css.slice(css.indexOf('/* ===== 8. トップページ'), css.indexOf('/* ----- ここから下は、ほかのページも使う部品'));
+  const vars = [...top.matchAll(/--fs-[a-z]+:\s*([^;]+);/g)].map((m) => m[1]);
+  assert.ok(vars.length <= 9, '大きさは9つまで');
+  const raw = [...top.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1].trim()).filter((v) => !v.startsWith('var(--fs-'));
+  assert.deepEqual(raw, [], '個別の値がない');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(!/style="[^"]*font-size/.test(html), 'HTML にも個別の大きさがない');
 });
