@@ -55,8 +55,8 @@ test('段階は6つで、すべてのSTEPがちょうど1つの段階に入る',
   }
 });
 
-test('付録は time・items・rest', () => {
-  assert.deepEqual(WERISUPP_GUIDES.map((g) => g.slug), ['time', 'items', 'rest']);
+test('付録は time・items・job-posting・rest', () => {
+  assert.deepEqual(WERISUPP_GUIDES.map((g) => g.slug), ['time', 'items', 'job-posting', 'rest']);
 });
 
 test('古いURLの転送先は実在するSTEP・付録を指す', () => {
@@ -76,7 +76,7 @@ test('stepHref・guideHref・findStepBySlug', () => {
   assert.equal(stepHref('../', WERISUPP_STEPS[5]), '../steps/agent.html');
   assert.equal(stepHref('./', findStepBySlug('not-your-fault')), './index.html');
   assert.equal(stepHref('../', findStepBySlug('not-your-fault')), '../index.html');
-  assert.equal(guideHref('../', WERISUPP_GUIDES[2]), '../guides/rest.html');
+  assert.equal(guideHref('../', WERISUPP_GUIDES[3]), '../guides/rest.html');
   assert.equal(findStepBySlug('agent').n, 6);
   assert.equal(findStepBySlug('nothing'), null);
 });
@@ -251,6 +251,7 @@ test('各STEPのやることは2〜4個で、HTMLの「この記事でやるこ�
     const html = readFileSync(new URL(`../steps/${s.slug}.html`, import.meta.url), 'utf8');
     const items = [...html.match(/<ol class="step-todos">([\s\S]*?)<\/ol>/)[1].matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1]);
     assert.deepEqual(items, s.todos);
+    if (html.includes('art-page')) continue; // トップと同じ見た目の記事は、悩みと節の見出しで伝えるので「この記事の結論」を置かない
     const summary = html.match(/<section class="step-summary"[\s\S]*?<ul>([\s\S]*?)<\/ul>/)[1];
     assert.equal([...summary.matchAll(/<li>/g)].length, 3, `${s.slug} の結論は3行`);
   }
@@ -456,4 +457,32 @@ test('トップの吹き出しは1つの形で、左端だけの縦線を使わ�
   const top = css.slice(css.indexOf('/* ===== 8. トップページ'), css.indexOf('/* ----- ここから下は、ほかのページも使う部品 ----- */'));
   const rules = top.split('}').filter((r) => /border-left\s*:\s*\d/.test(r) && !/::after|::before/.test(r));
   assert.deepEqual(rules, [], 'トップに左端だけの縦線がない');
+});
+
+// 2026-12-27 STEP 2 の作り直し: 5つの悩みと5つの節が1対1。主なボタンは1つで、チェック欄の仕組みは残す
+test('STEP 2 は5つの悩みと5つの節が対応し、主なボタンは1つ', () => {
+  const html = readFileSync(new URL('../steps/browse-jobs.html', import.meta.url), 'utf8');
+  const strip = (s) => s.replace(/<[^>]+>/g, '');
+  const heads = [...html.matchAll(/<h2 id="q(\d)-h">([\s\S]*?)<\/h2>/g)].map((m) => strip(m[2]));
+  assert.equal(heads.length, 5);
+  heads.forEach((h, i) => assert.ok(html.includes(`href="#q${i + 1}" aria-label="${h}の節へ移る"`), h));
+  assert.equal((html.match(/class="top-chk-num"/g) || []).length, 5);
+  assert.equal((html.match(/class="top-msg /g) || []).length, 5, '吹き出しは節ごとに1つ');
+  assert.equal((html.match(/class="top-go-btn"/g) || []).length, 1);
+  assert.ok(html.includes('data-own-next'), '自動の「次のSTEP」ボタンを足さない');
+  const text = strip(html);
+  assert.ok(text.includes('使ったことがありません') && text.includes('架空の会社です'));
+  assert.ok(!text.includes('ブラック'));
+});
+
+test('トップと同じ見た目の記事は、文字の大きさを変数で決め、左端だけの縦線とグラデーションを使わない', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  const art = css.slice(css.indexOf('/* ===== 9. トップと同じ見た目の記事'));
+  assert.ok(art.length > 100);
+  assert.deepEqual([...art.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1]).filter((v) => !v.startsWith('var(--fs-')), []);
+  assert.ok(!/border-left|gradient/.test(art));
+  for (const f of ['steps/browse-jobs.html', 'guides/job-posting.html']) {
+    const html = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    assert.ok(!/style="|class="(section|[a-z]+-box|breakdown-table)"/.test(html), `${f} は前の部品を使わない`);
+  }
 });

@@ -35,6 +35,7 @@ var WERISUPP_STAGES = [
 var WERISUPP_GUIDES = [
   { slug: 'time', title: '転職活動の時間の作り方' },
   { slug: 'items', title: '転職活動の持ち物と環境' },
+  { slug: 'job-posting', title: '求人票の読み方' },
   { slug: 'rest', title: '休み方と相談先' }
 ];
 
@@ -442,6 +443,8 @@ if (typeof document !== 'undefined') {
 
     // 記事の下部: 次のSTEP のボタン1つ。白文字の大きさを保つため、ラベルを分けずに「STEP 4 題名」の1行にする（STEP と数字の間は改行しない）
     function setupStepNext(step, root) {
+      // 自分でボタンと次への案内を持つ記事（data-own-next）には足さない
+      if (document.querySelector('[data-own-next]')) return;
       var next = neighbors(step.n).next;
       var card;
       if (!next) {
