@@ -439,3 +439,10 @@ test('どのページ・メニュー・ボタンにも丸数字の STEP がな�
   const js = read('common.js');
   assert.ok(js.includes("'STEP\\u00a0' + n"), 'メニュー・次のSTEPのボタンは STEP と数字の間で改行しない');
 });
+
+// 2026-12-27 オーナーの判断: トップの最初の絵は 1b（2つの場面）。前の絵が残らないようファイル名を変えた
+test('トップの最初の絵は 1b で、幅・高さと代わりの説明文がある', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /<img class="top-hero-img" id="top-hero-img" src="\.\/image\/top\/hero-1b\.jpg" alt="左: [^"]+。右: [^"]+" width="1170" height="656">/);
+  assert.ok(!existsSync(new URL('../image/top/hero.jpg', import.meta.url)), '使わなくなった hero.jpg は消した');
+});
