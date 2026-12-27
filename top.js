@@ -15,19 +15,15 @@
     var hero = $('#top-hero');
     if (hero) setTimeout(function () { hero.classList.add('is-on'); }, reduce ? 0 : 400);
 
-    // ===== 当てはまりますか: 押すと返事が開き、件数が出る =====
+    // ===== 当てはまりますか: 押すと返事が開く（返事の矢印から、その問いへ移れる） =====
     var chk = $('#top-chk');
-    var count = $('#top-count');
     if (chk) {
-      var total = chk.querySelectorAll('button').length;
       chk.addEventListener('click', function (e) {
         var b = e.target.closest('button');
         if (!b) return;
         var on = b.getAttribute('aria-pressed') !== 'true';
         b.setAttribute('aria-pressed', String(on));
         b.parentNode.classList.toggle('is-open', on);
-        var n = chk.querySelectorAll('[aria-pressed="true"]').length;
-        count.textContent = n ? total + 'つ中' + n + 'つ当てはまりました。原因は、あなたの能力や努力だけではないかもしれません。' : '';
       });
     }
 

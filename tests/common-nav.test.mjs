@@ -317,14 +317,16 @@ test('トップは STEP 1 の中身を持ち、「休んでいい」は悪循環
 test('トップの気持ちのチェックと、価値の節の結び', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const sec = html.slice(html.indexOf('id="atehamaru"'), html.indexOf('id="yasumu"'));
-  // 2026-12-27: 4つの問いと1対1の4つ。各項目に問いを添え、返事からその問いへ移れる
+  // 2026-12-27: 4つの問いと1対1の4つ。番号（問いの番号と同じ形）で対応を示し、返事の矢印からその問いへ移れる
+  assert.ok(sec.replace(/<[^>]+>/g, '').includes('誰にも言えず、こんなふうに思っていませんか？'), '悩みの見出し')
   assert.equal((sec.match(/<button/g) || []).length, 4, 'チェックは4つ');
   // 文節ごとの <span class="pj"> を外して文を比べる
   const text = sec.replace(/<[^>]+>/g, '');
   const qs = ['私がダメだから？', 'ほかで通用する？', '辞めるのは逃げ？', 'まず何をすれば？'];
   qs.forEach((q, i) => {
-    assert.ok(text.includes(`問い${i + 1}「${q}」`), `項目${i + 1}に問いを添える`);
-    assert.ok(sec.includes(`href="#q${i + 1}"`), `項目${i + 1}から問い${i + 1}へ移れる`);
+    assert.ok(sec.includes(`<span class="top-chk-num" aria-hidden="true">${i + 1}</span>`), `項目${i + 1}に番号`);
+    assert.ok(sec.includes(`href="#q${i + 1}" aria-label="「${q}」の節へ移る"`), `項目${i + 1}から問い${i + 1}へ移れる`);
+    assert.ok(!text.includes(`問い${i + 1}`), '「問いN」の文字は出さない');
   });
   assert.ok(text.includes('「自分を採ってくれる会社なんて、ほかにない」と思う'));
   assert.ok(text.includes('辞めたいけれど、逃げや負けのようで恥ずかしい'));
@@ -374,6 +376,20 @@ test('トップは4つの問いで区切り、節の見出しは小見出しに�
     const part = html.slice(html.indexOf(`id="q${i}"`), i < 4 ? html.indexOf(`id="q${i + 1}"`) : html.indexOf('site-info-link'));
     assert.equal((part.match(/class="top-msg top-rv"/g) || []).length, 1, `問い${i}のメッセージは1つ`);
   }
+  // 2026-12-27: 問いの番号に「問い」の文字を付けない。メッセージの「うぇりからのメッセージ」は見せず、名前は読み上げだけ
+  assert.equal((html.match(/<p class="top-part-label" aria-hidden="true"><b>\d<\/b><\/p>/g) || []).length, 4);
+  assert.ok(!strip(html).includes('うぇりからのメッセージ'), '見える文字に「うぇりからのメッセージ」を出さない');
+  assert.equal((html.match(/<p class="visually-hidden">うぇり<\/p>/g) || []).length, 5, '吹き出しの名前は読み上げ用に残す');
+  assert.ok(strip(rest).includes('休む間もなく働いているあなたへ'));
+  assert.ok(rest.includes('<strong class="top-rest-key">'), '「休んでいいんです」を強調');
+  // 数字の行は「6割以上の企業が、」「4割以上の大企業・中堅企業が、」をひとまとまりで出す
+  assert.ok(html.includes('<p class="top-stat-num"><b>6割</b>以上<span class="top-stat-lead">の企業が、</span></p>'));
+  assert.ok(html.includes('<p class="top-stat-num"><b>4割</b>以上<span class="top-stat-lead">の大企業・中堅企業が、</span></p>'));
+  // 対等な契約の図は Codex の絵（文字なし）にHTMLの文字を重ねる。幅・高さと代わりの説明文を付ける（2026-12-27）
+  const deal = html.slice(html.indexOf('id="top-deal"'), html.indexOf('</figure>'));
+  assert.match(deal, /<img src="\.\/image\/top\/deal\.webp" alt="[^"]+" width="1200" height="386"/);
+  for (const w of ['時間・スキル・労働力', 'あなた', '給料', '会社', '対等な契約']) assert.ok(strip(deal).includes(w), w);
+  assert.ok(!deal.includes('<svg'), '前のSVGの図は片付けた');
   // 3つのまとめは、各問いのメッセージと重なるので外した（2026-12-27）
   assert.ok(!html.includes('id="matome"'));
 });
@@ -388,7 +404,7 @@ test('トップの STEP 2 のボタンは問い4のメッセージのあとに�
   const btn = q4.indexOf('class="top-go-btn" href="./steps/browse-jobs.html"');
   assert.ok(btn > q4.lastIndexOf('class="top-msg top-rv"'), 'メッセージのあと');
   const text = q4.replace(/<[^>]+>/g, '');
-  assert.ok(text.includes('STEP 2へ進む') && text.includes('私を必要としてくれる会社を探してみる'));
+  assert.ok(text.includes('STEP 2へ進む') && text.includes('自分を必要としてくれる会社を探してみる'));
   assert.ok(!html.includes('脱出'));
   // 文の中のかぎかっこは「」（かぎかっこの中に入る場合だけ『』。今のトップには入れ子がない）
   assert.ok(!html.includes('『'));
