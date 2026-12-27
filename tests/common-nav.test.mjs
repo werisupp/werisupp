@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const {
@@ -12,7 +12,9 @@ const {
   stepHref,
   guideHref,
   findStepBySlug,
-  circled,
+  homeStep,
+  markHomeRead,
+  WERISUPP_PROGRESS_KEY,
   pageInfo,
   neighbors,
   readProgress,
@@ -59,9 +61,10 @@ test('付録は time・items・rest', () => {
 
 test('古いURLの転送先は実在するSTEP・付録を指す', () => {
   assert.deepEqual(Object.keys(WERISUPP_REDIRECTS).map(Number), [...Array(16)].map((_, i) => i + 1));
-  assert.equal(WERISUPP_REDIRECTS[1], '/steps/not-your-fault');
+  assert.equal(WERISUPP_REDIRECTS[1], '/');
   assert.equal(WERISUPP_REDIRECTS[8], '/steps/browse-jobs');
   for (const to of Object.values(WERISUPP_REDIRECTS)) {
+    if (to === '/') continue; // STEP 1 はトップ
     const m = to.match(/^\/(steps|guides)\/([a-z-]+)$/);
     assert.ok(m, to);
     if (m[1] === 'steps') assert.ok(findStepBySlug(m[2]), to);
@@ -71,16 +74,11 @@ test('古いURLの転送先は実在するSTEP・付録を指す', () => {
 
 test('stepHref・guideHref・findStepBySlug', () => {
   assert.equal(stepHref('../', WERISUPP_STEPS[5]), '../steps/agent.html');
-  assert.equal(stepHref('./', findStepBySlug('not-your-fault')), './steps/not-your-fault.html');
+  assert.equal(stepHref('./', findStepBySlug('not-your-fault')), './index.html');
+  assert.equal(stepHref('../', findStepBySlug('not-your-fault')), '../index.html');
   assert.equal(guideHref('../', WERISUPP_GUIDES[2]), '../guides/rest.html');
   assert.equal(findStepBySlug('agent').n, 6);
   assert.equal(findStepBySlug('nothing'), null);
-});
-
-test('circled は1〜16を丸数字にする', () => {
-  assert.equal(circled(1), '①');
-  assert.equal(circled(3), '③');
-  assert.equal(circled(16), '⑯');
 });
 
 test('pageInfo はルート直下を判定する', () => {
@@ -211,9 +209,9 @@ test('stageStatus は、チェックがある最後の段階を「いまここ�
   // STEP③ に1つだけ → 1・2段階は「まだ」、3段階が「いまここ」
   const only3 = stageStatus({ last: 3, done: { strengths: [0] } });
   assert.deepEqual(only3.map((x) => x.state), ['todo', 'todo', 'current', 'todo', 'todo', 'todo']);
-  assert.deepEqual([only3[0].done, only3[0].total], [0, 3]);
+  assert.deepEqual([only3[0].done, only3[0].total], [0, 1]);
   // 前の段階が途中でも、あとの段階にチェックがあれば、そちらが「いまここ」
-  assert.deepEqual(states({ 'not-your-fault': [0], agent: [0] }), ['todo', 'todo', 'todo', 'current', 'todo', 'todo']);
+  assert.deepEqual(states({ 'browse-jobs': [0], agent: [0] }), ['todo', 'todo', 'todo', 'current', 'todo', 'todo']);
   // チェックがある最後の段階を全部済ませていたら、次の段階が「いまここ」
   assert.deepEqual(states({ 'not-your-fault': all('not-your-fault') }), ['done', 'current', 'todo', 'todo', 'todo', 'todo']);
   assert.deepEqual(states({ 'browse-jobs': all('browse-jobs') }), ['todo', 'done', 'current', 'todo', 'todo', 'todo']);
@@ -226,8 +224,29 @@ test('stageStatus は、チェックがある最後の段階を「いまここ�
   assert.deepEqual(states(lastOnly), ['todo', 'todo', 'todo', 'todo', 'todo', 'done']);
 });
 
+// STEP 1 は記事を持たず、トップそのもの（2026-12-15 オーナーの判断）
+test('STEP 1 だけがトップを入口にし、やることは「トップを最後まで読む」1つ', () => {
+  assert.deepEqual(WERISUPP_STEPS.filter((s) => s.home).map((s) => s.n), [1]);
+  assert.equal(homeStep().slug, 'not-your-fault');
+  assert.deepEqual(homeStep().todos, ['トップを最後まで読む']);
+});
+
+test('markHomeRead はトップを読み終えたら STEP 1 を済みにし、2回目は何もしない', () => {
+  const s = memoryStorage();
+  const p = markHomeRead(s);
+  assert.deepEqual(p.done, { 'not-your-fault': [0] });
+  assert.equal(markHomeRead(s), null);
+  assert.deepEqual(readProgress(s).done, { 'not-your-fault': [0] });
+  assert.deepEqual(stageStatus(readProgress(s)).map((x) => x.state), ['done', 'current', 'todo', 'todo', 'todo', 'todo']);
+  // 前の記事のチェック（3つ）が残っている人も、1つ目が残れば済みのまま
+  const old = memoryStorage();
+  old.setItem(WERISUPP_PROGRESS_KEY, JSON.stringify({ last: 1, done: { 'not-your-fault': [0, 1, 2] } }));
+  assert.deepEqual(readProgress(old).done, { 'not-your-fault': [0] });
+});
+
 test('各STEPのやることは2〜4個で、HTMLの「この記事でやること」と一致する', () => {
   for (const s of WERISUPP_STEPS) {
+    if (s.home) continue;
     assert.ok(s.todos.length >= 2 && s.todos.length <= 4, s.slug);
     const html = readFileSync(new URL(`../steps/${s.slug}.html`, import.meta.url), 'utf8');
     const items = [...html.match(/<ol class="step-todos">([\s\S]*?)<\/ol>/)[1].matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1]);
@@ -237,12 +256,29 @@ test('各STEPのやることは2〜4個で、HTMLの「この記事でやるこ�
   }
 });
 
-test('トップの道筋は6段階・全STEPへのリンクを持つ', () => {
+// トップの道筋は、オーナーが承認した試作どおり段階ごとのカード6枚。各カードはその段階の記事へのリンク（全STEPはメニューから開ける）。
+// ただし STEP 1（気づく）はトップそのものなので、リンクではないカードにする
+test('トップの道筋は6段階で、STEP 1 はこのページ、ほかの段階は記事へのリンク', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  for (const st of WERISUPP_STAGES) assert.match(html, new RegExp(`data-stage="${st.key}"`));
-  for (const s of WERISUPP_STEPS) assert.ok(html.includes(`href="./steps/${s.slug}.html"`), s.slug);
+  assert.ok(html.includes('<div class="top-stage" data-stage="notice">'));
+  assert.ok(!html.includes('not-your-fault'));
+  for (const st of WERISUPP_STAGES) {
+    if (st.key === 'notice') continue;
+    const m = html.match(new RegExp(`<a class="top-stage" data-stage="${st.key}" href="\\./steps/([a-z-]+)\\.html"`));
+    assert.ok(m, st.key);
+    assert.equal(findStepBySlug(m[1]).stage, st.key, `${st.key} のリンク先はその段階の記事`);
+  }
   assert.ok(html.includes('href="./guides/rest.html#soudan"'));
-  assert.equal((html.match(/［PR］/g) || []).length, 2);
+  // 固定ボタンと「エージェントから始める」はサイト内の記事へのリンクなので［PR］を付けない（試作どおり）
+  assert.equal((html.match(/［PR］/g) || []).length, 0);
+  assert.ok(html.includes('class="site-pr-banner"'), 'サイト上部のPR表記は残す');
+});
+
+// 「強みの見本」のカードはトップに置かない（2026-12-15 オーナーの判断。登録の流れの途中で、別のページへ出ていかないように）
+test('トップに「強みの見本」のカードがない', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(!html.includes('./tool/self.html'));
+  assert.ok(!html.includes('強みの見本を見てみる'));
 });
 
 test('メニューと最後のSTEPのボタンは、トップを「トップ」と呼ぶ', () => {
@@ -250,4 +286,174 @@ test('メニューと最後のSTEPのボタンは、トップを「トップ」�
   assert.ok(src.includes("navLink('index.html', 'トップ'"));
   assert.ok(src.includes("['トップに戻る']"));
   assert.ok(!src.includes('全体マップ'));
+});
+
+// トップ＝STEP 1。消した STEP 1 の記事から、休んでいい・上司のマネジメント・対等な契約・価値の根拠を、出典つきで入れた（2026-12-15 オーナーの判断）
+test('トップは STEP 1 の中身を持ち、「休んでいい」は悪循環より前にある', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  // 2026-12-26 オーナー承認の構成: 入口 → 問い1（教わらない・上司）→ 問い2（物差し・価値）→ 問い3（契約・いる場所）→ 問い4（まとめ〜結び）
+  const order = ['atehamaru', 'yasumu', 'q1', 'tsumazuku', 'joushi', 'q2', 'monosashi', 'kachi', 'q3', 'taito', 'kaerareru', 'q4', 'konshu', 'fuan', 'michisuji']
+    .map((id) => html.indexOf(`id="${id}"`));
+  assert.ok(order.every((i) => i > 0), '節がそろっている');
+  assert.deepEqual([...order].sort((a, b) => a - b), order, '節の順');
+  assert.ok(html.includes('href="./guides/rest.html"'), '休み方と相談先への案内');
+  const plain = html.replace(/<[^>]+>/g, ''); // 文節ごとの <span class="pj"> を外した文
+  for (const src of ['HR総研', '労働契約法 第3条', 'マイナビ「中途採用状況調査']) {
+    assert.ok(plain.includes(src), `出典: ${src}`);
+  }
+  assert.ok(plain.includes('架空の例'), '事例が架空だと書く');
+  // 結果を約束する書き方をしない
+  for (const word of ['必ず', 'きっと', '100%']) assert.ok(!html.includes(word), word);
+});
+
+// 資料のおすすめトップ5（2026-12-16 オーナーの判断）。年と出典を確かめられなかった数字は外した
+test('トップの気持ちのチェックと、価値の節の結び', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const sec = html.slice(html.indexOf('id="atehamaru"'), html.indexOf('id="yasumu"'));
+  // 2026-12-27: 4つの問いと1対1の4つ。番号（問いの番号と同じ形）で対応を示し、返事の矢印からその問いへ移れる
+  assert.ok(sec.replace(/<[^>]+>/g, '').includes('誰にも言えず、こんなふうに思っていませんか？'), '悩みの見出し')
+  assert.equal((sec.match(/<button/g) || []).length, 4, 'チェックは4つ');
+  // 文節ごとの <span class="pj"> を外して文を比べる
+  const text = sec.replace(/<[^>]+>/g, '');
+  const qs = ['私がダメだから？', 'ほかで通用する？', '辞めるのは逃げ？', 'まず何をすれば？'];
+  qs.forEach((q, i) => {
+    assert.ok(sec.includes(`<span class="top-chk-num" aria-hidden="true">${i + 1}</span>`), `項目${i + 1}に番号`);
+    assert.ok(sec.includes(`href="#q${i + 1}" aria-label="「${q}」の節へ移る"`), `項目${i + 1}から問い${i + 1}へ移れる`);
+    assert.ok(!text.includes(`問い${i + 1}`), '「問いN」の文字は出さない');
+  });
+  assert.ok(text.includes('「自分を採ってくれる会社なんて、ほかにない」と思う'));
+  assert.ok(text.includes('辞めたいけれど、逃げや負けのようで恥ずかしい'));
+  // 外した具体的な場面は「教わらない職場」の節に入れた
+  const tsu = html.slice(html.indexOf('id="tsumazuku"'), html.indexOf('id="joushi"')).replace(/<[^>]+>/g, '');
+  for (const w of ['質問しにくい空気', '誰も教えてくれない', '仕事のできる上司と同じレベルを求められる']) assert.ok(tsu.includes(w), w);
+  const plain = html.replace(/<[^>]+>/g, '');
+  assert.ok(plain.includes('自分の言葉で言えた'), '価値を自分の言葉で言える');
+  // 「年次で管理職になりやすい」（日本労働研究雑誌）は 2026-12-26 に外した
+  for (const gone of ['パーソル総合研究所', 'エン・ジャパン', '37.6', '12.9', '日本労働研究雑誌', '年次で管理職']) assert.ok(!plain.includes(gone), gone);
+  // 数字は出典の原文で確かめた年・件数と一緒に書く（HR総研 2025年・有効回答284件、マイナビ 中途採用状況調査2025年版 33.8%＋42.7%＝76.5%、人事担当者1,500名）
+  for (const year of ['2025年、', '有効回答284件', '大企業41%・中堅48%', '中途採用状況調査2025年版（2024年実績）', '33.8%', '42.7%', '合計76.5%', '1,500名']) assert.ok(plain.includes(year), year);
+});
+
+test('トップの事例は1人ずつ切り替えられ、JavaScript がないときは3人とも見える', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../top.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.equal((html.match(/class="top-case-one"/g) || []).length, 3);
+  assert.ok(js.includes("$('#top-case')"));
+  assert.ok(css.includes('.top-js .top-case-one:not(.is-on)'), '隠すのは JavaScript があるときだけ');
+});
+
+test('トップを読み終えた直後は「前回の続き」を新しく足さない', () => {
+  const src = readFileSync(new URL('../common.js', import.meta.url), 'utf8');
+  assert.ok(src.includes('setupTopProgress(updated, info.root, true)'));
+  assert.ok(src.includes('else if (!live) wrapper.insertBefore(resume'));
+});
+
+// 4つの問いが大きな区切り（h2）で、節の見出しはその下の小見出し（h3）。「休んでいい」は入口の短い囲み（2026-12-26 オーナーの判断）
+test('トップは4つの問いで区切り、節の見出しは小見出しになる', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const strip = (s) => s.replace(/<[^>]+>/g, '');
+  const parts = [...html.matchAll(/<section class="top-part" id="(q\d)"[^>]*>[\s\S]*?<h2 id="q\d-h">([^<]+)<\/h2>/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(parts, [['q1', '「私がダメだから？」'], ['q2', '「ほかで通用する？」'], ['q3', '「辞めるのは逃げ？」'], ['q4', '「まず何をすれば？」']]);
+  for (const id of ['tsumazuku', 'joushi', 'monosashi', 'kachi', 'taito', 'kaerareru', 'konshu', 'fuan', 'michisuji']) {
+    const sec = html.slice(html.indexOf(`id="${id}"`));
+    assert.match(sec, /^[^>]*>\s*<h3>/, `${id} の見出しは h3`);
+  }
+  const rest = html.slice(html.indexOf('id="yasumu"'), html.indexOf('</aside>'));
+  assert.ok(html.includes('<aside class="top-rest top-rv" id="yasumu"'), '休んでいいは囲み');
+  assert.ok(rest.includes('href="./guides/rest.html"'), '休み方と相談先へのリンクを残す');
+  // 結びは問い4の中
+  assert.ok(html.indexOf(' top-end ') > html.indexOf('id="q4"'));
+  // うぇりからのメッセージは、4つの問いの最後に1つずつ
+  for (let i = 1; i <= 4; i++) {
+    const part = html.slice(html.indexOf(`id="q${i}"`), i < 4 ? html.indexOf(`id="q${i + 1}"`) : html.indexOf('site-info-link'));
+    assert.equal((part.match(/class="top-msg top-rv"/g) || []).length, 1, `問い${i}のメッセージは1つ`);
+  }
+  // 2026-12-27: 問いの番号に「問い」の文字を付けない。メッセージの「うぇりからのメッセージ」は見せず、名前は読み上げだけ
+  assert.equal((html.match(/<p class="top-part-label" aria-hidden="true"><b>\d<\/b><\/p>/g) || []).length, 4);
+  assert.ok(!strip(html).includes('うぇりからのメッセージ'), '見える文字に「うぇりからのメッセージ」を出さない');
+  assert.equal((html.match(/<p class="visually-hidden">うぇり<\/p>/g) || []).length, 5, '吹き出しの名前は読み上げ用に残す');
+  assert.ok(strip(rest).includes('休む間もなく働いているあなたへ'));
+  assert.ok(rest.includes('<strong class="top-rest-key">'), '「休んでいいんです」を強調');
+  // 数字の行は「7割以上の採用担当者が、」「4割以上の大企業・中堅企業が、」をひとまとまりで出す
+  assert.ok(html.includes('<p class="top-stat-num"><b>7割</b>以上<span class="top-stat-lead">の採用担当者が、</span></p>'));
+  assert.ok(html.includes('<p class="top-stat-num"><b>4割</b>以上<span class="top-stat-lead">の大企業・中堅企業が、</span></p>'));
+  // 対等な契約の図は Codex の絵（文字なし）にHTMLの文字を重ねる。幅・高さと代わりの説明文を付ける（2026-12-27）
+  const deal = html.slice(html.indexOf('id="top-deal"'), html.indexOf('</figure>'));
+  assert.match(deal, /<img src="\.\/image\/top\/deal-j\.webp" alt="[^"]+" width="1200" height="383"/);
+  for (const w of ['時間・スキル・労働力', 'あなた', '給料', '会社', '対等な契約']) assert.ok(strip(deal).includes(w), w);
+  assert.ok(!deal.includes('<svg'), '前のSVGの図は片付けた');
+  // 3つのまとめは、各問いのメッセージと重なるので外した（2026-12-27）
+  assert.ok(!html.includes('id="matome"'));
+});
+
+// 2026-12-27 オーナーの判断: 固定ボタンをやめ、STEP 2 のボタンは問い4のメッセージのあと。「脱出」はトップで使わない
+test('トップの STEP 2 のボタンは問い4のメッセージのあとにあり、画面下に固定しない', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../top.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(!html.includes('top-cta') && !js.includes('top-cta') && !css.includes('.top-cta'), '固定ボタンを片付けた');
+  const q4 = html.slice(html.indexOf('id="q4"'));
+  const btn = q4.indexOf('class="top-go-btn" href="./steps/browse-jobs.html"');
+  assert.ok(btn > q4.lastIndexOf('class="top-msg top-rv"'), 'メッセージのあと');
+  const text = q4.replace(/<[^>]+>/g, '');
+  assert.ok(text.includes('STEP 2へ進む') && text.includes('自分を責めずに働ける職場を探してみる'));
+  assert.ok(!html.includes('脱出'));
+  // 文の中のかぎかっこは「」（かぎかっこの中に入る場合だけ『』。今のトップには入れ子がない）
+  assert.ok(!html.includes('『'));
+  assert.ok(html.replace(/<[^>]+>/g, '').includes('自分を活かせる場所に出会うまでの道筋'));
+});
+
+// 2026-12-27 オーナーの判断: 文字の大きさは style.css の変数（6つ以下）から選び、トップで個別の値を書かない
+test('トップの文字の大きさは変数だけで決める', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  const top = css.slice(css.indexOf('/* ===== 8. トップページ'), css.indexOf('/* ----- ここから下は、ほかのページも使う部品'));
+  const vars = [...top.matchAll(/--fs-[a-z]+:\s*([^;]+);/g)].map((m) => m[1]);
+  assert.ok(vars.length <= 6, '大きさは6つまで');
+  const raw = [...top.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1].trim()).filter((v) => !v.startsWith('var(--fs-'));
+  assert.deepEqual(raw, [], '個別の値がない');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(!/style="[^"]*font-size/.test(html), 'HTML にも個別の大きさがない');
+});
+
+// 2026-12-27 オーナーの判断: ほかのページも「脱出」を使わず、STEP の札はトップと同じ「STEP 2」の形にする
+test('公開するページに「脱出」がなく、記事の STEP の札は「STEP 数字」の形', () => {
+  const files = ['index.html', 'about.html', 'tool/index.html', ...readdirSync(new URL('../steps/', import.meta.url)).map((f) => `steps/${f}`), ...readdirSync(new URL('../guides/', import.meta.url)).map((f) => `guides/${f}`)].filter((f) => f.endsWith('.html'));
+  for (const f of files) {
+    const html = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    assert.ok(!html.includes('脱出'), `${f} に「脱出」がない`);
+    assert.ok(!/脱出STEP|<span class="step-kicker">STEP[①-⑭]/.test(html), `${f} の STEP の札は数字で書く`);
+  }
+});
+
+// 2026-12-27 オーナーの判断: STEP は丸数字を使わず「STEP 4」の形（トップと同じ）。STEP と数字の間は改行しない空白
+test('どのページ・メニュー・ボタンにも丸数字の STEP がない', () => {
+  const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const dir = (d) => readdirSync(new URL(`../${d}/`, import.meta.url)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`);
+  const files = ['index.html', 'about.html', 'privacy.html', ...dir('steps'), ...dir('guides'), ...dir('tool'), 'common.js', 'top.js'].filter((f) => existsSync(new URL(`../${f}`, import.meta.url)));
+  for (const f of files) {
+    const src = read(f);
+    assert.ok(!/STEP\s*[①-⑳]/.test(src), `${f} に「STEP①」の形がない`);
+    assert.ok(!/STEP[^<]{0,6}から[①-⑳]/.test(src), `${f} に「STEP 1から⑭」の形がない`);
+  }
+  const js = read('common.js');
+  assert.ok(js.includes("'STEP\\u00a0' + n"), 'メニュー・次のSTEPのボタンは STEP と数字の間で改行しない');
+});
+
+// 2026-12-27 オーナーの判断: トップの最初の絵は 1b（2つの場面）。前の絵が残らないようファイル名を変えた
+test('トップの最初の絵は 1b で、幅・高さと代わりの説明文がある', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /<img class="top-hero-img" id="top-hero-img" src="\.\/image\/top\/hero-1e\.jpg" alt="左: [^"]+。右: [^"]+" width="1170" height="656">/);
+  assert.ok(!existsSync(new URL('../image/top/hero.jpg', import.meta.url)), '使わなくなった hero.jpg は消した');
+});
+
+// 2026-12-27 オーナーの判断: うぇりの吹き出しは入口も4つの問いも同じ形。トップでは「左端だけ縦に色の線」を使わない
+test('トップの吹き出しは1つの形で、左端だけの縦線を使わない', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(!html.includes('top-msg-voice') && !css.includes('top-msg-voice'), '吹き出しの別の見た目を残さない');
+  assert.equal((html.match(/class="top-msg[ "]/g) || []).length, 5, '吹き出しは5つ');
+  const top = css.slice(css.indexOf('/* ===== 8. トップページ'), css.indexOf('/* ----- ここから下は、ほかのページも使う部品 ----- */'));
+  const rules = top.split('}').filter((r) => /border-left\s*:\s*\d/.test(r) && !/::after|::before/.test(r));
+  assert.deepEqual(rules, [], 'トップに左端だけの縦線がない');
 });

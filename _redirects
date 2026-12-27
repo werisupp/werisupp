@@ -1,5 +1,5 @@
-/step1 /steps/not-your-fault 301
-/step1.html /steps/not-your-fault 301
+/step1 / 301
+/step1.html / 301
 /step2 /guides/time 301
 /step2.html /guides/time 301
 /step3 /steps/browse-jobs 301
@@ -30,3 +30,5 @@
 /step15.html /steps/offer-accept 301
 /step16 /steps/resignation 301
 /step16.html /steps/resignation 301
+/steps/not-your-fault / 301
+/steps/not-your-fault.html / 301

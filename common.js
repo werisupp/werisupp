@@ -2,8 +2,10 @@
 // 記事は steps/<slug>.html、付録は guides/<slug>.html に置く。
 // ready は本文が公開済みかどうか。STEP を公開するときに窓口が true にする。
 // todos は「やること」のチェック項目（各記事の「この記事でやること」と同じ文言・同じ順）。
+// home: true の STEP は記事を持たず、トップ（index.html）そのものが入口になる（STEP 1。2026-12-15 オーナーの判断）。
+// トップを最後（結び）まで読むと、やることが済みになる。slug は保存済みの進み具合を引き継ぐため、もとの記事の名前のまま
 var WERISUPP_STEPS = [
-  { n: 1,  slug: 'not-your-fault',         stage: 'notice',   title: '「自分の能力不足」と責めなくていい', duration: '～10分', ready: true, todos: ['上司の側の問題かもしれない理由を読む', '休んでいいことを知る', '転職という選択肢を知る'] },
+  { n: 1,  slug: 'not-your-fault',         stage: 'notice',   title: '「自分の能力不足」と責めなくていい', duration: '～10分', ready: true, home: true, todos: ['トップを最後まで読む'] },
   { n: 2,  slug: 'browse-jobs',            stage: 'know',     title: '転職サイトに登録して、求人を眺める', duration: '～1時間', ready: true, todos: ['転職サイトに登録する（希望条件はざっくりでよい）', '求人を10件ほど眺める', '必須・歓迎の欄で、自分が持っている経験や知識に印をつける'] },
   { n: 3,  slug: 'strengths',              stage: 'material', title: '強みの材料を作る（自己分析）', duration: '～24時間（繰り返し）', ready: true, todos: ['強みの見本を見る', '言えそうな強みを3つメモする', '強みをエピソードにして1つ書く'] },
   { n: 4,  slug: 'career-inventory',       stage: 'material', title: '業務を棚卸しして、職務経歴をまとめる', duration: '～6時間', ready: true, todos: ['これまでの業務を書き出す', '業務ごとに、使った知識・経験を書き添える'] },
@@ -38,7 +40,7 @@ var WERISUPP_GUIDES = [
 
 // 古い URL（step1〜step16）→ 新しい URL。値は先頭 / で .html なし（_redirects と同じ形）
 var WERISUPP_REDIRECTS = {
-  1: '/steps/not-your-fault',
+  1: '/',
   2: '/guides/time',
   3: '/steps/browse-jobs',
   4: '/steps/career-inventory',
@@ -59,10 +61,6 @@ var WERISUPP_REDIRECTS = {
 // 進み具合の記録（このブラウザの localStorage だけに保存し、どこにも送らない）。
 // 形は { last: 最後に開いた STEP の番号, done: { slug: [チェックしたやることの添字] } }。古い v1 は読まない
 var WERISUPP_PROGRESS_KEY = 'werisupp.progress.v2';
-
-function circled(n) {
-  return String.fromCharCode(0x2460 + n - 1);
-}
 
 function findStep(n) {
   for (var i = 0; i < WERISUPP_STEPS.length; i++) {
@@ -85,9 +83,27 @@ function findGuide(slug) {
   return null;
 }
 
-// root は pageInfo が返すサイトのルートへの相対パス（'./' か '../'）
+// root は pageInfo が返すサイトのルートへの相対パス（'./' か '../'）。home の STEP はトップを指す
 function stepHref(root, step) {
+  if (step.home) return root + 'index.html';
   return root + 'steps/' + step.slug + '.html';
+}
+
+function homeStep() {
+  for (var i = 0; i < WERISUPP_STEPS.length; i++) {
+    if (WERISUPP_STEPS[i].home) return WERISUPP_STEPS[i];
+  }
+  return null;
+}
+
+// トップを最後まで読んだ印（home の STEP のやることを全部済みにする）。もう済んでいたら何もせず null を返す
+function markHomeRead(storage) {
+  var home = homeStep();
+  if (!home) return null;
+  var progress = readProgress(storage);
+  if ((progress.done[home.slug] || []).length === home.todos.length) return null;
+  home.todos.forEach(function (_, i) { progress = setTodo(storage, home.slug, i, true); });
+  return progress;
 }
 
 function guideHref(root, guide) {
@@ -263,8 +279,9 @@ if (typeof document !== 'undefined') {
       return node;
     }
 
+    // STEP と数字の間で改行されないよう、間は改行しない空白（\u00a0）にする
     function stepLabel(n) {
-      return 'STEP ' + circled(n);
+      return 'STEP\u00a0' + n;
     }
 
     function buildDrawer(info, progress) {
@@ -285,11 +302,11 @@ if (typeof document !== 'undefined') {
         var ol = el('ol', { class: 'site-drawer-steps' });
         WERISUPP_STEPS.forEach(function (s) {
           if (s.stage !== stage.key) return;
-          var body = [el('span', { class: 'n' }, [circled(s.n)]), el('span', { class: 't' }, [s.title])];
+          var body = [el('span', { class: 'n' }, [String(s.n)]), el('span', { class: 't' }, [s.title])];
           var item;
           if (s.ready) {
             item = el('a', { class: 'site-drawer-step', href: stepHref(root, s) }, body);
-            if (info.step === s.n) item.setAttribute('aria-current', 'page');
+            if (info.step === s.n || (s.home && info.kind === 'map')) item.setAttribute('aria-current', 'page');
           } else {
             body.push(el('small', { class: 'site-drawer-pending' }, ['準備中']));
             item = el('span', { class: 'site-drawer-step is-pending' }, body);
@@ -423,7 +440,7 @@ if (typeof document !== 'undefined') {
       list.classList.add('is-interactive');
     }
 
-    // 記事の下部: 次のSTEP のボタン1つ。白文字の大きさを保つため、ラベルを分けずに「STEP ④ 題名」の1行にする
+    // 記事の下部: 次のSTEP のボタン1つ。白文字の大きさを保つため、ラベルを分けずに「STEP 4 題名」の1行にする（STEP と数字の間は改行しない）
     function setupStepNext(step, root) {
       var next = neighbors(step.n).next;
       var card;
@@ -449,7 +466,23 @@ if (typeof document !== 'undefined') {
 
     // トップの進み具合。チェックを1つも付けていない人（初めての人・ページを開いただけの人）には何も足さない。
     // チェックがある人には、内容の前に「前回の続き」、道筋の各段階に「済み／いまここ／まだ」を足す
-    function setupTopProgress(progress, root) {
+    // 前に足したもの（前回の続き・済み／いまここ／まだ）を外す。トップを読み終えたときに描き直すため。
+    // keepResume のときは「前回の続き」には触らない（読んでいる最中に、ページの先頭へ箱が増えたり消えたりしないように）
+    function clearTopProgress(keepResume) {
+      var sel = '.top-stage .top-badge, .top-stage .top-bar, .top-stage-count';
+      if (!keepResume) sel = '.top-resume, ' + sel;
+      Array.prototype.forEach.call(document.querySelectorAll(sel), function (node) {
+        node.parentNode.removeChild(node);
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-stage]'), function (block) {
+        block.classList.remove('is-done', 'is-current', 'is-todo');
+        if (block.getAttribute('aria-current') === 'step') block.removeAttribute('aria-current');
+      });
+    }
+
+    // live: いま読み終えたばかりのときの描き直し。道筋の印だけ直し、「前回の続き」は次に開いたときに出す
+    function setupTopProgress(progress, root, live) {
+      clearTopProgress(live);
       var status = stageStatus(progress);
       var current = null;
       var started = false;
@@ -480,14 +513,20 @@ if (typeof document !== 'undefined') {
         box.push(bar(current));
         box.push(el('p', { class: 'top-resume-count' }, [countText(current)]));
       }
-      if (last && last.ready) {
+      if (last && last.ready && !last.home) {
         box.push(el('a', { class: 'top-resume-link', href: stepHref(root, last), 'data-track': 'top_resume', 'data-track-to': String(last.n) }, [
           el('span', {}, ['続きから']),
-          el('small', {}, ['STEP' + circled(last.n) + ' ' + last.title])
+          el('small', {}, [stepLabel(last.n) + ' ' + last.title])
         ]));
       }
+      var oldResume = document.querySelector('.top-resume');
       if (wrapper && box.length > 1) {
-        wrapper.insertBefore(el('section', { class: 'top-resume', 'aria-label': '前回の続き' }, box), wrapper.firstChild);
+        var resume = el('section', { class: 'top-resume', 'aria-label': '前回の続き' }, box);
+        // 読み終えた直後は、新しく足さない。前から出ていた箱だけ、その場で中身を新しくする
+        if (oldResume) oldResume.parentNode.replaceChild(resume, oldResume);
+        else if (!live) wrapper.insertBefore(resume, wrapper.firstChild);
+      } else if (oldResume) {
+        oldResume.parentNode.removeChild(oldResume);
       }
 
       // (b) 道筋の各段階
@@ -637,7 +676,20 @@ if (typeof document !== 'undefined') {
         if (step.ready) setupStepNext(step, info.root);
         if (step.ready) setupTodos(step, progress);
       }
-      if (info.kind === 'map') setupTopProgress(progress, info.root);
+      if (info.kind === 'map') {
+        setupTopProgress(progress, info.root);
+        // 結びが半分見えたら、トップ（STEP 1）を読み終えたことにする
+        var end = document.querySelector('.top-end');
+        if (end && 'IntersectionObserver' in window) {
+          var endIo = new IntersectionObserver(function (entries) {
+            if (!entries.some(function (en) { return en.isIntersecting; })) return;
+            endIo.disconnect();
+            var updated = markHomeRead(storage);
+            if (updated) setupTopProgress(updated, info.root, true);
+          }, { threshold: 0.5 });
+          endIo.observe(end);
+        }
+      }
 
       // ===== 3. 目次自動生成 =====
       buildToc();
@@ -653,10 +705,11 @@ if (typeof module !== 'undefined') {
     WERISUPP_GUIDES: WERISUPP_GUIDES,
     WERISUPP_REDIRECTS: WERISUPP_REDIRECTS,
     WERISUPP_PROGRESS_KEY: WERISUPP_PROGRESS_KEY,
-    circled: circled,
     stepHref: stepHref,
     guideHref: guideHref,
     findStepBySlug: findStepBySlug,
+    homeStep: homeStep,
+    markHomeRead: markHomeRead,
     pageInfo: pageInfo,
     neighbors: neighbors,
     readProgress: readProgress,
