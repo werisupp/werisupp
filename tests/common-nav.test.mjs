@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const {
@@ -15,7 +15,6 @@ const {
   homeStep,
   markHomeRead,
   WERISUPP_PROGRESS_KEY,
-  circled,
   pageInfo,
   neighbors,
   readProgress,
@@ -80,12 +79,6 @@ test('stepHref・guideHref・findStepBySlug', () => {
   assert.equal(guideHref('../', WERISUPP_GUIDES[2]), '../guides/rest.html');
   assert.equal(findStepBySlug('agent').n, 6);
   assert.equal(findStepBySlug('nothing'), null);
-});
-
-test('circled は1〜16を丸数字にする', () => {
-  assert.equal(circled(1), '①');
-  assert.equal(circled(3), '③');
-  assert.equal(circled(16), '⑯');
 });
 
 test('pageInfo はルート直下を判定する', () => {
@@ -431,4 +424,18 @@ test('公開するページに「脱出」がなく、記事の STEP の札は�
     assert.ok(!html.includes('脱出'), `${f} に「脱出」がない`);
     assert.ok(!/脱出STEP|<span class="step-kicker">STEP[①-⑭]/.test(html), `${f} の STEP の札は数字で書く`);
   }
+});
+
+// 2026-12-27 オーナーの判断: STEP は丸数字を使わず「STEP 4」の形（トップと同じ）。STEP と数字の間は改行しない空白
+test('どのページ・メニュー・ボタンにも丸数字の STEP がない', () => {
+  const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const dir = (d) => readdirSync(new URL(`../${d}/`, import.meta.url)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`);
+  const files = ['index.html', 'about.html', 'privacy.html', ...dir('steps'), ...dir('guides'), ...dir('tool'), 'common.js', 'top.js'].filter((f) => existsSync(new URL(`../${f}`, import.meta.url)));
+  for (const f of files) {
+    const src = read(f);
+    assert.ok(!/STEP\s*[①-⑳]/.test(src), `${f} に「STEP①」の形がない`);
+    assert.ok(!/STEP[^<]{0,6}から[①-⑳]/.test(src), `${f} に「STEP 1から⑭」の形がない`);
+  }
+  const js = read('common.js');
+  assert.ok(js.includes("'STEP\\u00a0' + n"), 'メニュー・次のSTEPのボタンは STEP と数字の間で改行しない');
 });

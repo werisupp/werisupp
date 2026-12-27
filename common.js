@@ -62,10 +62,6 @@ var WERISUPP_REDIRECTS = {
 // 形は { last: 最後に開いた STEP の番号, done: { slug: [チェックしたやることの添字] } }。古い v1 は読まない
 var WERISUPP_PROGRESS_KEY = 'werisupp.progress.v2';
 
-function circled(n) {
-  return String.fromCharCode(0x2460 + n - 1);
-}
-
 function findStep(n) {
   for (var i = 0; i < WERISUPP_STEPS.length; i++) {
     if (WERISUPP_STEPS[i].n === n) return WERISUPP_STEPS[i];
@@ -283,8 +279,9 @@ if (typeof document !== 'undefined') {
       return node;
     }
 
+    // STEP と数字の間で改行されないよう、間は改行しない空白（\u00a0）にする
     function stepLabel(n) {
-      return 'STEP ' + circled(n);
+      return 'STEP\u00a0' + n;
     }
 
     function buildDrawer(info, progress) {
@@ -305,7 +302,7 @@ if (typeof document !== 'undefined') {
         var ol = el('ol', { class: 'site-drawer-steps' });
         WERISUPP_STEPS.forEach(function (s) {
           if (s.stage !== stage.key) return;
-          var body = [el('span', { class: 'n' }, [circled(s.n)]), el('span', { class: 't' }, [s.title])];
+          var body = [el('span', { class: 'n' }, [String(s.n)]), el('span', { class: 't' }, [s.title])];
           var item;
           if (s.ready) {
             item = el('a', { class: 'site-drawer-step', href: stepHref(root, s) }, body);
@@ -443,7 +440,7 @@ if (typeof document !== 'undefined') {
       list.classList.add('is-interactive');
     }
 
-    // 記事の下部: 次のSTEP のボタン1つ。白文字の大きさを保つため、ラベルを分けずに「STEP ④ 題名」の1行にする
+    // 記事の下部: 次のSTEP のボタン1つ。白文字の大きさを保つため、ラベルを分けずに「STEP 4 題名」の1行にする（STEP と数字の間は改行しない）
     function setupStepNext(step, root) {
       var next = neighbors(step.n).next;
       var card;
@@ -519,7 +516,7 @@ if (typeof document !== 'undefined') {
       if (last && last.ready && !last.home) {
         box.push(el('a', { class: 'top-resume-link', href: stepHref(root, last), 'data-track': 'top_resume', 'data-track-to': String(last.n) }, [
           el('span', {}, ['続きから']),
-          el('small', {}, ['STEP' + circled(last.n) + ' ' + last.title])
+          el('small', {}, [stepLabel(last.n) + ' ' + last.title])
         ]));
       }
       var oldResume = document.querySelector('.top-resume');
@@ -708,7 +705,6 @@ if (typeof module !== 'undefined') {
     WERISUPP_GUIDES: WERISUPP_GUIDES,
     WERISUPP_REDIRECTS: WERISUPP_REDIRECTS,
     WERISUPP_PROGRESS_KEY: WERISUPP_PROGRESS_KEY,
-    circled: circled,
     stepHref: stepHref,
     guideHref: guideHref,
     findStepBySlug: findStepBySlug,
