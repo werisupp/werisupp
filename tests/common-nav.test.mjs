@@ -446,3 +446,14 @@ test('トップの最初の絵は 1b で、幅・高さと代わりの説明文�
   assert.match(html, /<img class="top-hero-img" id="top-hero-img" src="\.\/image\/top\/hero-1b\.jpg" alt="左: [^"]+。右: [^"]+" width="1170" height="656">/);
   assert.ok(!existsSync(new URL('../image/top/hero.jpg', import.meta.url)), '使わなくなった hero.jpg は消した');
 });
+
+// 2026-12-27 オーナーの判断: うぇりの吹き出しは入口も4つの問いも同じ形。トップでは「左端だけ縦に色の線」を使わない
+test('トップの吹き出しは1つの形で、左端だけの縦線を使わない', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(!html.includes('top-msg-voice') && !css.includes('top-msg-voice'), '吹き出しの別の見た目を残さない');
+  assert.equal((html.match(/class="top-msg[ "]/g) || []).length, 5, '吹き出しは5つ');
+  const top = css.slice(css.indexOf('/* ===== 8. トップページ'), css.indexOf('/* ----- ここから下は、ほかのページも使う部品 ----- */'));
+  const rules = top.split('}').filter((r) => /border-left\s*:\s*\d/.test(r) && !/::after|::before/.test(r));
+  assert.deepEqual(rules, [], 'トップに左端だけの縦線がない');
+});

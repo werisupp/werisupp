@@ -866,9 +866,10 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .top-part-head h2 { font-size: var(--fs-hero); font-weight: 900; line-height: 1.35; }
 .top-part-head + .top-sec { padding-top: 32px; }
 
-/* 休んでいい: 悩みのすぐあとに置く囲み。4つの問い（青の太線）とは別のものに見えるよう、緑の淡い面と左の線で囲む */
-.top-rest { display: flex; flex-direction: column; gap: 10px; margin: 40px 20px 0; padding: 20px 18px; border-left: 4px solid var(--c-good); border-radius: 4px 16px 16px 4px; background: var(--c-good-weak); }
-.top-rest h2 { color: var(--c-good); font-size: var(--fs-title); font-weight: 900; line-height: 1.5; }
+/* 休んでいい: 悩みのすぐあとに置く、画面の幅いっぱいの淡い緑の帯（線・影・グラデーションなし）。
+   本文の幅はそのままで、背景だけを画面の端まで広げる（広げた分は box-shadow で塗り、clip-path で上下にはみ出さないようにする） */
+.top-rest { display: flex; flex-direction: column; gap: 10px; margin: 64px 0 0; padding: 40px 20px 44px; background: var(--c-good-weak); box-shadow: 0 0 0 100vmax var(--c-good-weak); clip-path: inset(0 -100vmax); }
+.top-rest h2 { font-size: var(--fs-title); font-weight: 900; line-height: 1.5; }
 .top-rest-key { color: var(--c-good); font-weight: 700; }
 .top-rest p { font-size: var(--fs-small); line-height: 1.8; }
 .top-rest .top-arrow-link { font-size: var(--fs-body); }
@@ -1214,18 +1215,14 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 
 
 
-/* うぇりからのメッセージ: 4つの問いの最後に1つずつ。アイコンと吹き出しで伝え、名前は読み上げだけ（入口の体験も同じ形） */
+/* うぇりの吹き出し: 入口の体験も、4つの問いの最後のメッセージも同じ1つの形（アイコンと吹き出しで伝え、名前は読み上げだけ） */
 .top-msg { display: flex; flex-direction: column; gap: 10px; margin: 32px 20px 0; }
+.top-sec .top-msg { margin: 8px 0 0; } /* 節の中に置くときは、節の左右の余白を使う */
 .top-msg-who { display: flex; align-items: center; gap: 10px; }
 .top-msg-who img { flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
-.top-msg-body { position: relative; padding: 18px 18px; border: 2px solid var(--c-accent); border-radius: 4px 18px 18px 18px; background: var(--c-accent-weak); font-size: var(--fs-title); font-weight: 700; line-height: 1.8; }
-.top-msg-body::before { content: ''; position: absolute; top: -10px; left: 14px; border: 8px solid transparent; border-top: 0; border-bottom: 10px solid var(--c-accent); }
-.top-msg-body::after { content: ''; position: absolute; top: -6px; left: 16px; border: 6px solid transparent; border-top: 0; border-bottom: 8px solid var(--c-accent-weak); }
-/* 入口の体験は、メッセージと同じ形で、色を控えめに */
-.top-sec .top-msg-voice { margin: 8px 0 0; }
-.top-msg-voice .top-msg-body { border-color: var(--c-line); background: var(--c-surface); font-size: var(--fs-body); font-weight: 400; }
-.top-msg-voice .top-msg-body::before { border-bottom-color: var(--c-line); }
-.top-msg-voice .top-msg-body::after { border-bottom-color: var(--c-surface); }
+.top-msg-body { position: relative; padding: 18px 18px; border: 2px solid var(--c-line); border-radius: 4px 18px 18px 18px; background: var(--c-surface); font-size: var(--fs-body); font-weight: 400; line-height: 1.8; }
+.top-msg-body::before { content: ''; position: absolute; top: -10px; left: 14px; border: 8px solid transparent; border-top: 0; border-bottom: 10px solid var(--c-line); }
+.top-msg-body::after { content: ''; position: absolute; top: -6px; left: 16px; border: 6px solid transparent; border-top: 0; border-bottom: 8px solid var(--c-surface); }
 
 /* 悩みの4つ: 番号で下の4つの問いと対応させる */
 .top-chk-text { align-self: center; text-wrap: pretty; } /* 押せる項目は幅が狭いので、行をそろえず詰めて折り返す */
