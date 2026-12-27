@@ -299,7 +299,7 @@ test('メニューと最後のSTEPのボタンは、トップを「トップ」�
 test('トップは STEP 1 の中身を持ち、「休んでいい」は悪循環より前にある', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   // 2026-12-26 オーナー承認の構成: 入口 → 問い1（教わらない・上司）→ 問い2（物差し・価値）→ 問い3（契約・いる場所）→ 問い4（まとめ〜結び）
-  const order = ['atehamaru', 'yasumu', 'q1', 'tsumazuku', 'joushi', 'q2', 'monosashi', 'kachi', 'q3', 'taito', 'kaerareru', 'q4', 'matome', 'konshu', 'fuan', 'michisuji']
+  const order = ['atehamaru', 'yasumu', 'q1', 'tsumazuku', 'joushi', 'q2', 'monosashi', 'kachi', 'q3', 'taito', 'kaerareru', 'q4', 'konshu', 'fuan', 'michisuji']
     .map((id) => html.indexOf(`id="${id}"`));
   assert.ok(order.every((i) => i > 0), '節がそろっている');
   assert.deepEqual([...order].sort((a, b) => a - b), order, '節の順');
@@ -360,7 +360,7 @@ test('トップは4つの問いで区切り、節の見出しは小見出しに�
   const strip = (s) => s.replace(/<[^>]+>/g, '');
   const parts = [...html.matchAll(/<section class="top-part" id="(q\d)"[^>]*>[\s\S]*?<h2 id="q\d-h">([^<]+)<\/h2>/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(parts, [['q1', '「私がダメだから？」'], ['q2', '「ほかで通用する？」'], ['q3', '「辞めるのは逃げ？」'], ['q4', '「まず何をすれば？」']]);
-  for (const id of ['tsumazuku', 'joushi', 'monosashi', 'kachi', 'taito', 'kaerareru', 'matome', 'konshu', 'fuan', 'michisuji']) {
+  for (const id of ['tsumazuku', 'joushi', 'monosashi', 'kachi', 'taito', 'kaerareru', 'konshu', 'fuan', 'michisuji']) {
     const sec = html.slice(html.indexOf(`id="${id}"`));
     assert.match(sec, /^[^>]*>\s*<h3>/, `${id} の見出しは h3`);
   }
@@ -374,10 +374,8 @@ test('トップは4つの問いで区切り、節の見出しは小見出しに�
     const part = html.slice(html.indexOf(`id="q${i}"`), i < 4 ? html.indexOf(`id="q${i + 1}"`) : html.indexOf('site-info-link'));
     assert.equal((part.match(/class="top-msg top-rv"/g) || []).length, 1, `問い${i}のメッセージは1つ`);
   }
-  // まとめは新しい流れ（上司 → 転職（価値） → 会社）の順
-  const recap = strip(html.slice(html.indexOf('id="matome"'), html.indexOf('id="konshu"')));
-  const at = (w) => recap.indexOf(w);
-  assert.ok(at('上司のこと') < at('転職のこと') && at('転職のこと') < at('会社のこと'), 'まとめの順');
+  // 3つのまとめは、各問いのメッセージと重なるので外した（2026-12-27）
+  assert.ok(!html.includes('id="matome"'));
 });
 
 // 2026-12-27 オーナーの判断: 固定ボタンをやめ、STEP 2 のボタンは問い4のメッセージのあと。「脱出」はトップで使わない
@@ -390,17 +388,19 @@ test('トップの STEP 2 のボタンは問い4のメッセージのあとに�
   const btn = q4.indexOf('class="top-go-btn" href="./steps/browse-jobs.html"');
   assert.ok(btn > q4.lastIndexOf('class="top-msg top-rv"'), 'メッセージのあと');
   const text = q4.replace(/<[^>]+>/g, '');
-  assert.ok(text.includes('STEP 2へ進む') && text.includes('私を必要としてくれる会社を探してみる') && text.includes('まずは求人を見るだけで大丈夫'));
+  assert.ok(text.includes('STEP 2へ進む') && text.includes('私を必要としてくれる会社を探してみる'));
   assert.ok(!html.includes('脱出'));
+  // 文の中のかぎかっこは「」（かぎかっこの中に入る場合だけ『』。今のトップには入れ子がない）
+  assert.ok(!html.includes('『'));
   assert.ok(html.replace(/<[^>]+>/g, '').includes('自分を活かせる場所に出会うまでの道筋'));
 });
 
-// 2026-12-27 オーナーの判断: 文字の大きさは style.css の変数（9つ）から選び、トップで個別の値を書かない
+// 2026-12-27 オーナーの判断: 文字の大きさは style.css の変数（6つ以下）から選び、トップで個別の値を書かない
 test('トップの文字の大きさは変数だけで決める', () => {
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   const top = css.slice(css.indexOf('/* ===== 8. トップページ'), css.indexOf('/* ----- ここから下は、ほかのページも使う部品'));
   const vars = [...top.matchAll(/--fs-[a-z]+:\s*([^;]+);/g)].map((m) => m[1]);
-  assert.ok(vars.length <= 9, '大きさは9つまで');
+  assert.ok(vars.length <= 6, '大きさは6つまで');
   const raw = [...top.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1].trim()).filter((v) => !v.startsWith('var(--fs-'));
   assert.deepEqual(raw, [], '個別の値がない');
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');

@@ -782,18 +782,14 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 /* 試作の「良い側」の色は、サイトの緑ではなくアクセントの青 */
 .top-page { --top-good: var(--c-accent); --top-good-weak: var(--c-accent-weak); --band: #005BAC; }
 
-/* 文字の大きさ（2026-12-27 オーナーの判断）: トップの文字はすべてこの9つから選ぶ。同じ役割は同じ大きさ。
+/* 文字の大きさ（2026-12-27 オーナーの判断）: トップの文字はすべてこの5つから選ぶ。同じ役割は同じ大きさ。
    画面の幅では変えない（行に収めるために小さくせず、文節ごとの折り返しで整える） */
 .top-page {
-  --fs-hero: 1.75rem;      /* 最初の見出し */
-  --fs-question: 1.875rem; /* 問いの見出し */
-  --fs-heading: 1.375rem;  /* 小見出し（節の見出し）。図の中の大きな記号・番号も */
-  --fs-title: 1.125rem;    /* 小さな見出し・強調（囲みの題、うぇりからのメッセージ、図の強調） */
-  --fs-num: 2.5rem;        /* 強調の数字（4割・6割・問いの番号） */
-  --fs-body: 1rem;         /* 本文 */
-  --fs-small: 0.875rem;    /* 本文（図・表・返事・説明の中） */
-  --fs-note: 0.8125rem;    /* 補足・ラベル・出典 */
-  --fs-tiny: 0.75rem;      /* 札（おすすめ・歓迎・必須・短所・強み・広告表記） */
+  --fs-hero: 1.75rem;     /* 最初の見出し・問いの見出し・強調の数字（4割・6割・問いの番号） */
+  --fs-heading: 1.375rem; /* 小見出し（節の見出し）。図の中の大きな記号も */
+  --fs-title: 1.125rem;   /* 小さな見出し・強調（囲みの題、うぇりからのメッセージ、図の強調） */
+  --fs-body: 1rem;        /* 本文 */
+  --fs-small: 0.875rem;   /* 補足・出典・ラベル・札、図や表・返事の中の文 */
 }
 
 /* 文字: 本文は Noto Sans JP、見出しとロゴは Zen Kaku Gothic New（index.html が Google Fonts から読み込む） */
@@ -830,7 +826,7 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .top-page .site-logo, .top-page .site-logo:hover { color: var(--c-accent); font-size: var(--fs-title); font-weight: 900; }
 .top-page .site-menu-btn { color: var(--c-text); }
 .top-page .site-menu-btn:hover { background: var(--c-surface); }
-.top-page .site-pr-banner { max-width: 560px; margin: 0 auto; padding: 6px 16px; border: 0; background: var(--c-bg); font-size: var(--fs-tiny); line-height: 1.85; text-align: left; }
+.top-page .site-pr-banner { max-width: 560px; margin: 0 auto; padding: 6px 16px; border: 0; background: var(--c-bg); font-size: var(--fs-small); line-height: 1.85; text-align: left; }
 .top-page .top-resume-link, .top-page .top-resume-link:hover, .top-page .top-badge.is-current { color: var(--c-bg); }
 
 /* 枠: スマホでは画面いっぱい、広い画面では 560px の列を、淡い灰色の上に置く */
@@ -841,7 +837,7 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 
 /* 最初の画面: 青の帯 */
 .top-hero { display: flex; flex-direction: column; gap: 14px; padding: 28px 20px 30px; background: var(--band); color: #fff; }
-.top-hero-kicker { color: var(--c-band-sub); font-size: var(--fs-note); }
+.top-hero-kicker { color: var(--c-band-sub); font-size: var(--fs-small); }
 .top-hero h1 { color: #fff; font-size: var(--fs-hero); font-weight: 900; line-height: 1.5; }
 .top-hero-turn { display: block; color: #CFE6FF; font-size: var(--fs-title); line-height: 1.6; transition: opacity 0.6s 0.5s, transform 0.6s 0.5s; }
 .top-js .top-hero:not(.is-on) .top-hero-turn { opacity: 0; transform: translateY(8px); }
@@ -853,8 +849,8 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .top-who { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--c-line); border-bottom: 1px solid var(--c-line); }
 .top-who img { flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
 .top-who b { display: block; font-size: var(--fs-small); }
-.top-who span { display: block; color: var(--c-sub); font-size: var(--fs-note); }
-.top-who .top-who-time { margin-left: auto; color: var(--c-sub); font-size: var(--fs-note); white-space: nowrap; }
+.top-who span { display: block; color: var(--c-sub); font-size: var(--fs-small); }
+.top-who .top-who-time { margin-left: auto; color: var(--c-sub); font-size: var(--fs-small); white-space: nowrap; }
 
 /* 節 */
 .top-main { padding: 0 0 24px; }
@@ -866,8 +862,8 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .top-part { scroll-margin-top: calc(var(--header-h) + 16px); }
 .top-part-head { display: flex; flex-direction: column; gap: 6px; margin: 72px 20px 0; padding-top: 18px; border-top: 4px solid var(--c-accent); }
 .top-part-label { display: flex; align-items: baseline; gap: 6px; color: var(--c-accent); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.08em; }
-.top-part-label b { font-family: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif; font-size: var(--fs-num); font-weight: 900; line-height: 1; letter-spacing: 0; }
-.top-part-head h2 { font-size: var(--fs-question); font-weight: 900; line-height: 1.35; }
+.top-part-label b { font-family: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif; font-size: var(--fs-hero); font-weight: 900; line-height: 1; letter-spacing: 0; }
+.top-part-head h2 { font-size: var(--fs-hero); font-weight: 900; line-height: 1.35; }
 .top-part-head + .top-sec { padding-top: 32px; }
 
 /* 休んでいい: 最初の悩みのすぐあとに置く短い囲み */
@@ -877,9 +873,9 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .top-rest .top-arrow-link { font-size: var(--fs-body); }
 .top-muted { color: var(--c-sub); }
 .top-small { font-size: var(--fs-small); }
-.top-xsmall { font-size: var(--fs-note); }
+.top-xsmall { font-size: var(--fs-small); }
 .top-strong { font-weight: 700; }
-.top-pick { color: var(--c-sub); font-size: var(--fs-note); font-weight: 700; }
+.top-pick { color: var(--c-sub); font-size: var(--fs-small); font-weight: 700; }
 .top-rv { transition: opacity 0.6s, transform 0.6s; }
 .top-js:not(.top-still) .top-rv:not(.is-in) { opacity: 0; transform: translateY(18px); }
 
@@ -948,7 +944,7 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 }
 .top-node em { display: grid; place-items: center; flex: 0 0 32px; height: 32px; border-radius: 50%; background: var(--c-accent-weak); color: var(--c-accent); font-size: var(--fs-small); font-style: normal; font-weight: 700; transition: 0.3s; }
 .top-node b { display: block; font-size: var(--fs-body); line-height: 1.5; }
-.top-node small { display: block; color: var(--c-sub); font-size: var(--fs-note); line-height: 1.6; }
+.top-node small { display: block; color: var(--c-sub); font-size: var(--fs-small); line-height: 1.6; }
 .top-node.is-lit { border-color: var(--c-danger); background: var(--c-danger-weak); transform: translateX(4px); }
 .top-node.is-lit em { background: var(--c-danger); color: #fff; }
 .top-back {
@@ -972,7 +968,7 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
   width: 16px;
   padding: 6px 0;
   background: var(--c-bg);
-  font-size: var(--fs-tiny);
+  font-size: var(--fs-small);
   font-style: normal;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -999,28 +995,23 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .top-cut span { display: block; margin-top: 4px; color: var(--c-sub); font-size: var(--fs-small); line-height: 1.8; }
 
 /* STEP 1 の記事から入れた部品。箱とグラデーションは増やさず、線と文字の強弱で区切る（2026-12-16 見直し） */
-.top-src { display: block; color: var(--c-sub); font-size: var(--fs-note); line-height: 1.7; }
+.top-src { display: block; color: var(--c-sub); font-size: var(--fs-small); line-height: 1.7; }
 /* 矢印つきの文字リンク（休み方と相談先） */
 .top-arrow-link { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); font-weight: 700; }
 .top-arrow-link::after { content: '→'; }
 /* 数字のカード（4割以上・8割以上） */
 .top-stat { display: flex; flex-direction: column; gap: 8px; padding: 16px 0; border-top: 1px solid var(--c-line); border-bottom: 1px solid var(--c-line); }
 .top-stat-num { color: var(--c-accent); font-family: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif; font-size: var(--fs-body); font-weight: 900; line-height: 1.2; }
-.top-stat-num b { font-size: var(--fs-num); }
+.top-stat-num b { font-size: var(--fs-hero); }
 .top-stat-text { font-size: var(--fs-body); font-weight: 700; line-height: 1.7; }
 .top-stat-lead { color: var(--c-text); font-family: inherit; font-size: var(--fs-body); font-weight: 700; }
 /* 節の中の小見出し（教えるのが苦手な人が…・こんな上司なら…） */
 .top-subhead { margin: 24px 0 -4px; color: var(--c-accent); font-size: var(--fs-small); font-weight: 700; }
-/* 番号つきの囲み（ここまでの話を3つのポイントで。番号がないものは理由の1項目） */
-.top-numcards { display: flex; flex-direction: column; gap: 12px; }
-.top-numcard { display: flex; align-items: flex-start; gap: 14px; padding: 18px 16px; border-radius: 16px; background: var(--c-surface); }
-.top-numcard-n { flex: none; color: var(--c-accent); font-family: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif; font-size: var(--fs-heading); font-weight: 900; line-height: 1.2; }
-.top-numcard-label { display: block; color: var(--c-accent); font-size: var(--fs-note); }
 /* こんな上司なら: ✓の一覧 */
 .top-checks { padding: 4px 16px; list-style: none; border: 1px solid var(--c-line); border-radius: 16px; background: var(--c-bg); font-size: var(--fs-body); line-height: 1.7; }
 .top-checks li { display: flex; align-items: center; gap: 10px; padding: 12px 0; }
 .top-checks li + li { border-top: 1px solid var(--c-line); }
-.top-checks-mk { display: flex; align-items: center; justify-content: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--c-accent-weak); color: var(--c-accent); font-size: var(--fs-tiny); font-weight: 700; }
+.top-checks-mk { display: flex; align-items: center; justify-content: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--c-accent-weak); color: var(--c-accent); font-size: var(--fs-small); font-weight: 700; }
 /* 「雇ってもらえてありがたい」「辞めたら申し訳ない」の箇条書き */
 .top-quotes { margin: 0 0 8px; padding-left: 1.4em; list-style: disc; }
 .top-quotes li { padding-left: 2px; }
@@ -1037,7 +1028,7 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .top-js .top-case-one:not(.is-on) { display: none; }
 .top-case-was { padding: 10px 12px; border-radius: 10px; background: var(--c-danger-weak); color: var(--c-sub); font-size: var(--fs-small); line-height: 1.7; }
 .top-case-got { padding: 10px 12px; border: 2px solid var(--top-good); border-radius: 10px; background: var(--top-good-weak); font-size: var(--fs-body); font-weight: 700; line-height: 1.7; }
-.top-case-got small { display: block; color: var(--c-accent); font-size: var(--fs-note); }
+.top-case-got small { display: block; color: var(--c-accent); font-size: var(--fs-small); }
 .top-case.is-swap .top-case-got { animation: top-swap 0.45s ease; }
 /* 物差しの話: 人の切り替えと、2つの職場での言われ方 */
 .top-ruler { display: flex; flex-direction: column; gap: 22px; }
@@ -1045,12 +1036,12 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .top-ppl button {
   flex: 1;
   min-height: 46px;
-  padding: 6px 4px;
+  padding: 6px 0;
   border: 0;
   border-radius: 999px;
   background: none;
   color: var(--c-sub);
-  font-size: var(--fs-note);
+  font-size: var(--fs-small);
   font-weight: 700;
   line-height: 1.4;
   cursor: pointer;
@@ -1062,9 +1053,9 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .top-vs { display: flex; flex-direction: column; }
 .top-res { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 6px 12px; padding: 18px 16px 16px; border-radius: 18px; }
 .top-res-who { display: grid; place-items: center; grid-row: 1 / 3; width: 48px; height: 48px; border-radius: 50%; }
-.top-res-wk { color: var(--c-sub); font-size: var(--fs-note); font-weight: 700; line-height: 1.5; }
+.top-res-wk { color: var(--c-sub); font-size: var(--fs-small); font-weight: 700; line-height: 1.5; }
 .top-res-tag { padding: 10px 14px; border-radius: 4px 16px 16px 16px; font-size: var(--fs-title); font-weight: 900; line-height: 1.5; word-break: auto-phrase; transition: color 0.3s; }
-.top-res-as { position: absolute; top: -11px; right: 14px; padding: 2px 12px; border-radius: 999px; font-size: var(--fs-tiny); font-weight: 700; line-height: 1.85; }
+.top-res-as { position: absolute; top: -11px; right: 14px; padding: 2px 12px; border-radius: 999px; font-size: var(--fs-small); font-weight: 700; line-height: 1.85; }
 .top-res-as b { margin-right: 4px; }
 .top-res.is-bad { background: var(--c-danger-weak); }
 .top-res.is-bad .top-res-who, .top-res.is-bad .top-res-tag { background: var(--c-bg); color: var(--c-danger); }
@@ -1092,7 +1083,7 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 }
 
 /* 変えられるもの: 3つの方法の比べ表（転職の列は少し遅れて出る） */
-.top-cmp { width: 100%; margin: 0 -4px; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.top-cmp { width: 100%; margin: 0 -2px; border-collapse: separate; border-spacing: 2px 4px; table-layout: fixed; }
 .top-cmp caption { margin-bottom: 14px; caption-side: top; text-align: left; }
 .top-cmp thead th { padding: 10px 4px; border-radius: 12px; background: var(--c-surface); color: var(--c-sub); font-size: var(--fs-body); font-weight: 900; }
 .top-cmp thead th.is-win { position: relative; background: var(--band); box-shadow: 0 6px 16px rgba(0, 91, 172, 0.3); color: #fff; }
@@ -1104,20 +1095,20 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
   border-radius: 999px;
   background: #F5B400;
   color: #1D2939;
-  font-size: var(--fs-tiny);
+  font-size: var(--fs-small);
   font-style: normal;
   font-weight: 700;
   white-space: nowrap;
   transform: translateX(-50%);
 }
-.top-cmp-q th { padding: 10px 2px 0; color: var(--c-text); font-size: var(--fs-note); font-weight: 700; text-align: left; }
+.top-cmp-q th { padding: 10px 2px 0; color: var(--c-text); font-size: var(--fs-small); font-weight: 700; text-align: left; }
 .top-cmp td {
-  padding: 10px 2px;
+  padding: 10px 0;
   border: 2px solid transparent;
   border-radius: 12px;
   background: var(--c-danger-weak);
   color: var(--c-sub);
-  font-size: var(--fs-note);
+  font-size: var(--fs-small);
   line-height: 1.5;
   text-align: center;
   word-break: auto-phrase;
@@ -1133,7 +1124,7 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .top-rv.is-in .top-cmp td.is-win { transition-delay: 1s; transition-duration: 0.5s; }
 .top-verdict { display: flex; align-items: stretch; gap: 8px; font-size: var(--fs-small); line-height: 1.6; }
 .top-verdict p { flex: 1; padding: 12px; border-radius: 14px; text-align: center; }
-.top-verdict small { display: block; font-size: var(--fs-note); }
+.top-verdict small { display: block; font-size: var(--fs-small); }
 .top-verdict b { display: block; font-size: var(--fs-body); }
 .top-verdict-l { background: var(--c-surface); color: var(--c-sub); }
 .top-verdict-r { border: 2px solid var(--c-accent); background: var(--c-accent-weak); color: var(--c-accent); }
@@ -1159,8 +1150,8 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .top-ba .top-seg { margin-bottom: 12px; }
 .top-rows { display: flex; flex-direction: column; list-style: none; border-top: 1px solid var(--c-line); }
 .top-rows li { display: flex; align-items: center; gap: 12px; padding: 14px 2px; border-bottom: 1px solid var(--c-line); }
-.top-dot { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 50%; color: #fff; font-size: var(--fs-note); transition: background 0.35s; }
-.top-rows small { display: block; color: var(--c-sub); font-size: var(--fs-note); }
+.top-dot { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 50%; color: #fff; font-size: var(--fs-small); transition: background 0.35s; }
+.top-rows small { display: block; color: var(--c-sub); font-size: var(--fs-small); }
 .top-rows b { font-size: var(--fs-body); line-height: 1.6; }
 .top-ba.is-before .top-dot { background: var(--c-danger); }
 .top-ba.is-after .top-dot { background: var(--top-good); }
@@ -1169,19 +1160,19 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 /* あなたの価値: 自分では「当たり前」→ 求人では「欲しい経験」 */
 .top-xlate { display: flex; flex-direction: column; gap: 8px; padding: 16px 14px; border-radius: 18px; background: var(--c-surface); }
 .top-xlate-head, .top-xlate li { display: grid; grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr); align-items: center; gap: 6px; }
-.top-xlate-head { padding: 0 4px; color: var(--c-sub); font-size: var(--fs-note); font-weight: 700; }
+.top-xlate-head { padding: 0 4px; color: var(--c-sub); font-size: var(--fs-small); font-weight: 700; }
 .top-xlate-head span:last-child { color: var(--c-accent); }
 .top-xlate ul { display: flex; flex-direction: column; gap: 8px; list-style: none; }
-.top-xlate-me { height: 100%; padding: 10px; word-break: auto-phrase; border: 1px solid var(--c-line); border-radius: 12px; background: var(--c-bg); color: var(--c-sub); font-size: var(--fs-note); line-height: 1.6; }
+.top-xlate-me { height: 100%; padding: 10px; word-break: auto-phrase; border: 1px solid var(--c-line); border-radius: 12px; background: var(--c-bg); color: var(--c-sub); font-size: var(--fs-small); line-height: 1.6; }
 .top-xlate-ar { color: var(--c-accent); font-weight: 700; text-align: center; }
-.top-xlate-them { height: 100%; padding: 10px; word-break: auto-phrase; border: 2px solid var(--top-good); border-radius: 12px; background: var(--top-good-weak); font-size: var(--fs-note); font-weight: 700; line-height: 1.6; transition: opacity 0.45s, transform 0.45s; }
-.top-xlate-them em { display: table; margin: 0 0 4px; padding: 0 7px; border-radius: 999px; background: var(--c-accent); color: var(--c-bg); font-size: var(--fs-tiny); font-style: normal; }
+.top-xlate-them { height: 100%; padding: 10px; word-break: auto-phrase; border: 2px solid var(--top-good); border-radius: 12px; background: var(--top-good-weak); font-size: var(--fs-small); font-weight: 700; line-height: 1.6; transition: opacity 0.45s, transform 0.45s; }
+.top-xlate-them em { display: table; margin: 0 0 4px; padding: 0 7px; border-radius: 999px; background: var(--c-accent); color: var(--c-bg); font-size: var(--fs-small); font-style: normal; }
 .top-js:not(.top-still) .top-rv:not(.is-in) .top-xlate-them { opacity: 0; transform: translateX(-8px); }
 .top-rv.is-in .top-xlate li:nth-child(1) .top-xlate-them { transition-delay: 0.4s; }
 .top-rv.is-in .top-xlate li:nth-child(2) .top-xlate-them { transition-delay: 0.8s; }
 .top-rv.is-in .top-xlate li:nth-child(3) .top-xlate-them { transition-delay: 1.2s; }
 .top-rv.is-in .top-xlate li:nth-child(4) .top-xlate-them { transition-delay: 1.6s; }
-.top-xlate-note { color: var(--c-sub); font-size: var(--fs-note); text-align: center; }
+.top-xlate-note { color: var(--c-sub); font-size: var(--fs-small); text-align: center; }
 
 
 /* 今週の3つ・道筋: 番号の丸を縦線でつなぎ、読み進めると線が伸びて丸が点く */
@@ -1205,7 +1196,7 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 }
 .top-week li.is-lit .top-line-num { border-color: var(--c-accent); background: var(--c-accent); color: #fff; }
 .top-week b { display: block; font-size: var(--fs-body); }
-.top-week small { color: var(--c-sub); font-size: var(--fs-note); }
+.top-week small { color: var(--c-sub); font-size: var(--fs-small); }
 .top-road .top-line-num { border-color: var(--c-accent); background: var(--c-accent); color: #fff; opacity: 0.35; }
 .top-road li.is-lit .top-line-num { opacity: 1; }
 /* STEP 1 はトップそのものなので、リンクではない div（common.js が読み終えたら「済み」を付ける） */
@@ -1214,11 +1205,11 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .top-stage-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .top-stage-head b { font-size: var(--fs-body); }
 .top-stage-desc { display: block; color: var(--c-sub); font-size: var(--fs-small); line-height: 1.7; }
-.top-road em { color: var(--c-accent); font-size: var(--fs-note); font-style: normal; }
+.top-road em { color: var(--c-accent); font-size: var(--fs-small); font-style: normal; }
 /* 進み具合（common.js が「済み／いまここ／まだ」を足す） */
 .top-road .top-stage.is-current { box-shadow: inset 0 0 0 2px var(--c-accent); background: var(--c-accent-weak); }
 .top-stage .top-bar { margin: 8px 0 2px; }
-.top-stage-count { color: var(--c-sub); font-size: var(--fs-note); font-weight: 700; }
+.top-stage-count { color: var(--c-sub); font-size: var(--fs-small); font-weight: 700; }
 
 /* よくある質問（開閉） */
 .top-faq { border-bottom: 1px solid var(--c-line); }
@@ -1246,7 +1237,7 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .top-msg { display: flex; flex-direction: column; gap: 10px; margin: 32px 20px 0; }
 .top-msg-who { display: flex; align-items: center; gap: 10px; }
 .top-msg-who img { flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
-.top-msg-who p { color: var(--c-accent); font-size: var(--fs-note); font-weight: 700; }
+.top-msg-who p { color: var(--c-accent); font-size: var(--fs-small); font-weight: 700; }
 .top-msg-who b { margin-right: 2px; color: var(--c-text); font-size: var(--fs-body); }
 .top-msg-body { position: relative; padding: 18px 18px; border: 2px solid var(--c-accent); border-radius: 4px 18px 18px 18px; background: var(--c-accent-weak); font-size: var(--fs-title); font-weight: 700; line-height: 1.8; }
 .top-msg-body::before { content: ''; position: absolute; top: -10px; left: 14px; border: 8px solid transparent; border-top: 0; border-bottom: 10px solid var(--c-accent); }
@@ -1259,7 +1250,7 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 
 /* こんな毎日: 各項目に、対応する問いを添える */
 .top-chk-text { display: flex; flex-direction: column; gap: 4px; text-wrap: pretty; } /* 押せる項目は幅が狭いので、行をそろえず詰めて折り返す */
-.top-chk-q { color: var(--c-accent); font-size: var(--fs-note); font-weight: 700; }
+.top-chk-q { color: var(--c-accent); font-size: var(--fs-small); font-weight: 700; }
 .top-reply > div { overflow: hidden; }
 .top-chk .is-open .top-reply > div { margin: 6px 0 4px; padding: 12px 14px; border-radius: 12px; background: var(--c-accent-weak); }
 .top-reply p { font-size: var(--fs-small); line-height: 1.8; }
@@ -1312,10 +1303,9 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
   text-decoration: none;
 }
 .top-go-btn:hover { background: var(--go-hover); color: #fff; }
-.top-go-btn small { font-size: var(--fs-note); font-weight: 700; opacity: 0.95; }
+.top-go-btn small { font-size: var(--fs-small); font-weight: 700; opacity: 0.95; }
 .top-go-btn b { font-size: var(--fs-title); }
-.top-go-note { color: var(--c-text); font-size: var(--fs-small); font-weight: 700; }
-.top-go-sub { margin-top: 8px; color: var(--c-sub); font-size: var(--fs-note); text-align: left; }
+.top-go-sub { margin-top: 8px; color: var(--c-sub); font-size: var(--fs-small); text-align: left; }
 
 /* ----- ここから下は、ほかのページも使う部品 ----- */
 
@@ -1374,7 +1364,7 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
   border-radius: 999px;
   background: var(--c-surface);
   color: var(--c-sub);
-  font-size: var(--fs-note);
+  font-size: var(--fs-small);
   font-weight: 700;
   line-height: 1.6;
   white-space: nowrap;
@@ -1411,4 +1401,4 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
   text-decoration: none;
 }
 .top-resume-link:hover { background: var(--c-accent-dark); color: #fff; }
-.top-resume-link small { color: var(--c-band-sub); font-size: var(--fs-note); font-weight: 400; }
+.top-resume-link small { color: var(--c-band-sub); font-size: var(--fs-small); font-weight: 400; }
