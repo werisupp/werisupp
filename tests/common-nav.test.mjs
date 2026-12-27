@@ -380,7 +380,7 @@ test('トップは4つの問いで区切り、節の見出しは小見出しに�
   assert.ok(html.includes('<p class="top-stat-num"><b>4割</b>以上<span class="top-stat-lead">の大企業・中堅企業が、</span></p>'));
   // 対等な契約の図は Codex の絵（文字なし）にHTMLの文字を重ねる。幅・高さと代わりの説明文を付ける（2026-12-27）
   const deal = html.slice(html.indexOf('id="top-deal"'), html.indexOf('</figure>'));
-  assert.match(deal, /<img src="\.\/image\/top\/deal-h\.webp" alt="[^"]+" width="1200" height="383"/);
+  assert.match(deal, /<img src="\.\/image\/top\/deal-i\.webp" alt="[^"]+" width="1200" height="383"/);
   for (const w of ['時間・スキル・労働力', 'あなた', '給料', '会社', '対等な契約']) assert.ok(strip(deal).includes(w), w);
   assert.ok(!deal.includes('<svg'), '前のSVGの図は片付けた');
   // 3つのまとめは、各問いのメッセージと重なるので外した（2026-12-27）
@@ -443,7 +443,7 @@ test('どのページ・メニュー・ボタンにも丸数字の STEP がな�
 // 2026-12-27 オーナーの判断: トップの最初の絵は 1b（2つの場面）。前の絵が残らないようファイル名を変えた
 test('トップの最初の絵は 1b で、幅・高さと代わりの説明文がある', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /<img class="top-hero-img" id="top-hero-img" src="\.\/image\/top\/hero-1b\.jpg" alt="左: [^"]+。右: [^"]+" width="1170" height="656">/);
+  assert.match(html, /<img class="top-hero-img" id="top-hero-img" src="\.\/image\/top\/hero-1e\.jpg" alt="左: [^"]+。右: [^"]+" width="1170" height="656">/);
   assert.ok(!existsSync(new URL('../image/top/hero.jpg', import.meta.url)), '使わなくなった hero.jpg は消した');
 });
 
