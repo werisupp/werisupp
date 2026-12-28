@@ -37,7 +37,7 @@ test('STEP一覧は14件・番号は1から順・slugは重複なし', () => {
   assert.equal(WERISUPP_STEPS.length, 14);
   assert.deepEqual(WERISUPP_STEPS.map((s) => s.n), [...Array(14)].map((_, i) => i + 1));
   assert.equal(new Set(WERISUPP_STEPS.map((s) => s.slug)).size, 14);
-  assert.deepEqual(WERISUPP_STEPS[1], { n: 2, slug: 'browse-jobs', stage: 'know', title: '転職サイトに登録して、求人を眺める', duration: WERISUPP_STEPS[1].duration, ready: true, todos: WERISUPP_STEPS[1].todos });
+  assert.deepEqual(WERISUPP_STEPS[1], { n: 2, slug: 'browse-jobs', stage: 'know', title: '自分の経験を求める会社を、求人で見つける', duration: WERISUPP_STEPS[1].duration, ready: true, todos: WERISUPP_STEPS[1].todos });
 });
 
 test('段階は6つで、すべてのSTEPがちょうど1つの段階に入る', () => {
