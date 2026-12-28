@@ -38,7 +38,7 @@ test('STEP一覧は14件・番号は1から順・slugは重複なし', () => {
   assert.equal(WERISUPP_STEPS.length, 14);
   assert.deepEqual(WERISUPP_STEPS.map((s) => s.n), [...Array(14)].map((_, i) => i + 1));
   assert.equal(new Set(WERISUPP_STEPS.map((s) => s.slug)).size, 14);
-  assert.deepEqual(WERISUPP_STEPS[1], { n: 2, slug: 'browse-jobs', stage: 'know', title: '自分の経験を求める会社を、求人で見つける', duration: WERISUPP_STEPS[1].duration, ready: true, todos: WERISUPP_STEPS[1].todos });
+  assert.deepEqual(WERISUPP_STEPS[1], { n: 2, slug: 'browse-jobs', stage: 'know', title: '自分を必要としてくれる会社を、求人で探してみる', duration: WERISUPP_STEPS[1].duration, ready: true, todos: WERISUPP_STEPS[1].todos });
 });
 
 test('段階は6つで、すべてのSTEPがちょうど1つの段階に入る', () => {
@@ -504,8 +504,8 @@ test('トップと STEP 2 の冒頭の悩みは、同じ形のチェックで、
 });
 
 // 文節で改行できない端末（iPhone など）でも、題名が語の途中で折り返さないように、意味のまとまりに分ける
-test('titleParts は文字を変えずに、「、」「・」「」と」の後ろと「（」の前で分ける', () => {
-  assert.deepEqual(titleParts('自分の経験を求める会社を、求人で見つける'), ['自分の経験を求める会社を、', '求人で見つける']);
+test('titleParts は文字を変えずに、「、」「・」「」と」「必要と」の後ろと「（」の前で分ける', () => {
+  assert.deepEqual(titleParts('自分を必要としてくれる会社を、求人で探してみる'), ['自分を必要と', 'してくれる会社を、', '求人で探してみる']);
   assert.deepEqual(titleParts('エージェントに登録して、求人を探す・オファーを待つ'), ['エージェントに登録して、', '求人を探す・', 'オファーを待つ']);
   assert.deepEqual(titleParts('「自分の能力不足」と責めなくていい'), ['「自分の能力不足」と', '責めなくていい']);
   assert.deepEqual(titleParts('強みの材料を作る（自己分析）'), ['強みの材料を作る', '（自己分析）']);

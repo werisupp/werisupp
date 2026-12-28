@@ -21,7 +21,7 @@ const PAGES = [
   },
   {
     file: 'steps/browse-jobs.html',
-    title: '自分の経験を求める会社を、求人で見つける｜うぇりサポ',
+    title: '自分を必要としてくれる会社を、求人で探してみる｜うぇりサポ',
     description: '転職するかは、まだ決めなくて大丈夫。求人を10件眺めて、持っている経験に印をつけてみませんか。転職サイトの選び方、今の会社に情報を見せない設定、求人の見るところを順番に説明します。',
     url: `${ORIGIN}/steps/browse-jobs`,
     type: 'article',
@@ -67,7 +67,7 @@ for (const p of PAGES) {
 }
 
 test('STEP 2 の題名は、ページの見出し・メニュー・付録のリンクでそろっている', () => {
-  const title = '自分の経験を求める会社を、求人で見つける';
+  const title = '自分を必要としてくれる会社を、求人で探してみる';
   const text = (f, re) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').match(re)[1].replace(/<[^>]+>/g, '');
   assert.equal(findStepBySlug('browse-jobs').title, title);
   assert.equal(text('steps/browse-jobs.html', /<h1>([\s\S]*?)<span class="top-hero-turn">/), title);

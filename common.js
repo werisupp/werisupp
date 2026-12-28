@@ -6,7 +6,7 @@
 // トップを最後（結び）まで読むと、やることが済みになる。slug は保存済みの進み具合を引き継ぐため、もとの記事の名前のまま
 var WERISUPP_STEPS = [
   { n: 1,  slug: 'not-your-fault',         stage: 'notice',   title: '「自分の能力不足」と責めなくていい', duration: '～10分', ready: true, home: true, todos: ['トップを最後まで読む'] },
-  { n: 2,  slug: 'browse-jobs',            stage: 'know',     title: '自分の経験を求める会社を、求人で見つける', duration: '～1時間', ready: true, todos: ['転職サイトに登録する（希望条件はざっくりでよい）', '求人を10件ほど眺める', '必須・歓迎の欄で、自分が持っている経験や知識に印をつける'] },
+  { n: 2,  slug: 'browse-jobs',            stage: 'know',     title: '自分を必要としてくれる会社を、求人で探してみる', duration: '～1時間', ready: true, todos: ['転職サイトに登録する（希望条件はざっくりでよい）', '求人を10件ほど眺める', '必須・歓迎の欄で、自分が持っている経験や知識に印をつける'] },
   { n: 3,  slug: 'strengths',              stage: 'material', title: '強みの材料を作る（自己分析）', duration: '～24時間（繰り返し）', ready: true, todos: ['強みの見本を見る', '言えそうな強みを3つメモする', '強みをエピソードにして1つ書く'] },
   { n: 4,  slug: 'career-inventory',       stage: 'material', title: '業務を棚卸しして、職務経歴をまとめる', duration: '～6時間', ready: true, todos: ['これまでの業務を書き出す', '業務ごとに、使った知識・経験を書き添える'] },
   { n: 5,  slug: 'job-axis',               stage: 'decide',   title: '転職の軸を決める', duration: '～2時間', ready: true, todos: ['今の職場への不満を5〜10個書き出す', '書き出した不満を「希望条件＋理由」に変える', '譲れない条件を上位3つに絞る'] },
@@ -107,10 +107,10 @@ function markHomeRead(storage) {
   return progress;
 }
 
-// 題名を意味のまとまりに分ける（「、」「・」「」と」の後ろと、「（」の前）。文字は変えない。
+// 題名を意味のまとまりに分ける（「、」「・」「」と」「必要と」の後ろと、「（」の前）。文字は変えない。
 // 文節で改行できない端末（iPhone など）でも、語の途中で折り返さないようにするため
 function titleParts(title) {
-  return title.replace(/、|・|」と|（/g, function (m) { return m === '（' ? '\n' + m : m + '\n'; }).split('\n');
+  return title.replace(/、|・|」と|必要と|（/g, function (m) { return m === '（' ? '\n' + m : m + '\n'; }).split('\n');
 }
 
 function guideHref(root, guide) {
