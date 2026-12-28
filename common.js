@@ -59,6 +59,10 @@ var WERISUPP_REDIRECTS = {
   16: '/steps/resignation'
 };
 
+// 全ページ上部の広告表記。文節で改行できない端末でも語の途中で割れないように、まとまりに分けて表示する
+// （HTML に書いた文と同じ。文言を変えるときは各 HTML とここの両方を直す）
+var WERISUPP_PR_PARTS = ['当サイトは', 'アフィリエイト広告（PR）を', '利用しています'];
+
 // 進み具合の記録（このブラウザの localStorage だけに保存し、どこにも送らない）。
 // 形は { last: 最後に開いた STEP の番号, done: { slug: [チェックしたやることの添字] } }。古い v1 は読まない
 var WERISUPP_PROGRESS_KEY = 'werisupp.progress.v2';
@@ -223,13 +227,21 @@ function stageStatus(progress) {
 if (typeof document !== 'undefined') {
 
   // ===== 広告表記（全ページの上部） =====
-  // 作り替えたページは HTML に固定で置いてある（JavaScript が動かなくても出るように）。無いページだけ作る
+  // 作り替えたページは HTML に固定で置いてある（JavaScript が動かなくても出るように）。無いページだけ作る。
+  // どちらも、中の文は語のまとまり（WERISUPP_PR_PARTS）に分けて表示する
   document.addEventListener('DOMContentLoaded', function () {
-    if (document.querySelector('.site-pr-banner')) return;
-    var banner = document.createElement('div');
-    banner.className = 'site-pr-banner';
-    banner.textContent = '当サイトはアフィリエイト広告（PR）を利用しています';
-    document.body.insertBefore(banner, document.body.firstChild);
+    var banner = document.querySelector('.site-pr-banner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.className = 'site-pr-banner';
+      document.body.insertBefore(banner, document.body.firstChild);
+    }
+    banner.textContent = '';
+    WERISUPP_PR_PARTS.forEach(function (part) {
+      var span = document.createElement('span');
+      span.textContent = part;
+      banner.appendChild(span);
+    });
   });
 
   // ===== 計測の口 =====
@@ -723,6 +735,7 @@ if (typeof module !== 'undefined') {
     guideHref: guideHref,
     findStepBySlug: findStepBySlug,
     titleParts: titleParts,
+    WERISUPP_PR_PARTS: WERISUPP_PR_PARTS,
     homeStep: homeStep,
     markHomeRead: markHomeRead,
     pageInfo: pageInfo,
