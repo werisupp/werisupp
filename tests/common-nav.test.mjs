@@ -514,3 +514,10 @@ test('titleParts は文字を変えずに、「、」「・」「」と」の後
     assert.equal(titleParts(t).join(''), t);
   }
 });
+
+// 2026-12-28 オーナーの指定: 進むための緑のボタンは、全ページでトップと同じ色。ページごとに --go を上書きしない
+test('緑のボタンの色（--go・--go-hover）は :root の1か所だけで決める', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.equal((css.match(/--go\s*:/g) || []).length, 1);
+  assert.equal((css.match(/--go-hover\s*:/g) || []).length, 1);
+});

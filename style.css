@@ -1389,8 +1389,7 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 
 
 /* ===== 9. トップと同じ見た目の記事（body に top-page と art-page を付ける。STEP 2・付録「求人票の読み方」） =====
-   部品と文字の大きさはトップ（.top-*・--fs-*）を使い、記事だけの部品を .art-* で足す。左端だけの縦線と、色が移り変わる塗りは使わない */
-.art-page { --go: #1E8A45; --go-hover: #187339; }
+   部品と文字の大きさはトップ（.top-*・--fs-*）を使い、記事だけの部品を .art-* で足す。左端だけの縦線と、色が移り変わる塗りは使わない（緑のボタンだけは、トップと同じ --go の色のまま） */
 .art-page .top-go-btn { box-shadow: none; }
 .art-page mark { background: none; color: inherit; }
 .art-page .pr-note { margin: 0; font-size: var(--fs-small); }
