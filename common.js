@@ -6,7 +6,7 @@
 // トップを最後（結び）まで読むと、やることが済みになる。slug は保存済みの進み具合を引き継ぐため、もとの記事の名前のまま
 var WERISUPP_STEPS = [
   { n: 1,  slug: 'not-your-fault',         stage: 'notice',   title: '「自分の能力不足」と責めなくていい', duration: '～10分', ready: true, home: true, todos: ['トップを最後まで読む'] },
-  { n: 2,  slug: 'browse-jobs',            stage: 'know',     title: '転職サイトに登録して、求人を眺める', duration: '～1時間', ready: true, todos: ['転職サイトに登録する（希望条件はざっくりでよい）', '求人を10件ほど眺める', '必須・歓迎の欄で、自分が持っている経験や知識に印をつける'] },
+  { n: 2,  slug: 'browse-jobs',            stage: 'know',     title: '自分を必要としてくれる会社を、求人で探してみる', duration: '～1時間', ready: true, todos: ['転職サイトに登録する（希望条件はざっくりでよい）', '求人を10件ほど眺める', '必須・歓迎の欄で、自分が持っている経験や知識に印をつける'] },
   { n: 3,  slug: 'strengths',              stage: 'material', title: '強みの材料を作る（自己分析）', duration: '～24時間（繰り返し）', ready: true, todos: ['強みの見本を見る', '言えそうな強みを3つメモする', '強みをエピソードにして1つ書く'] },
   { n: 4,  slug: 'career-inventory',       stage: 'material', title: '業務を棚卸しして、職務経歴をまとめる', duration: '～6時間', ready: true, todos: ['これまでの業務を書き出す', '業務ごとに、使った知識・経験を書き添える'] },
   { n: 5,  slug: 'job-axis',               stage: 'decide',   title: '転職の軸を決める', duration: '～2時間', ready: true, todos: ['今の職場への不満を5〜10個書き出す', '書き出した不満を「希望条件＋理由」に変える', '譲れない条件を上位3つに絞る'] },
@@ -59,6 +59,10 @@ var WERISUPP_REDIRECTS = {
   16: '/steps/resignation'
 };
 
+// 全ページ上部の広告表記。文節で改行できない端末でも語の途中で割れないように、まとまりに分けて表示する
+// （HTML に書いた文と同じ。文言を変えるときは各 HTML とここの両方を直す）
+var WERISUPP_PR_PARTS = ['当サイトは', 'アフィリエイト広告（PR）を', '利用しています'];
+
 // 進み具合の記録（このブラウザの localStorage だけに保存し、どこにも送らない）。
 // 形は { last: 最後に開いた STEP の番号, done: { slug: [チェックしたやることの添字] } }。古い v1 は読まない
 var WERISUPP_PROGRESS_KEY = 'werisupp.progress.v2';
@@ -105,6 +109,12 @@ function markHomeRead(storage) {
   if ((progress.done[home.slug] || []).length === home.todos.length) return null;
   home.todos.forEach(function (_, i) { progress = setTodo(storage, home.slug, i, true); });
   return progress;
+}
+
+// 題名を意味のまとまりに分ける（「、」「・」「」と」「必要と」の後ろと、「（」の前）。文字は変えない。
+// 文節で改行できない端末（iPhone など）でも、語の途中で折り返さないようにするため
+function titleParts(title) {
+  return title.replace(/、|・|」と|必要と|（/g, function (m) { return m === '（' ? '\n' + m : m + '\n'; }).split('\n');
 }
 
 function guideHref(root, guide) {
@@ -217,13 +227,21 @@ function stageStatus(progress) {
 if (typeof document !== 'undefined') {
 
   // ===== 広告表記（全ページの上部） =====
-  // 作り替えたページは HTML に固定で置いてある（JavaScript が動かなくても出るように）。無いページだけ作る
+  // 作り替えたページは HTML に固定で置いてある（JavaScript が動かなくても出るように）。無いページだけ作る。
+  // どちらも、中の文は語のまとまり（WERISUPP_PR_PARTS）に分けて表示する
   document.addEventListener('DOMContentLoaded', function () {
-    if (document.querySelector('.site-pr-banner')) return;
-    var banner = document.createElement('div');
-    banner.className = 'site-pr-banner';
-    banner.textContent = '当サイトはアフィリエイト広告（PR）を利用しています';
-    document.body.insertBefore(banner, document.body.firstChild);
+    var banner = document.querySelector('.site-pr-banner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.className = 'site-pr-banner';
+      document.body.insertBefore(banner, document.body.firstChild);
+    }
+    banner.textContent = '';
+    WERISUPP_PR_PARTS.forEach(function (part) {
+      var span = document.createElement('span');
+      span.textContent = part;
+      banner.appendChild(span);
+    });
   });
 
   // ===== 計測の口 =====
@@ -285,6 +303,11 @@ if (typeof document !== 'undefined') {
       return 'STEP\u00a0' + n;
     }
 
+    // まとまりごとの span（style.css の .title-part で、まとまりの途中では折り返さない。幅に入らないときだけ中で折り返す）
+    function titleNodes(title) {
+      return titleParts(title).map(function (part) { return el('span', { class: 'title-part' }, [part]); });
+    }
+
     function buildDrawer(info, progress) {
       var root = info.root;
       function navLink(href, text, current) {
@@ -303,7 +326,7 @@ if (typeof document !== 'undefined') {
         var ol = el('ol', { class: 'site-drawer-steps' });
         WERISUPP_STEPS.forEach(function (s) {
           if (s.stage !== stage.key) return;
-          var body = [el('span', { class: 'n' }, [String(s.n)]), el('span', { class: 't' }, [s.title])];
+          var body = [el('span', { class: 'n' }, [String(s.n)]), el('span', { class: 't' }, titleNodes(s.title))];
           var item;
           if (s.ready) {
             item = el('a', { class: 'site-drawer-step', href: stepHref(root, s) }, body);
@@ -454,7 +477,7 @@ if (typeof document !== 'undefined') {
         card = el('a', {
           class: 'step-next-card', href: stepHref(root, next),
           'data-track': 'step_next', 'data-track-from': String(step.n), 'data-track-to': String(next.n)
-        }, [stepLabel(next.n) + ' ' + next.title]);
+        }, [stepLabel(next.n) + ' '].concat(titleNodes(next.title)));
       } else {
         // 次が準備中なら、その旨とトップへの案内を1つのボタンにする
         card = el('a', { class: 'step-next-card is-pending', href: root + 'index.html', 'data-track': 'step_next', 'data-track-from': String(step.n) },
@@ -512,14 +535,14 @@ if (typeof document !== 'undefined') {
       var last = findStep(progress.last);
       var box = [el('p', { class: 'top-resume-title' }, ['前回の続き'])];
       if (current) {
-        box.push(el('p', { class: 'top-resume-stage' }, [current.label]));
+        box.push(el('p', { class: 'top-resume-stage' }, titleNodes(current.label)));
         box.push(bar(current));
         box.push(el('p', { class: 'top-resume-count' }, [countText(current)]));
       }
       if (last && last.ready && !last.home) {
         box.push(el('a', { class: 'top-resume-link', href: stepHref(root, last), 'data-track': 'top_resume', 'data-track-to': String(last.n) }, [
           el('span', {}, ['続きから']),
-          el('small', {}, [stepLabel(last.n) + ' ' + last.title])
+          el('small', {}, [stepLabel(last.n) + ' '].concat(titleNodes(last.title)))
         ]));
       }
       var oldResume = document.querySelector('.top-resume');
@@ -711,6 +734,8 @@ if (typeof module !== 'undefined') {
     stepHref: stepHref,
     guideHref: guideHref,
     findStepBySlug: findStepBySlug,
+    titleParts: titleParts,
+    WERISUPP_PR_PARTS: WERISUPP_PR_PARTS,
     homeStep: homeStep,
     markHomeRead: markHomeRead,
     pageInfo: pageInfo,

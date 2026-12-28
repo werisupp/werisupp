@@ -13,6 +13,8 @@ const {
   guideHref,
   findStepBySlug,
   homeStep,
+  titleParts,
+  WERISUPP_PR_PARTS,
   markHomeRead,
   WERISUPP_PROGRESS_KEY,
   pageInfo,
@@ -37,7 +39,7 @@ test('STEP一覧は14件・番号は1から順・slugは重複なし', () => {
   assert.equal(WERISUPP_STEPS.length, 14);
   assert.deepEqual(WERISUPP_STEPS.map((s) => s.n), [...Array(14)].map((_, i) => i + 1));
   assert.equal(new Set(WERISUPP_STEPS.map((s) => s.slug)).size, 14);
-  assert.deepEqual(WERISUPP_STEPS[1], { n: 2, slug: 'browse-jobs', stage: 'know', title: '転職サイトに登録して、求人を眺める', duration: WERISUPP_STEPS[1].duration, ready: true, todos: WERISUPP_STEPS[1].todos });
+  assert.deepEqual(WERISUPP_STEPS[1], { n: 2, slug: 'browse-jobs', stage: 'know', title: '自分を必要としてくれる会社を、求人で探してみる', duration: WERISUPP_STEPS[1].duration, ready: true, todos: WERISUPP_STEPS[1].todos });
 });
 
 test('段階は6つで、すべてのSTEPがちょうど1つの段階に入る', () => {
@@ -500,4 +502,50 @@ test('トップと STEP 2 の冒頭の悩みは、同じ形のチェックで、
     assert.ok(html.includes('<noscript><style>'), 'JavaScript がないときは返事を開いておく');
   }
   assert.ok(!readFileSync(new URL('../top.js', import.meta.url), 'utf8').includes('localStorage'));
+});
+
+// 文節で改行できない端末（iPhone など）でも、題名が語の途中で折り返さないように、意味のまとまりに分ける
+test('titleParts は文字を変えずに、「、」「・」「」と」「必要と」の後ろと「（」の前で分ける', () => {
+  assert.deepEqual(titleParts('自分を必要としてくれる会社を、求人で探してみる'), ['自分を必要と', 'してくれる会社を、', '求人で探してみる']);
+  assert.deepEqual(titleParts('エージェントに登録して、求人を探す・オファーを待つ'), ['エージェントに登録して、', '求人を探す・', 'オファーを待つ']);
+  assert.deepEqual(titleParts('「自分の能力不足」と責めなくていい'), ['「自分の能力不足」と', '責めなくていい']);
+  assert.deepEqual(titleParts('強みの材料を作る（自己分析）'), ['強みの材料を作る', '（自己分析）']);
+  assert.deepEqual(titleParts('退職手続き'), ['退職手続き']);
+  for (const t of [...WERISUPP_STEPS.map((s) => s.title), ...WERISUPP_STAGES.map((s) => s.label)]) {
+    assert.equal(titleParts(t).join(''), t);
+  }
+});
+
+// 2026-12-28 オーナーの指定: 進むための緑のボタンは、全ページでトップと同じ色。ページごとに --go を上書きしない
+test('緑のボタンの色（--go・--go-hover）は :root の1か所だけで決める', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.equal((css.match(/--go\s*:/g) || []).length, 1);
+  assert.equal((css.match(/--go-hover\s*:/g) || []).length, 1);
+});
+
+// STEP 2 の最初の絵（2026-12-29 オーナーの判断）。置き方はトップの最初の絵と同じで、スマホ用の小さい版がある
+test('STEP 2 の最初の絵は青い帯のすぐ下にあり、幅・高さと説明文があって、遅延読み込みにしない', () => {
+  const html = readFileSync(new URL('../steps/browse-jobs.html', import.meta.url), 'utf8');
+  const m = html.match(/<\/header>\s*<img class="top-hero-img" ([^>]*)>\s*<main class="top-main">/);
+  assert.ok(m, '帯（header）と本文（main）の間に絵がある');
+  const attr = (k) => m[1].match(new RegExp(`(?:^| )${k}="([^"]*)"`))?.[1];
+  assert.equal(attr('alt'), '部屋でスマホの求人を眺める女性と、パソコンで求人を見ながらチェックを確かめる男性');
+  assert.equal(attr('width'), '1170');
+  assert.equal(attr('height'), '656');
+  assert.equal(attr('loading'), undefined);
+  assert.equal(attr('src'), '../image/step3/hero.webp');
+  assert.equal(attr('srcset'), '../image/step3/hero-780.webp 780w, ../image/step3/hero.webp 1170w');
+  assert.equal(attr('sizes'), '(max-width: 560px) 100vw, 560px');
+  for (const [f, w, h] of [['hero.webp', 1170, 656], ['hero-780.webp', 780, 437]]) {
+    const buf = readFileSync(new URL(`../image/step3/${f}`, import.meta.url));
+    assert.equal(buf.toString('ascii', 8, 16), 'WEBPVP8 ', f);
+    assert.deepEqual([buf.readUInt16LE(26) & 0x3fff, buf.readUInt16LE(28) & 0x3fff], [w, h], f);
+  }
+});
+
+// 広告表記は、文節で改行できない端末でも「利用していま／す」のように割れないように、語のまとまりに分ける
+test('広告表記のまとまりをつなぐと、HTML に書いた広告表記と同じ文になる', () => {
+  assert.deepEqual(WERISUPP_PR_PARTS, ['当サイトは', 'アフィリエイト広告（PR）を', '利用しています']);
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.equal(html.match(/<div class="site-pr-banner" data-ui>([^<]*)<\/div>/)[1], WERISUPP_PR_PARTS.join(''));
 });

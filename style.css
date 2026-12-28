@@ -174,6 +174,8 @@ button { font: inherit; color: inherit; }
   line-height: 1.5;
   text-align: center;
 }
+/* 語のまとまり（common.js の WERISUPP_PR_PARTS）の途中では折り返さない */
+.site-pr-banner span { display: inline-block; }
 
 /* メニュー: スマホでも PC でも、左上のボタンで左から出す */
 .site-drawer {
@@ -340,6 +342,9 @@ header.step-header h1 {
 .toc-sub-list, .toc-sub-sub-list { list-style: none; margin: 0 0 4px; padding-left: 1em; border-left: 2px solid var(--c-line); }
 .toc-link-h3 { font-size: 0.9375rem; }
 .toc-link-h4 { font-size: 0.875rem; color: var(--c-sub) !important; }
+
+/* 題名の意味のまとまり（common.js の titleParts）。まとまりの途中では折り返さず、幅に入らないときだけ中で折り返す */
+.title-part { display: inline-block; max-width: 100%; }
 
 /* 記事の下部: 次のSTEP のボタン1つ（記事の最後の青いカードの中に入る） */
 .step-next { margin-top: 1.75rem; }
@@ -1386,9 +1391,11 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 
 
 /* ===== 9. トップと同じ見た目の記事（body に top-page と art-page を付ける。STEP 2・付録「求人票の読み方」） =====
-   部品と文字の大きさはトップ（.top-*・--fs-*）を使い、記事だけの部品を .art-* で足す。左端だけの縦線と、色が移り変わる塗りは使わない */
-.art-page { --go: #1E8A45; --go-hover: #187339; }
-.art-page .top-go-btn { box-shadow: none; }
+   部品と文字の大きさはトップ（.top-*・--fs-*）を使い、記事だけの部品を .art-* で足す。左端だけの縦線と、色が移り変わる塗りは使わない（緑のボタンだけは、トップと同じ --go の色のまま） */
+/* 最初の絵: 小さい版は縦横比が少し違うので固定して、読み込みの前後で本文が動かないようにする */
+.art-page .top-hero-img { aspect-ratio: 1170 / 656; }
+/* 絵の下の余白は、トップの最初の絵の下（.top-lead）と同じにする */
+.art-page .top-hero-img + .top-main .top-sec:first-child { padding-top: 22px; }
 .art-page mark { background: none; color: inherit; }
 .art-page .pr-note { margin: 0; font-size: var(--fs-small); }
 .art-page .pr-note-label { font-size: var(--fs-small); }
