@@ -9,6 +9,7 @@
      6. 足した部品（インライン指定 style="…" の置き換え用）
      7. Task 4〜8 で足す部品の区画（各 Task は自分の区画にだけ書く）
      8. トップページ（.top-*。index.html〔動きは top.js〕と、付録「休み方と相談先」の理由の枠）
+     9. トップと同じ見た目の記事（.art-*。STEP 2・付録「求人票の読み方」）
    ===================================================================== */
 
 
@@ -260,6 +261,7 @@ header.step-header { padding: 2.5rem 0 2.75rem; background: var(--band); color: 
 .step-header-content { max-width: var(--content-w); margin: 0 auto; }
 header.step-header h1 {
   display: inline-block;
+  text-wrap: balance;
   color: #fff;
   font-size: clamp(1.75rem, 5vw, 3rem);
   font-weight: 800;
@@ -889,17 +891,23 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
   gap: 12px;
   width: 100%;
   min-height: 56px;
-  padding: 14px;
-  border: 2px solid transparent;
+  padding: 12px 14px;
+  border: 2px solid var(--c-line);
   border-radius: 14px;
-  background: var(--c-surface);
+  background: var(--c-bg);
   text-align: left;
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s;
 }
-/* 番号は、下の4つの問いの番号と同じ形・色（押すと、その問いへ移る矢印が返事の中に出る） */
-.top-chk-num { flex: 0 0 24px; color: var(--c-accent); font-family: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif; font-size: var(--fs-hero); font-weight: 900; line-height: 1; text-align: center; }
-.top-chk button[aria-pressed="true"] { border-color: var(--c-accent); background: var(--c-accent-weak); }
+.top-chk button:hover { border-color: var(--c-accent); }
+/* チェックの四角（付けると青地に白い✓。状態は button の aria-checked。保存はしない） */
+.top-chk-box { display: grid; flex: 0 0 24px; place-items: center; height: 24px; margin-top: 3px; border: 2px solid var(--c-sub); border-radius: 6px; background: var(--c-bg); transition: background 0.2s, border-color 0.2s; }
+.top-chk-box::after { content: ''; width: 7px; height: 12px; margin-top: -3px; border: solid transparent; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.top-chk button[aria-checked="true"] .top-chk-box { border-color: var(--c-accent); background: var(--c-accent); }
+.top-chk button[aria-checked="true"] .top-chk-box::after { border-color: #fff; }
+/* 番号は、下の節の番号と同じ書体・色。チェックより目立たないよう小さくする */
+.top-chk-num { flex: none; margin-right: -4px; color: var(--c-accent); font-family: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif; font-size: var(--fs-title); font-weight: 900; line-height: 1.644; }
+.top-chk button[aria-checked="true"] { border-color: var(--c-accent); background: var(--c-accent-weak); }
 /* 返事: 開くと高さが伸びる（閉じている間は読み上げにも出さない） */
 .top-reply { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.4s, visibility 0s 0.4s; }
 .top-chk .is-open .top-reply { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.4s; }
@@ -1226,12 +1234,14 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 
 /* 悩みの4つ: 番号で下の4つの問いと対応させる */
 .top-chk-text { align-self: center; text-wrap: pretty; } /* 押せる項目は幅が狭いので、行をそろえず詰めて折り返す */
-.top-reply > div { display: flex; align-items: center; gap: 12px; overflow: hidden; }
-.top-chk .is-open .top-reply > div { margin: 6px 0 4px; padding: 12px 14px; border-radius: 12px; background: var(--c-accent-weak); }
+.top-reply > div { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; overflow: hidden; }
+.top-chk .is-open .top-reply > div { padding: 12px 0 12px 16px; }
 .top-reply p { font-size: var(--fs-small); line-height: 1.8; }
-.top-reply p { flex: 1; }
-.top-chk-go { display: grid; flex: 0 0 var(--tap); place-items: center; height: var(--tap); border-radius: 50%; background: var(--c-accent); color: #fff; }
-.top-chk-go:hover { background: var(--c-accent-dark); }
+/* 答えの節へのリンク: 下向きの矢印つきのボタンの形 */
+.top-chk-go { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 8px 14px; border: 2px solid var(--c-accent); border-radius: 999px; background: var(--c-bg); font-size: var(--fs-small); font-weight: 700; line-height: 1.5; text-decoration: none; }
+.top-chk-go svg { flex: none; }
+.top-chk-go:hover { background: var(--c-accent); color: #fff; }
+.top-chk-go:focus-visible { outline-offset: -4px; }
 
 /* ふつうの本文の段落（太字の書き出しつき） */
 .top-plain b { display: block; }
@@ -1373,3 +1383,77 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 }
 .top-resume-link:hover { background: var(--c-accent-dark); color: #fff; }
 .top-resume-link small { color: var(--c-band-sub); font-size: var(--fs-small); font-weight: 400; }
+
+
+/* ===== 9. トップと同じ見た目の記事（body に top-page と art-page を付ける。STEP 2・付録「求人票の読み方」） =====
+   部品と文字の大きさはトップ（.top-*・--fs-*）を使い、記事だけの部品を .art-* で足す。左端だけの縦線と、色が移り変わる塗りは使わない */
+.art-page { --go: #1E8A45; --go-hover: #187339; }
+.art-page .top-go-btn { box-shadow: none; }
+.art-page mark { background: none; color: inherit; }
+.art-page .pr-note { margin: 0; font-size: var(--fs-small); }
+.art-page .pr-note-label { font-size: var(--fs-small); }
+.art-page .top-go .pr-note { justify-content: center; }
+.art-page h4 { font-size: var(--fs-title); font-weight: 700; line-height: 1.5; text-wrap: balance; }
+.art-page h4.top-subhead { font-size: var(--fs-small); }
+
+/* やること（チェック欄） */
+.art-page .step-summary { margin: 40px 20px 0; padding: 18px 16px; }
+.art-page .step-summary h2.step-todos-title { margin: 0 0 8px; font-size: var(--fs-title); }
+.art-page .step-todos li { font-size: var(--fs-body); }
+.art-page .step-todos.is-interactive label { padding: 6px 0; }
+
+/* 番号の丸 */
+.art-sheet dt b, .art-points > li::before, .art-num {
+  display: grid; flex: 0 0 26px; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--c-accent); color: #fff; font-size: var(--fs-small); font-weight: 700; line-height: 1;
+}
+
+/* 求人票の見本: 用紙に見立てた1枚。持っている経験には、印と蛍光ペンの色をつける */
+.art-sheet { padding: 16px; border: 2px solid var(--c-line); border-radius: 12px; background: var(--c-bg); }
+.art-sheet figcaption { color: var(--c-sub); font-size: var(--fs-small); }
+.art-sheet-title { margin-top: 2px; padding-bottom: 12px; border-bottom: 2px solid var(--c-text); font-size: var(--fs-title); font-weight: 700; }
+.art-sheet-label { width: fit-content; margin-top: 16px; padding: 0 10px; border-radius: 999px; background: var(--c-line); font-size: var(--fs-small); font-weight: 700; }
+.art-sheet-label.is-must { background: var(--c-accent); color: #fff; }
+.art-sheet ul { list-style: none; }
+.art-sheet li { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; line-height: 1.6; }
+.art-sheet li + li { border-top: 1px solid var(--c-line); }
+.art-mk { display: grid; flex: 0 0 26px; place-items: center; height: 26px; border: 2px solid var(--c-line); border-radius: 50%; font-size: var(--fs-small); font-weight: 700; line-height: 1; }
+.art-sheet .is-mine .art-mk { border-color: var(--c-accent); background: var(--c-accent); color: #fff; }
+.art-sheet mark .pj { background: #FFE99A; font-weight: 700; }
+.art-sheet small { display: block; color: var(--c-sub); font-size: var(--fs-small); line-height: 1.6; }
+.art-sheet dl > div { display: grid; grid-template-columns: 6.75em minmax(0, 1fr); gap: 10px; padding: 12px 0; line-height: 1.6; }
+.art-sheet dl > div + div { border-top: 1px solid var(--c-line); }
+.art-sheet dl > div:last-child { padding-bottom: 0; }
+.art-sheet dt { display: flex; align-items: flex-start; gap: 8px; color: var(--c-sub); font-size: var(--fs-small); font-weight: 700; line-height: 1.8; }
+
+/* 番号つきの説明 */
+.art-points { list-style: none; counter-reset: art; }
+.art-points > li { position: relative; padding: 14px 0 14px 38px; border-top: 1px solid var(--c-line); color: var(--c-sub); counter-increment: art; }
+.art-points > li:last-child { border-bottom: 1px solid var(--c-line); }
+.art-points > li::before { content: counter(art); position: absolute; top: 16px; left: 0; }
+.art-points b { display: block; color: var(--c-text); }
+
+/* 付録の項目・一覧・表・書き方の比べ */
+.art-item { display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: 1px solid var(--c-line); }
+.art-item h4 { display: flex; align-items: flex-start; gap: 10px; }
+.art-item .art-num { margin-top: 1px; }
+.art-list { padding-left: 1.3em; }
+.art-list li + li { margin-top: 6px; }
+.art-list li::marker { color: var(--c-accent); }
+.art-table { width: 100%; border-collapse: collapse; font-size: var(--fs-small); line-height: 1.6; }
+.art-table th, .art-table td { padding: 10px 8px; border: 1px solid var(--c-line); text-align: left; vertical-align: top; }
+.art-table thead th { background: var(--c-accent-weak); }
+.art-table tbody th { min-width: 6em; }
+.art-compare { display: grid; gap: 8px; }
+.art-compare p { padding: 12px 14px; border-radius: 12px; background: var(--c-surface); }
+.art-compare .is-good { background: var(--c-accent-weak); }
+.art-compare b { display: block; font-size: var(--fs-small); }
+.art-toc { list-style: none; counter-reset: art; }
+.art-toc li { counter-increment: art; }
+.art-toc a { display: flex; align-items: center; min-height: var(--tap); font-weight: 700; }
+.art-toc a::before { content: counter(art); flex: 0 0 26px; font-size: var(--fs-title); font-weight: 900; }
+
+/* ページの最後の、小さな案内 */
+.art-next { display: flex; flex-direction: column; gap: 16px; margin: 32px 20px 8px; color: var(--c-sub); font-size: var(--fs-small); }
+.art-next a { display: flex; flex-wrap: wrap; align-items: center; width: fit-content; min-height: var(--tap); font-size: var(--fs-body); font-weight: 700; white-space: pre-wrap; }
+.art-next-why { display: block; }
