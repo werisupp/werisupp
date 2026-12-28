@@ -13,6 +13,7 @@ const {
   guideHref,
   findStepBySlug,
   homeStep,
+  titleParts,
   markHomeRead,
   WERISUPP_PROGRESS_KEY,
   pageInfo,
@@ -500,4 +501,16 @@ test('トップと STEP 2 の冒頭の悩みは、同じ形のチェックで、
     assert.ok(html.includes('<noscript><style>'), 'JavaScript がないときは返事を開いておく');
   }
   assert.ok(!readFileSync(new URL('../top.js', import.meta.url), 'utf8').includes('localStorage'));
+});
+
+// 文節で改行できない端末（iPhone など）でも、題名が語の途中で折り返さないように、意味のまとまりに分ける
+test('titleParts は文字を変えずに、「、」「・」「」と」の後ろと「（」の前で分ける', () => {
+  assert.deepEqual(titleParts('自分の経験を求める会社を、求人で見つける'), ['自分の経験を求める会社を、', '求人で見つける']);
+  assert.deepEqual(titleParts('エージェントに登録して、求人を探す・オファーを待つ'), ['エージェントに登録して、', '求人を探す・', 'オファーを待つ']);
+  assert.deepEqual(titleParts('「自分の能力不足」と責めなくていい'), ['「自分の能力不足」と', '責めなくていい']);
+  assert.deepEqual(titleParts('強みの材料を作る（自己分析）'), ['強みの材料を作る', '（自己分析）']);
+  assert.deepEqual(titleParts('退職手続き'), ['退職手続き']);
+  for (const t of [...WERISUPP_STEPS.map((s) => s.title), ...WERISUPP_STAGES.map((s) => s.label)]) {
+    assert.equal(titleParts(t).join(''), t);
+  }
 });

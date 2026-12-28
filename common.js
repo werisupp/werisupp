@@ -107,6 +107,12 @@ function markHomeRead(storage) {
   return progress;
 }
 
+// 題名を意味のまとまりに分ける（「、」「・」「」と」の後ろと、「（」の前）。文字は変えない。
+// 文節で改行できない端末（iPhone など）でも、語の途中で折り返さないようにするため
+function titleParts(title) {
+  return title.replace(/、|・|」と|（/g, function (m) { return m === '（' ? '\n' + m : m + '\n'; }).split('\n');
+}
+
 function guideHref(root, guide) {
   return root + 'guides/' + guide.slug + '.html';
 }
@@ -285,6 +291,11 @@ if (typeof document !== 'undefined') {
       return 'STEP\u00a0' + n;
     }
 
+    // まとまりごとの span（style.css の .title-part で、まとまりの途中では折り返さない。幅に入らないときだけ中で折り返す）
+    function titleNodes(title) {
+      return titleParts(title).map(function (part) { return el('span', { class: 'title-part' }, [part]); });
+    }
+
     function buildDrawer(info, progress) {
       var root = info.root;
       function navLink(href, text, current) {
@@ -303,7 +314,7 @@ if (typeof document !== 'undefined') {
         var ol = el('ol', { class: 'site-drawer-steps' });
         WERISUPP_STEPS.forEach(function (s) {
           if (s.stage !== stage.key) return;
-          var body = [el('span', { class: 'n' }, [String(s.n)]), el('span', { class: 't' }, [s.title])];
+          var body = [el('span', { class: 'n' }, [String(s.n)]), el('span', { class: 't' }, titleNodes(s.title))];
           var item;
           if (s.ready) {
             item = el('a', { class: 'site-drawer-step', href: stepHref(root, s) }, body);
@@ -454,7 +465,7 @@ if (typeof document !== 'undefined') {
         card = el('a', {
           class: 'step-next-card', href: stepHref(root, next),
           'data-track': 'step_next', 'data-track-from': String(step.n), 'data-track-to': String(next.n)
-        }, [stepLabel(next.n) + ' ' + next.title]);
+        }, [stepLabel(next.n) + ' '].concat(titleNodes(next.title)));
       } else {
         // 次が準備中なら、その旨とトップへの案内を1つのボタンにする
         card = el('a', { class: 'step-next-card is-pending', href: root + 'index.html', 'data-track': 'step_next', 'data-track-from': String(step.n) },
@@ -512,14 +523,14 @@ if (typeof document !== 'undefined') {
       var last = findStep(progress.last);
       var box = [el('p', { class: 'top-resume-title' }, ['前回の続き'])];
       if (current) {
-        box.push(el('p', { class: 'top-resume-stage' }, [current.label]));
+        box.push(el('p', { class: 'top-resume-stage' }, titleNodes(current.label)));
         box.push(bar(current));
         box.push(el('p', { class: 'top-resume-count' }, [countText(current)]));
       }
       if (last && last.ready && !last.home) {
         box.push(el('a', { class: 'top-resume-link', href: stepHref(root, last), 'data-track': 'top_resume', 'data-track-to': String(last.n) }, [
           el('span', {}, ['続きから']),
-          el('small', {}, [stepLabel(last.n) + ' ' + last.title])
+          el('small', {}, [stepLabel(last.n) + ' '].concat(titleNodes(last.title)))
         ]));
       }
       var oldResume = document.querySelector('.top-resume');
@@ -711,6 +722,7 @@ if (typeof module !== 'undefined') {
     stepHref: stepHref,
     guideHref: guideHref,
     findStepBySlug: findStepBySlug,
+    titleParts: titleParts,
     homeStep: homeStep,
     markHomeRead: markHomeRead,
     pageInfo: pageInfo,

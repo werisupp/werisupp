@@ -341,6 +341,9 @@ header.step-header h1 {
 .toc-link-h3 { font-size: 0.9375rem; }
 .toc-link-h4 { font-size: 0.875rem; color: var(--c-sub) !important; }
 
+/* 題名の意味のまとまり（common.js の titleParts）。まとまりの途中では折り返さず、幅に入らないときだけ中で折り返す */
+.title-part { display: inline-block; max-width: 100%; }
+
 /* 記事の下部: 次のSTEP のボタン1つ（記事の最後の青いカードの中に入る） */
 .step-next { margin-top: 1.75rem; }
 .step-next-card {
