@@ -17,6 +17,9 @@ const {
   WERISUPP_PR_PARTS,
   markHomeRead,
   WERISUPP_PROGRESS_KEY,
+  WERISUPP_PICKS_KEY,
+  readPicks,
+  savePicks,
   pageInfo,
   neighbors,
   readProgress,
@@ -46,7 +49,7 @@ test('段階は6つで、すべてのSTEPがちょうど1つの段階に入る',
   assert.deepEqual(WERISUPP_STAGES.map((p) => [p.key, p.label, p.from, p.to]), [
     ['notice', '気づく', 1, 1],
     ['know', '求人を見て知る', 2, 2],
-    ['material', '強みの材料を作る', 3, 4],
+    ['material', '自己PRの材料を集める', 3, 4],
     ['decide', '転職の軸を決めて、エージェントへ', 5, 6],
     ['apply', '応募・面接', 7, 11],
     ['offer', '内定・退職', 12, 14],
@@ -202,7 +205,7 @@ test('stageStatus は済み・いまここ・まだを出す', () => {
   assert.equal(st[2].done, 1);
   assert.equal(st[2].total, 3 + 2);
   assert.equal(st[2].key, 'material');
-  assert.equal(st[2].label, '強みの材料を作る');
+  assert.equal(st[2].label, '自己PRの材料を集める');
 });
 
 test('stageStatus は、チェックがある最後の段階を「いまここ」にする', () => {
@@ -483,7 +486,7 @@ test('トップと同じ見た目の記事は、文字の大きさを変数で�
   assert.ok(art.length > 100);
   assert.deepEqual([...art.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1]).filter((v) => !v.startsWith('var(--fs-')), []);
   assert.ok(!/border-left|gradient/.test(art));
-  for (const f of ['steps/browse-jobs.html', 'guides/job-posting.html']) {
+  for (const f of ['steps/browse-jobs.html', 'steps/strengths.html', 'guides/job-posting.html']) {
     const html = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
     assert.ok(!/style="|class="(section|[a-z]+-box|breakdown-table)"/.test(html), `${f} は前の部品を使わない`);
   }
@@ -491,7 +494,7 @@ test('トップと同じ見た目の記事は、文字の大きさを変数で�
 
 // 2026-12-28 オーナーの感想: 冒頭の悩みはチェックの四角で「押せる」と見せ、押すと返事と答えの節へのリンクが開く
 test('トップと STEP 2 の冒頭の悩みは、同じ形のチェックで、やることの保存とは混ざらない', () => {
-  for (const [f, n] of [['index.html', 4], ['steps/browse-jobs.html', 5]]) {
+  for (const [f, n] of [['index.html', 4], ['steps/browse-jobs.html', 5], ['steps/strengths.html', 4]]) {
     const html = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
     const list = html.slice(html.indexOf('<ul class="top-chk"'), html.indexOf('</ul>', html.indexOf('<ul class="top-chk"')));
     for (let i = 1; i <= n; i++) {
@@ -548,4 +551,34 @@ test('広告表記のまとまりをつなぐと、HTML に書いた広告表記
   assert.deepEqual(WERISUPP_PR_PARTS, ['当サイトは', 'アフィリエイト広告（PR）を', '利用しています']);
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.equal(html.match(/<div class="site-pr-banner" data-ui>([^<]*)<\/div>/)[1], WERISUPP_PR_PARTS.join(''));
+});
+
+// 2026-12-29 STEP 3 の作り直し: 4つの悩みと4つの節が1対1。見本15個に印をつけられ、印はこのブラウザだけに残る
+test('STEP 3 は4つの悩みと4つの節が対応し、見本は15個、主なボタンは STEP 4 への1つ', () => {
+  const html = readFileSync(new URL('../steps/strengths.html', import.meta.url), 'utf8');
+  const strip = (s) => s.replace(/<[^>]+>/g, '');
+  const heads = [...html.matchAll(/<h2 id="q(\d)-h">([\s\S]*?)<\/h2>/g)].map((m) => strip(m[2]));
+  assert.equal(heads.length, 4);
+  heads.forEach((h, i) => assert.ok(html.includes(`href="#q${i + 1}"><span><span class="pj">${h}</span>`), h));
+  assert.equal((html.match(/class="top-chk-num"/g) || []).length, 4);
+  assert.equal((html.match(/class="top-msg /g) || []).length, 4, '吹き出しは節ごとに1つ');
+  const picks = [...html.matchAll(/<label class="art-pick"><input type="checkbox" value="([a-z]+)">/g)].map((m) => m[1]);
+  assert.equal(picks.length, 15);
+  assert.equal(new Set(picks).size, 15, '見本の value は重ならない');
+  assert.equal((html.match(/class="top-go-btn"/g) || []).length, 1);
+  assert.ok(html.includes('class="top-go-btn" href="./career-inventory.html"') && html.includes('data-own-next'));
+  const todos = [...html.match(/<ol class="step-todos">([\s\S]*?)<\/ol>/)[1].matchAll(/<li>(.*?)<\/li>/g)].map((m) => m[1]);
+  assert.deepEqual(todos, findStepBySlug('strengths').todos);
+  assert.ok(!/<iframe|第二新卒|スカウト|入社1年目|ブラック/.test(html));
+});
+
+test('見本の印は配列で保存し、壊れた記録や保存できない環境でも止まらない', () => {
+  const box = {};
+  const s = { getItem: (k) => box[k] ?? null, setItem: (k, v) => { box[k] = v; } };
+  assert.deepEqual(readPicks(s), []);
+  savePicks(s, ['teach', 'order']);
+  assert.deepEqual(readPicks(s), ['teach', 'order']);
+  for (const bad of ['{', '{"a":1}', 'null']) { box[WERISUPP_PICKS_KEY] = bad; assert.deepEqual(readPicks(s), []); }
+  assert.deepEqual(readPicks(null), []);
+  assert.doesNotThrow(() => savePicks(null, ['teach']));
 });
