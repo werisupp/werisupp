@@ -203,7 +203,7 @@ test('stageStatus は済み・いまここ・まだを出す', () => {
   const st = stageStatus({ last: 3, done: { 'not-your-fault': all('not-your-fault'), 'browse-jobs': all('browse-jobs'), strengths: [0] } });
   assert.deepEqual(st.map((x) => x.state), ['done', 'done', 'current', 'todo', 'todo', 'todo']);
   assert.equal(st[2].done, 1);
-  assert.equal(st[2].total, 3 + 2);
+  assert.equal(st[2].total, 2 + 2);
   assert.equal(st[2].key, 'material');
   assert.equal(st[2].label, '自己PRの材料を集める');
 });

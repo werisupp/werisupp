@@ -7,7 +7,7 @@
 var WERISUPP_STEPS = [
   { n: 1,  slug: 'not-your-fault',         stage: 'notice',   title: '「自分の能力不足」と責めなくていい', duration: '～10分', ready: true, home: true, todos: ['トップを最後まで読む'] },
   { n: 2,  slug: 'browse-jobs',            stage: 'know',     title: '自分を必要としてくれる会社を、求人で探してみる', duration: '～1時間', ready: true, todos: ['転職サイトに登録する（希望条件はざっくりでよい）', '求人を10件ほど眺める', '必須・歓迎の欄で、自分が持っている経験や知識に印をつける'] },
-  { n: 3,  slug: 'strengths',              stage: 'material', title: '自己PRの材料を、見本から3つ見つけてみる', duration: '～1時間', ready: true, todos: ['見本を見て、やったことに印をつける', 'その中から、材料を3つ選ぶ', '1つに、仕事の場面を1行添える'] },
+  { n: 3,  slug: 'strengths',              stage: 'material', title: '自己PRの材料を、見本から3つ見つけてみる', duration: '～1時間', ready: true, todos: ['見本を見て、やったことに印をつける（まずは3つ）', '書けそうなものから、仕事の場面を1行ずつ添える（まずは1つ）'] },
   { n: 4,  slug: 'career-inventory',       stage: 'material', title: '業務を棚卸しして、職務経歴をまとめる', duration: '～6時間', ready: true, todos: ['これまでの業務を書き出す', '業務ごとに、使った知識・経験を書き添える'] },
   { n: 5,  slug: 'job-axis',               stage: 'decide',   title: '転職の軸を決める', duration: '～2時間', ready: true, todos: ['今の職場への不満を5〜10個書き出す', '書き出した不満を「希望条件＋理由」に変える', '譲れない条件を上位3つに絞る'] },
   { n: 6,  slug: 'agent',                  stage: 'decide',   title: 'エージェントに登録して、求人を探す・オファーを待つ', duration: '～1時間', ready: true, todos: ['転職エージェントに1社登録する', '譲れない条件2〜3個で求人を検索する', '届いたスカウトの本気度を、チェックリストで見分ける'] },
