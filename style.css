@@ -9,7 +9,7 @@
      6. 足した部品（インライン指定 style="…" の置き換え用）
      7. Task 4〜8 で足す部品の区画（各 Task は自分の区画にだけ書く）
      8. トップページ（.top-*。index.html〔動きは top.js〕と、付録「休み方と相談先」の理由の枠）
-     9. トップと同じ見た目の記事（.art-*。STEP 2・付録「求人票の読み方」）
+     9. トップと同じ見た目の記事（.art-*。STEP 2・STEP 3・付録「求人票の読み方」）
    ===================================================================== */
 
 
@@ -562,6 +562,7 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .good-example, .bad-example { margin-bottom: 16px; padding: 14px 16px; border-radius: var(--radius); }
 .good-example { background: var(--c-good-weak); border-left: 4px solid var(--c-good); }
 .bad-example { background: var(--c-danger-weak); border-left: 4px solid var(--c-danger); }
+.example-box.is-flat > div { border-left: 0; } /* 左端の縦線なし（STEP 8。ほかの記事は作り直すときにそろえる） */
 .example-title { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 700; line-height: 1.55; }
 .example-title::before {
   content: '';
@@ -1464,3 +1465,35 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .art-next { display: flex; flex-direction: column; gap: 16px; margin: 32px 20px 8px; color: var(--c-sub); font-size: var(--fs-small); }
 .art-next a { display: flex; flex-wrap: wrap; align-items: center; width: fit-content; min-height: var(--tap); font-size: var(--fs-body); font-weight: 700; white-space: pre-wrap; }
 .art-next-why { display: block; }
+
+/* 見本に印をつける（STEP 3）: 冒頭の悩みと同じ四角のチェック。行全体を押せる */
+.art-picks { display: flex; flex-direction: column; gap: 28px; }
+.art-pick-group { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.art-pick-group legend { margin-bottom: 8px; padding: 0; font-size: var(--fs-title); font-weight: 700; line-height: 1.5; }
+.art-pick { display: flex; align-items: flex-start; gap: 12px; min-height: 56px; padding: 12px 14px; border: 2px solid var(--c-line); border-radius: 14px; background: var(--c-bg); cursor: pointer; transition: background 0.2s, border-color 0.2s; }
+.art-pick:hover, .art-pick:has(input:checked) { border-color: var(--c-accent); }
+.art-pick:has(input:checked) { background: var(--c-accent-weak); }
+.art-pick:has(input:focus-visible) { outline: 3px solid var(--c-accent); outline-offset: 2px; }
+.art-pick input { display: grid; flex: 0 0 24px; place-items: center; width: 24px; height: 24px; margin: 3px 0 0; border: 2px solid var(--c-sub); border-radius: 6px; background: var(--c-bg); -webkit-appearance: none; appearance: none; cursor: pointer; transition: background 0.2s, border-color 0.2s; }
+.art-pick input::after { content: ''; width: 7px; height: 12px; margin-top: -3px; border: solid transparent; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.art-pick input:checked { border-color: var(--c-accent); background: var(--c-accent); }
+.art-pick input:checked::after { border-color: #fff; }
+.art-pick input:focus-visible { outline: none; }
+.art-pick b { display: block; line-height: 1.6; }
+.art-pick small { display: block; color: var(--c-sub); font-size: var(--fs-small); line-height: 1.6; }
+.art-picked[hidden] { display: none; }
+.art-picked { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 12px; background: var(--c-accent-weak); }
+.art-more { padding-top: 16px; border-top: 1px solid var(--c-line); }
+.art-more > p:first-child { color: var(--c-sub); font-size: var(--fs-small); font-weight: 700; }
+.art-points .art-points-where { display: block; margin-top: 4px; color: var(--c-accent); font-size: var(--fs-small); font-weight: 700; }
+
+/* 怒られたこと → そのあとしたこと → 材料 */
+.art-turn { list-style: none; }
+.art-turn li { padding: 14px 0; border-top: 1px solid var(--c-line); }
+.art-turn li:last-child { border-bottom: 1px solid var(--c-line); }
+.art-turn-from { color: var(--c-sub); font-size: var(--fs-small); }
+.art-turn-did::before { content: '↓ '; color: var(--c-sub); }
+.art-turn-to { width: fit-content; margin-top: 6px; padding: 2px 12px; border-radius: 999px; background: var(--c-accent-weak); color: var(--c-accent); font-weight: 700; }
+/* 見本の名前は文節の間をあけない */
+.art-memo dt { display: block; }
+.art-memo dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }

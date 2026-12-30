@@ -7,7 +7,7 @@
 var WERISUPP_STEPS = [
   { n: 1,  slug: 'not-your-fault',         stage: 'notice',   title: '「自分の能力不足」と責めなくていい', duration: '～10分', ready: true, home: true, todos: ['トップを最後まで読む'] },
   { n: 2,  slug: 'browse-jobs',            stage: 'know',     title: '自分を必要としてくれる会社を、求人で探してみる', duration: '～1時間', ready: true, todos: ['転職サイトに登録する（希望条件はざっくりでよい）', '求人を10件ほど眺める', '必須・歓迎の欄で、自分が持っている経験や知識に印をつける'] },
-  { n: 3,  slug: 'strengths',              stage: 'material', title: '強みの材料を作る（自己分析）', duration: '～24時間（繰り返し）', ready: true, todos: ['強みの見本を見る', '言えそうな強みを3つメモする', '強みをエピソードにして1つ書く'] },
+  { n: 3,  slug: 'strengths',              stage: 'material', title: '自己PRの材料を、まず3つ見つけてみる', duration: '～1時間', ready: true, todos: ['見本を見て、やったことに印をつける（まずは3つ）', '書けそうなものから、仕事の場面を1行ずつ添える（まずは1つ）'] },
   { n: 4,  slug: 'career-inventory',       stage: 'material', title: '業務を棚卸しして、職務経歴をまとめる', duration: '～6時間', ready: true, todos: ['これまでの業務を書き出す', '業務ごとに、使った知識・経験を書き添える'] },
   { n: 5,  slug: 'job-axis',               stage: 'decide',   title: '転職の軸を決める', duration: '～2時間', ready: true, todos: ['今の職場への不満を5〜10個書き出す', '書き出した不満を「希望条件＋理由」に変える', '譲れない条件を上位3つに絞る'] },
   { n: 6,  slug: 'agent',                  stage: 'decide',   title: 'エージェントに登録して、求人を探す・オファーを待つ', duration: '～1時間', ready: true, todos: ['転職エージェントに1社登録する', '譲れない条件2〜3個で求人を検索する', '届いたスカウトの本気度を、チェックリストで見分ける'] },
@@ -25,7 +25,7 @@ var WERISUPP_STEPS = [
 var WERISUPP_STAGES = [
   { key: 'notice',   label: '気づく', from: 1, to: 1 },
   { key: 'know',     label: '求人を見て知る', from: 2, to: 2 },
-  { key: 'material', label: '強みの材料を作る', from: 3, to: 4 },
+  { key: 'material', label: '自己PRの材料を集める', from: 3, to: 4 },
   { key: 'decide',   label: '転職の軸を決めて、エージェントへ', from: 5, to: 6 },
   { key: 'apply',    label: '応募・面接', from: 7, to: 11 },
   { key: 'offer',    label: '内定・退職', from: 12, to: 14 }
@@ -66,6 +66,24 @@ var WERISUPP_PR_PARTS = ['当サイトは', 'アフィリエイト広告（PR）
 // 進み具合の記録（このブラウザの localStorage だけに保存し、どこにも送らない）。
 // 形は { last: 最後に開いた STEP の番号, done: { slug: [チェックしたやることの添字] } }。古い v1 は読まない
 var WERISUPP_PROGRESS_KEY = 'werisupp.progress.v2';
+
+// 自己PRの材料の見本（STEP 3）につけた印。このブラウザの localStorage だけに保存し、どこにも送らない。形は見本の value の配列
+var WERISUPP_PICKS_KEY = 'werisupp.picks.v1';
+
+function readPicks(storage) {
+  try {
+    var list = JSON.parse(storage.getItem(WERISUPP_PICKS_KEY));
+    return Array.isArray(list) ? list.filter(function (v) { return typeof v === 'string'; }) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function savePicks(storage, list) {
+  try {
+    storage.setItem(WERISUPP_PICKS_KEY, JSON.stringify(list));
+  } catch (e) { /* 保存できない環境でも、印は画面の上だけで切り替わる */ }
+}
 
 function findStep(n) {
   for (var i = 0; i < WERISUPP_STEPS.length; i++) {
@@ -464,6 +482,34 @@ if (typeof document !== 'undefined') {
       list.classList.add('is-interactive');
     }
 
+    // 見本に印をつける（data-picks の中のチェック欄）。印をつけた見本の一覧（data-picked）を出す
+    function setupPicks() {
+      var root = document.querySelector('[data-picks]');
+      if (!root) return;
+      var inputs = Array.prototype.slice.call(root.querySelectorAll('input[type="checkbox"]'));
+      var box = document.querySelector('[data-picked]');
+      var list = box && box.querySelector('[data-picked-list]');
+      var saved = readPicks(getStorage());
+      inputs.forEach(function (input) { input.checked = saved.indexOf(input.value) !== -1; });
+
+      function show() {
+        var on = inputs.filter(function (input) { return input.checked; });
+        if (list) {
+          box.hidden = !on.length;
+          list.textContent = '';
+          on.forEach(function (input) {
+            var name = input.parentNode.querySelector('b');
+            list.appendChild(el('li', {}, Array.prototype.map.call(name.childNodes, function (n) { return n.cloneNode(true); })));
+          });
+        }
+        return on;
+      }
+      root.addEventListener('change', function () {
+        savePicks(getStorage(), show().map(function (input) { return input.value; }));
+      });
+      show();
+    }
+
     // 記事の下部: 次のSTEP のボタン1つ。白文字の大きさを保つため、ラベルを分けずに「STEP 4 題名」の1行にする（STEP と数字の間は改行しない）
     function setupStepNext(step, root) {
       // 自分でボタンと次への案内を持つ記事（data-own-next）には足さない
@@ -701,6 +747,7 @@ if (typeof document !== 'undefined') {
         setupStepHeader(step);
         if (step.ready) setupStepNext(step, info.root);
         if (step.ready) setupTodos(step, progress);
+        setupPicks();
       }
       if (info.kind === 'map') {
         setupTopProgress(progress, info.root);
@@ -731,6 +778,9 @@ if (typeof module !== 'undefined') {
     WERISUPP_GUIDES: WERISUPP_GUIDES,
     WERISUPP_REDIRECTS: WERISUPP_REDIRECTS,
     WERISUPP_PROGRESS_KEY: WERISUPP_PROGRESS_KEY,
+    WERISUPP_PICKS_KEY: WERISUPP_PICKS_KEY,
+    readPicks: readPicks,
+    savePicks: savePicks,
     stepHref: stepHref,
     guideHref: guideHref,
     findStepBySlug: findStepBySlug,

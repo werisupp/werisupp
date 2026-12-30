@@ -17,6 +17,9 @@ const {
   WERISUPP_PR_PARTS,
   markHomeRead,
   WERISUPP_PROGRESS_KEY,
+  WERISUPP_PICKS_KEY,
+  readPicks,
+  savePicks,
   pageInfo,
   neighbors,
   readProgress,
@@ -46,7 +49,7 @@ test('段階は6つで、すべてのSTEPがちょうど1つの段階に入る',
   assert.deepEqual(WERISUPP_STAGES.map((p) => [p.key, p.label, p.from, p.to]), [
     ['notice', '気づく', 1, 1],
     ['know', '求人を見て知る', 2, 2],
-    ['material', '強みの材料を作る', 3, 4],
+    ['material', '自己PRの材料を集める', 3, 4],
     ['decide', '転職の軸を決めて、エージェントへ', 5, 6],
     ['apply', '応募・面接', 7, 11],
     ['offer', '内定・退職', 12, 14],
@@ -200,9 +203,9 @@ test('stageStatus は済み・いまここ・まだを出す', () => {
   const st = stageStatus({ last: 3, done: { 'not-your-fault': all('not-your-fault'), 'browse-jobs': all('browse-jobs'), strengths: [0] } });
   assert.deepEqual(st.map((x) => x.state), ['done', 'done', 'current', 'todo', 'todo', 'todo']);
   assert.equal(st[2].done, 1);
-  assert.equal(st[2].total, 3 + 2);
+  assert.equal(st[2].total, 2 + 2);
   assert.equal(st[2].key, 'material');
-  assert.equal(st[2].label, '強みの材料を作る');
+  assert.equal(st[2].label, '自己PRの材料を集める');
 });
 
 test('stageStatus は、チェックがある最後の段階を「いまここ」にする', () => {
@@ -483,7 +486,7 @@ test('トップと同じ見た目の記事は、文字の大きさを変数で�
   assert.ok(art.length > 100);
   assert.deepEqual([...art.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1]).filter((v) => !v.startsWith('var(--fs-')), []);
   assert.ok(!/border-left|gradient/.test(art));
-  for (const f of ['steps/browse-jobs.html', 'guides/job-posting.html']) {
+  for (const f of ['steps/browse-jobs.html', 'steps/strengths.html', 'guides/job-posting.html']) {
     const html = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
     assert.ok(!/style="|class="(section|[a-z]+-box|breakdown-table)"/.test(html), `${f} は前の部品を使わない`);
   }
@@ -491,7 +494,7 @@ test('トップと同じ見た目の記事は、文字の大きさを変数で�
 
 // 2026-12-28 オーナーの感想: 冒頭の悩みはチェックの四角で「押せる」と見せ、押すと返事と答えの節へのリンクが開く
 test('トップと STEP 2 の冒頭の悩みは、同じ形のチェックで、やることの保存とは混ざらない', () => {
-  for (const [f, n] of [['index.html', 4], ['steps/browse-jobs.html', 5]]) {
+  for (const [f, n] of [['index.html', 4], ['steps/browse-jobs.html', 5], ['steps/strengths.html', 4]]) {
     const html = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
     const list = html.slice(html.indexOf('<ul class="top-chk"'), html.indexOf('</ul>', html.indexOf('<ul class="top-chk"')));
     for (let i = 1; i <= n; i++) {
@@ -523,29 +526,64 @@ test('緑のボタンの色（--go・--go-hover）は :root の1か所だけで�
   assert.equal((css.match(/--go-hover\s*:/g) || []).length, 1);
 });
 
-// STEP 2 の最初の絵（2026-12-29 オーナーの判断）。置き方はトップの最初の絵と同じで、スマホ用の小さい版がある
-test('STEP 2 の最初の絵は青い帯のすぐ下にあり、幅・高さと説明文があって、遅延読み込みにしない', () => {
-  const html = readFileSync(new URL('../steps/browse-jobs.html', import.meta.url), 'utf8');
-  const m = html.match(/<\/header>\s*<img class="top-hero-img" ([^>]*)>\s*<main class="top-main">/);
-  assert.ok(m, '帯（header）と本文（main）の間に絵がある');
-  const attr = (k) => m[1].match(new RegExp(`(?:^| )${k}="([^"]*)"`))?.[1];
-  assert.equal(attr('alt'), '部屋でスマホの求人を眺める女性と、パソコンで求人を見ながらチェックを確かめる男性');
-  assert.equal(attr('width'), '1170');
-  assert.equal(attr('height'), '656');
-  assert.equal(attr('loading'), undefined);
-  assert.equal(attr('src'), '../image/step3/hero.webp');
-  assert.equal(attr('srcset'), '../image/step3/hero-780.webp 780w, ../image/step3/hero.webp 1170w');
-  assert.equal(attr('sizes'), '(max-width: 560px) 100vw, 560px');
-  for (const [f, w, h] of [['hero.webp', 1170, 656], ['hero-780.webp', 780, 437]]) {
-    const buf = readFileSync(new URL(`../image/step3/${f}`, import.meta.url));
-    assert.equal(buf.toString('ascii', 8, 16), 'WEBPVP8 ', f);
-    assert.deepEqual([buf.readUInt16LE(26) & 0x3fff, buf.readUInt16LE(28) & 0x3fff], [w, h], f);
-  }
-});
+// STEP 2・3 の最初の絵（オーナーの判断）。置き方はトップの最初の絵と同じで、スマホ用の小さい版がある
+for (const [step, page, dir, alt] of [
+  ['STEP 2', 'browse-jobs', 'step3', '部屋でスマホの求人を眺める女性と、パソコンで求人を見ながらチェックを確かめる男性'],
+  ['STEP 3', 'strengths', 'strengths', '見本の一覧から3つを選んだ女性と男性'],
+]) {
+  test(`${step} の最初の絵は青い帯のすぐ下にあり、幅・高さと説明文があって、遅延読み込みにしない`, () => {
+    const html = readFileSync(new URL(`../steps/${page}.html`, import.meta.url), 'utf8');
+    const m = html.match(/<\/header>\s*<img class="top-hero-img" ([^>]*)>\s*<main class="top-main">/);
+    assert.ok(m, '帯（header）と本文（main）の間に絵がある');
+    const attr = (k) => m[1].match(new RegExp(`(?:^| )${k}="([^"]*)"`))?.[1];
+    assert.equal(attr('alt'), alt);
+    assert.equal(attr('width'), '1170');
+    assert.equal(attr('height'), '656');
+    assert.equal(attr('loading'), undefined);
+    assert.equal(attr('src'), `../image/${dir}/hero.webp`);
+    assert.equal(attr('srcset'), `../image/${dir}/hero-780.webp 780w, ../image/${dir}/hero.webp 1170w`);
+    assert.equal(attr('sizes'), '(max-width: 560px) 100vw, 560px');
+    for (const [f, w, h] of [['hero.webp', 1170, 656], ['hero-780.webp', 780, 437]]) {
+      const buf = readFileSync(new URL(`../image/${dir}/${f}`, import.meta.url));
+      assert.equal(buf.toString('ascii', 8, 16), 'WEBPVP8 ', f);
+      assert.deepEqual([buf.readUInt16LE(26) & 0x3fff, buf.readUInt16LE(28) & 0x3fff], [w, h], f);
+    }
+  });
+}
 
 // 広告表記は、文節で改行できない端末でも「利用していま／す」のように割れないように、語のまとまりに分ける
 test('広告表記のまとまりをつなぐと、HTML に書いた広告表記と同じ文になる', () => {
   assert.deepEqual(WERISUPP_PR_PARTS, ['当サイトは', 'アフィリエイト広告（PR）を', '利用しています']);
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.equal(html.match(/<div class="site-pr-banner" data-ui>([^<]*)<\/div>/)[1], WERISUPP_PR_PARTS.join(''));
+});
+
+// 2026-12-29 STEP 3 の作り直し: 4つの悩みと4つの節が1対1。見本15個に印をつけられ、印はこのブラウザだけに残る
+test('STEP 3 は4つの悩みと4つの節が対応し、見本は15個、主なボタンは STEP 4 への1つ', () => {
+  const html = readFileSync(new URL('../steps/strengths.html', import.meta.url), 'utf8');
+  const strip = (s) => s.replace(/<[^>]+>/g, '');
+  const heads = [...html.matchAll(/<h2 id="q(\d)-h">([\s\S]*?)<\/h2>/g)].map((m) => strip(m[2]));
+  assert.equal(heads.length, 4);
+  heads.forEach((h, i) => assert.ok(html.includes(`href="#q${i + 1}"><span><span class="pj">${h}</span>`), h));
+  assert.equal((html.match(/class="top-chk-num"/g) || []).length, 4);
+  assert.equal((html.match(/class="top-msg /g) || []).length, 4, '吹き出しは節ごとに1つ');
+  const picks = [...html.matchAll(/<label class="art-pick"><input type="checkbox" value="([a-z]+)">/g)].map((m) => m[1]);
+  assert.equal(picks.length, 15);
+  assert.equal(new Set(picks).size, 15, '見本の value は重ならない');
+  assert.equal((html.match(/class="top-go-btn"/g) || []).length, 1);
+  assert.ok(html.includes('class="top-go-btn" href="./career-inventory.html"') && html.includes('data-own-next'));
+  const todos = [...html.match(/<ol class="step-todos">([\s\S]*?)<\/ol>/)[1].matchAll(/<li>(.*?)<\/li>/g)].map((m) => m[1]);
+  assert.deepEqual(todos, findStepBySlug('strengths').todos);
+  assert.ok(!/<iframe|第二新卒|スカウト|入社1年目|ブラック/.test(html));
+});
+
+test('見本の印は配列で保存し、壊れた記録や保存できない環境でも止まらない', () => {
+  const box = {};
+  const s = { getItem: (k) => box[k] ?? null, setItem: (k, v) => { box[k] = v; } };
+  assert.deepEqual(readPicks(s), []);
+  savePicks(s, ['teach', 'order']);
+  assert.deepEqual(readPicks(s), ['teach', 'order']);
+  for (const bad of ['{', '{"a":1}', 'null']) { box[WERISUPP_PICKS_KEY] = bad; assert.deepEqual(readPicks(s), []); }
+  assert.deepEqual(readPicks(null), []);
+  assert.doesNotThrow(() => savePicks(null, ['teach']));
 });
