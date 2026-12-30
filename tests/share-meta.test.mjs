@@ -1,4 +1,4 @@
-// 検索や X で見える題名・説明文・画像（トップと STEP 2）。文言と画像はオーナーが決めたもの（2026-12-28）。
+// 検索や X で見える題名・説明文・画像（トップと STEP 2・3）。文言と画像はオーナーが決めたもの（2026-12-28）。
 // リンクを読む側は JavaScript を動かさないことが多いので、HTML に直接書いてあることを確かめる
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,6 +26,14 @@ const PAGES = [
     url: `${ORIGIN}/steps/browse-jobs`,
     type: 'article',
     image: 'image/step3/ogp.png',
+  },
+  {
+    file: 'steps/strengths.html',
+    title: '自己PRの材料を、まず3つ見つけてみる｜うぇりサポ',
+    description: '「自分には書けることがない」と思っていませんか。15個の見本を見て、やったことがあるものに印をつけ、自己PRの材料をまず3つ見つけます。大きな成果がなくても、文章がまだ書けなくても大丈夫です。',
+    url: `${ORIGIN}/steps/strengths`,
+    type: 'article',
+    image: 'image/strengths/ogp.png',
   },
 ];
 
@@ -75,8 +83,7 @@ test('STEP 2 の題名は、ページの見出し・メニュー・付録のリ�
   assert.equal(text('guides/job-posting.html', /<a href="\.\.\/steps\/browse-jobs\.html">([\s\S]*?)<\/a>/), `STEP\u00a02 ${title}`);
 });
 
-// STEP 3（2026-12-29）。共有画像は最初の絵が決まってから足す。それまでは画像なしのカード（summary）
-test('STEP 3 の題名と説明文は、見出し・メニュー・STEP 2 の案内とそろっている', () => {
+test('STEP 3 の題名は、見出し・メニュー・STEP 2 の案内とそろっている', () => {
   const title = '自己PRの材料を、まず3つ見つけてみる';
   const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
   const strip = (s) => s.replace(/<[^>]+>/g, '');
@@ -84,10 +91,4 @@ test('STEP 3 の題名と説明文は、見出し・メニュー・STEP 2 の案
   assert.equal(findStepBySlug('strengths').title, title);
   assert.equal(strip(html.match(/<h1>([\s\S]*?)<span class="top-hero-turn">/)[1]), title);
   assert.equal(strip(read('steps/browse-jobs.html').match(/<a href="\.\/strengths\.html"[^>]*>([\s\S]*?)<\/a>/)[1]), `STEP\u00a03 ${title}`);
-  const meta = (key) => html.match(new RegExp(`<meta (?:name|property)="${key}" content="([^"]*)">`))?.[1];
-  assert.ok(html.includes(`<title>${title}｜うぇりサポ</title>`));
-  assert.equal(meta('og:title'), `${title}｜うぇりサポ`);
-  assert.equal(meta('og:description'), meta('description'));
-  assert.equal(meta('og:url'), `${ORIGIN}/steps/strengths`);
-  assert.equal(meta('twitter:card'), 'summary');
 });

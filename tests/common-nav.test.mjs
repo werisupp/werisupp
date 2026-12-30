@@ -526,25 +526,30 @@ test('緑のボタンの色（--go・--go-hover）は :root の1か所だけで�
   assert.equal((css.match(/--go-hover\s*:/g) || []).length, 1);
 });
 
-// STEP 2 の最初の絵（2026-12-29 オーナーの判断）。置き方はトップの最初の絵と同じで、スマホ用の小さい版がある
-test('STEP 2 の最初の絵は青い帯のすぐ下にあり、幅・高さと説明文があって、遅延読み込みにしない', () => {
-  const html = readFileSync(new URL('../steps/browse-jobs.html', import.meta.url), 'utf8');
-  const m = html.match(/<\/header>\s*<img class="top-hero-img" ([^>]*)>\s*<main class="top-main">/);
-  assert.ok(m, '帯（header）と本文（main）の間に絵がある');
-  const attr = (k) => m[1].match(new RegExp(`(?:^| )${k}="([^"]*)"`))?.[1];
-  assert.equal(attr('alt'), '部屋でスマホの求人を眺める女性と、パソコンで求人を見ながらチェックを確かめる男性');
-  assert.equal(attr('width'), '1170');
-  assert.equal(attr('height'), '656');
-  assert.equal(attr('loading'), undefined);
-  assert.equal(attr('src'), '../image/step3/hero.webp');
-  assert.equal(attr('srcset'), '../image/step3/hero-780.webp 780w, ../image/step3/hero.webp 1170w');
-  assert.equal(attr('sizes'), '(max-width: 560px) 100vw, 560px');
-  for (const [f, w, h] of [['hero.webp', 1170, 656], ['hero-780.webp', 780, 437]]) {
-    const buf = readFileSync(new URL(`../image/step3/${f}`, import.meta.url));
-    assert.equal(buf.toString('ascii', 8, 16), 'WEBPVP8 ', f);
-    assert.deepEqual([buf.readUInt16LE(26) & 0x3fff, buf.readUInt16LE(28) & 0x3fff], [w, h], f);
-  }
-});
+// STEP 2・3 の最初の絵（オーナーの判断）。置き方はトップの最初の絵と同じで、スマホ用の小さい版がある
+for (const [step, page, dir, alt] of [
+  ['STEP 2', 'browse-jobs', 'step3', '部屋でスマホの求人を眺める女性と、パソコンで求人を見ながらチェックを確かめる男性'],
+  ['STEP 3', 'strengths', 'strengths', '見本の一覧から3つを選んだ女性と男性'],
+]) {
+  test(`${step} の最初の絵は青い帯のすぐ下にあり、幅・高さと説明文があって、遅延読み込みにしない`, () => {
+    const html = readFileSync(new URL(`../steps/${page}.html`, import.meta.url), 'utf8');
+    const m = html.match(/<\/header>\s*<img class="top-hero-img" ([^>]*)>\s*<main class="top-main">/);
+    assert.ok(m, '帯（header）と本文（main）の間に絵がある');
+    const attr = (k) => m[1].match(new RegExp(`(?:^| )${k}="([^"]*)"`))?.[1];
+    assert.equal(attr('alt'), alt);
+    assert.equal(attr('width'), '1170');
+    assert.equal(attr('height'), '656');
+    assert.equal(attr('loading'), undefined);
+    assert.equal(attr('src'), `../image/${dir}/hero.webp`);
+    assert.equal(attr('srcset'), `../image/${dir}/hero-780.webp 780w, ../image/${dir}/hero.webp 1170w`);
+    assert.equal(attr('sizes'), '(max-width: 560px) 100vw, 560px');
+    for (const [f, w, h] of [['hero.webp', 1170, 656], ['hero-780.webp', 780, 437]]) {
+      const buf = readFileSync(new URL(`../image/${dir}/${f}`, import.meta.url));
+      assert.equal(buf.toString('ascii', 8, 16), 'WEBPVP8 ', f);
+      assert.deepEqual([buf.readUInt16LE(26) & 0x3fff, buf.readUInt16LE(28) & 0x3fff], [w, h], f);
+    }
+  });
+}
 
 // 広告表記は、文節で改行できない端末でも「利用していま／す」のように割れないように、語のまとまりに分ける
 test('広告表記のまとまりをつなぐと、HTML に書いた広告表記と同じ文になる', () => {

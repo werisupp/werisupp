@@ -8,7 +8,7 @@
 - `guides/<slug>.html` — 付録4本（時間の作り方・持ち物と環境・求人票の読み方・休み方と相談先。`WERISUPP_GUIDES`）
 - `_redirects` — 古い `step1.html`〜`step16.html` から新しいページへの 301 転送（Cloudflare Pages 用）
 - `style.css` / `common.js` — 全ページ共通のスタイルと、メニュー・進み具合のチェック等の動き
-- `image/stepN/` — 各記事の画像（フォルダ名は古い番号のまま）
+- `image/stepN/` — 各記事の画像（フォルダ名は古い番号のまま）。STEP 3 の最初の絵と共有画像は `image/strengths/`
 
 ## 作業のルール
 - 返信は日本語。
