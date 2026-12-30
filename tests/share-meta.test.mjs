@@ -77,7 +77,7 @@ test('STEP 2 の題名は、ページの見出し・メニュー・付録のリ�
 
 // STEP 3（2026-12-29）。共有画像は最初の絵が決まってから足す。それまでは画像なしのカード（summary）
 test('STEP 3 の題名と説明文は、見出し・メニュー・STEP 2 の案内とそろっている', () => {
-  const title = '自己PRの材料を、見本から3つ見つけてみる';
+  const title = '自己PRの材料を、まず3つ見つけてみる';
   const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
   const strip = (s) => s.replace(/<[^>]+>/g, '');
   const html = read('steps/strengths.html');
