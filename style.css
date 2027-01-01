@@ -1494,6 +1494,8 @@ a.step-next-card.is-pending:hover { background: rgba(255, 255, 255, 0.12); }
 .art-turn-from { color: var(--c-sub); font-size: var(--fs-small); }
 .art-turn-did::before { content: '↓ '; color: var(--c-sub); }
 .art-turn-to { width: fit-content; margin-top: 6px; padding: 2px 12px; border-radius: 999px; background: var(--c-accent-weak); color: var(--c-accent); font-weight: 700; }
+/* STEP 4: 書き出す4つの項目と見本のまとまり（あとで記録できる仕組みに差し替える所） */
+.art-worklist { display: flex; flex-direction: column; gap: 16px; }
 /* 見本の名前は文節の間をあけない */
 .art-memo dt { display: block; }
 .art-memo dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
