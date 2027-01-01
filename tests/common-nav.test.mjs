@@ -203,7 +203,7 @@ test('stageStatus は済み・いまここ・まだを出す', () => {
   const st = stageStatus({ last: 3, done: { 'not-your-fault': all('not-your-fault'), 'browse-jobs': all('browse-jobs'), strengths: [0] } });
   assert.deepEqual(st.map((x) => x.state), ['done', 'done', 'current', 'todo', 'todo', 'todo']);
   assert.equal(st[2].done, 1);
-  assert.equal(st[2].total, 2 + 2);
+  assert.equal(st[2].total, 2 + 3);
   assert.equal(st[2].key, 'material');
   assert.equal(st[2].label, '自己PRの材料を集める');
 });
@@ -486,7 +486,7 @@ test('トップと同じ見た目の記事は、文字の大きさを変数で�
   assert.ok(art.length > 100);
   assert.deepEqual([...art.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1]).filter((v) => !v.startsWith('var(--fs-')), []);
   assert.ok(!/border-left|gradient/.test(art));
-  for (const f of ['steps/browse-jobs.html', 'steps/strengths.html', 'guides/job-posting.html']) {
+  for (const f of ['steps/browse-jobs.html', 'steps/strengths.html', 'steps/career-inventory.html', 'guides/job-posting.html']) {
     const html = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
     assert.ok(!/style="|class="(section|[a-z]+-box|breakdown-table)"/.test(html), `${f} は前の部品を使わない`);
   }
@@ -494,7 +494,7 @@ test('トップと同じ見た目の記事は、文字の大きさを変数で�
 
 // 2026-12-28 オーナーの感想: 冒頭の悩みはチェックの四角で「押せる」と見せ、押すと返事と答えの節へのリンクが開く
 test('トップと STEP 2 の冒頭の悩みは、同じ形のチェックで、やることの保存とは混ざらない', () => {
-  for (const [f, n] of [['index.html', 4], ['steps/browse-jobs.html', 5], ['steps/strengths.html', 4]]) {
+  for (const [f, n] of [['index.html', 4], ['steps/browse-jobs.html', 5], ['steps/strengths.html', 4], ['steps/career-inventory.html', 5]]) {
     const html = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
     const list = html.slice(html.indexOf('<ul class="top-chk"'), html.indexOf('</ul>', html.indexOf('<ul class="top-chk"')));
     for (let i = 1; i <= n; i++) {
@@ -586,4 +586,28 @@ test('見本の印は配列で保存し、壊れた記録や保存できない�
   for (const bad of ['{', '{"a":1}', 'null']) { box[WERISUPP_PICKS_KEY] = bad; assert.deepEqual(readPicks(s), []); }
   assert.deepEqual(readPicks(null), []);
   assert.doesNotThrow(() => savePicks(null, ['teach']));
+});
+
+// 2027-01-01 STEP 4 の作り直し（オーナーが構成案を決めた）: 5つの悩みと5つの節が1対1。
+// 書き出す4つの項目と見本はひとまとまり（data-worklist）にして、あとで記録できる仕組みに差し替えられるようにする。
+// 4つ目と5つ目の節の吹き出しは、オーナーの体験を聞いてから足す（それまでは仮の文を置かない）
+test('STEP 4 は5つの悩みと5つの節が対応し、書き出しの見本はひとまとまりで、主なボタンは STEP 5 への1つ', () => {
+  const html = readFileSync(new URL('../steps/career-inventory.html', import.meta.url), 'utf8');
+  const strip = (s) => s.replace(/<[^>]+>/g, '');
+  const heads = [...html.matchAll(/<h2 id="q(\d)-h">([\s\S]*?)<\/h2>/g)].map((m) => strip(m[2]));
+  assert.equal(heads.length, 5);
+  heads.forEach((h, i) => assert.ok(html.includes(`href="#q${i + 1}"><span><span class="pj">${h}</span>`), h));
+  assert.equal((html.match(/class="top-chk-num"/g) || []).length, 5);
+  assert.equal((html.match(/class="top-msg /g) || []).length, 3, '吹き出しは1〜3つ目の節だけ');
+  const q5 = html.slice(html.indexOf('id="q5"'));
+  assert.equal((q5.match(/data-worklist/g) || []).length, 1, '書き出しのまとまりは5つ目の節に1つ');
+  assert.equal((html.match(/data-worklist/g) || []).length, 1);
+  assert.equal((html.match(/class="top-go-btn"/g) || []).length, 1);
+  assert.ok(html.includes('class="top-go-btn" href="./job-axis.html"') && html.includes('data-own-next'));
+  const todos = [...html.match(/<ol class="step-todos">([\s\S]*?)<\/ol>/)[1].matchAll(/<li>(.*?)<\/li>/g)].map((m) => m[1]);
+  assert.deepEqual(todos, findStepBySlug('career-inventory').todos);
+  assert.equal(strip(html.match(/<h1>([\s\S]*?)<span class="top-hero-turn">/)[1]), findStepBySlug('career-inventory').title);
+  const text = strip(html);
+  assert.ok(!/ブラック|バレ|武器|戦略|準備中|STAR/.test(text));
+  assert.ok(text.includes('架空の例です'));
 });
